@@ -388,6 +388,30 @@ describe('Lightweaver project library identity handoff', () => {
     db.close();
   });
 
+  it('shows Google\'s account chooser instead of reusing a remembered session when Studio asks', async () => {
+    const db = freshDb();
+    const env = baseEnv(db, { GOOGLE_CLIENT_ID: 'client.test', GOOGLE_CLIENT_SECRET: 'test-only' });
+    const cookie = await signIn(env);
+    const remembered = new URL((await start(env, cookie)).headers.get('Location')!);
+    expect(remembered.origin).toBe('https://led.mandalacodes.com');
+    expect(remembered.searchParams.get('prompt')).toBeNull();
+    const choosing = await start(env, cookie, '&prompt=select_account');
+    const google = new URL(choosing.headers.get('Location')!);
+    expect(google.origin).toBe('https://accounts.google.com');
+    expect(google.searchParams.get('prompt')).toBe('select_account');
+    expect(google.searchParams.get('redirect_uri')).toBe('https://mandalacodes.com/api/auth/callback/google');
+    expect(choosing.headers.getSetCookie().length).toBeGreaterThan(0);
+    // Better Auth carries the resume address in its signed state; the chooser
+    // must not be asked for again when Google sends the browser back here.
+    const resumed = await start(env, cookie, '&prompt=select_account&resumed=1');
+    const back = new URL(resumed.headers.get('Location')!);
+    expect(back.origin).toBe('https://led.mandalacodes.com');
+    expect(back.searchParams.get('code')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    const other = new URL((await start(env, cookie, '&prompt=consent')).headers.get('Location')!);
+    expect(other.origin).toBe('https://led.mandalacodes.com');
+    db.close();
+  });
+
   it('attests only a verified mailbox matching its Google account', async () => {
     const db = freshDb();
     const env = baseEnv(db);
