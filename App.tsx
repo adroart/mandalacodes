@@ -1,5 +1,6 @@
 import React, { useEffect, Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useEdgeSwipeBack } from './hooks/useEdgeSwipeBack';
 
 const UniversalLanguageIndex = lazy(() => import('./components/oracle/entry/OracleEntryPage'));
 const UniversalLanguageCard = lazy(() => import('./components/UniversalLanguageCard'));
@@ -61,6 +62,7 @@ const AppInner: React.FC = () => {
   const ledHost = isLedHost();
 
   useSeoMeta(location.pathname);
+  useEdgeSwipeBack();
 
   useEffect(() => {
     window.scrollTo(0, 0);
