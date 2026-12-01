@@ -37,3 +37,11 @@ test('enabled plugin probes retain native configuration handling', () => {
   }
   assert.equal(calls.length, 2);
 });
+
+test('an edge swipe goes back, except while a take is recording', () => {
+  const webViewHook = controller.match(/override func webView\(with frame[\s\S]*?\n {4}\}\n/)[0];
+  assert.match(webViewHook, /webView\.allowsBackForwardNavigationGestures = true[\s\S]*return webView/);
+  const handler = controller.match(/class OracleRecordingHandler[\s\S]*?\n\}\n/)[0];
+  assert.match(handler.match(/private func start[\s\S]*?\n {4}\}\n/)[0], /allowsBackForwardNavigationGestures = false/);
+  assert.match(handler.match(/func stop\(\)[\s\S]*?\n {4}\}\n/)[0], /allowsBackForwardNavigationGestures = true/);
+});

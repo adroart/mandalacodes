@@ -91,7 +91,11 @@ class OracleViewController: CAPBridgeViewController {
             };
         })();
         """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        return super.webView(with: frame, configuration: configuration)
+        let webView = super.webView(with: frame, configuration: configuration)
+        // Swipe in from the left edge to go back, as in Safari. The app's screens are
+        // history entries, so this steps back through the same path the reader came.
+        webView.allowsBackForwardNavigationGestures = true
+        return webView
     }
 }
 
@@ -126,6 +130,8 @@ private final class OracleRecordingHandler: NSObject, WKScriptMessageHandler {
     private func start(_ webView: WKWebView?) {
         self.webView = webView
         UIApplication.shared.isIdleTimerDisabled = true
+        // A stray edge swipe must not leave the card in the middle of a take.
+        webView?.allowsBackForwardNavigationGestures = false
         guard !active else { return }
         active = true
         let center = NotificationCenter.default
@@ -150,6 +156,7 @@ private final class OracleRecordingHandler: NSObject, WKScriptMessageHandler {
 
     func stop() {
         UIApplication.shared.isIdleTimerDisabled = false
+        webView?.allowsBackForwardNavigationGestures = true
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
         observers = []
         active = false
