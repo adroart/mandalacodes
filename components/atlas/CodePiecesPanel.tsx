@@ -17,6 +17,8 @@ export interface CodePiece {
   editionNumber?: number;
   title: string;
   status: 'seeking' | 'placed' | 'unawakened';
+  /** No keeper has registered this work yet: it rests at the studio. */
+  atStudio?: boolean;
   /** "Bali, Indonesia" — present when placed or unawakened in a known city. */
   placedBy?: string;
   cityLabel?: string;

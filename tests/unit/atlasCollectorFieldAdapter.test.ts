@@ -98,10 +98,10 @@ describe('collector-field → PublicAtlasState adapter', () => {
     expect(isCollectorFieldState(null)).toBe(false);
   });
 
-  it('projects only registered identities into pieces', () => {
+  it('projects registered identities into lights', () => {
     const state = adaptCollectorFieldState(collectorFieldFixture());
     expect(state).not.toBeNull();
-    expect(state?.pieces).toHaveLength(2);
+    expect(state?.pieces.filter((p) => !p.atStudio)).toHaveLength(2);
 
     const placed = state?.pieces.find((p) => p.editionNumber === 1);
     expect(placed).toMatchObject({
@@ -124,8 +124,9 @@ describe('collector-field → PublicAtlasState adapter', () => {
 
   it('resolves cities from the Mandala manifest and keeps chain tips', () => {
     const state = adaptCollectorFieldState(collectorFieldFixture());
-    expect(state?.cities).toHaveLength(1);
-    expect(state?.cities[0]).toMatchObject({
+    const cities = state?.cities.filter((c) => c.id !== 'bali-id') ?? [];
+    expect(cities).toHaveLength(1);
+    expect(cities[0]).toMatchObject({
       id: 'denpasar-id',
       city: 'Denpasar',
       countryCode: 'ID',
@@ -136,14 +137,20 @@ describe('collector-field → PublicAtlasState adapter', () => {
     });
   });
 
-  it('returns a valid empty ledger when nothing is registered yet', () => {
+  it('lights nothing, and rests everything at the studio, when nothing is registered yet', () => {
     const fixture = collectorFieldFixture();
     for (const light of fixture.lights) {
       for (const identity of light.identity) identity.status = 'unregistered';
     }
     const state = adaptCollectorFieldState(fixture);
-    expect(state?.pieces).toEqual([]);
-    expect(state?.cities).toEqual([]);
+    expect(state?.pieces.every((p) => p.atStudio && p.status === 'unawakened')).toBe(true);
+    expect(state?.pieces.some((p) => typeof p.claimOrdinal === 'number')).toBe(false);
+    expect(state?.cities.map((c) => c.id)).toEqual(['bali-id']);
+
+    // A feed with no works at all is still a valid empty ledger.
+    const empty = adaptCollectorFieldState({ schemaVersion: 3, lights: [] });
+    expect(empty?.pieces).toEqual([]);
+    expect(empty?.cities).toEqual([]);
   });
 
   it('keys an edition-less identity ("Original") under :0 and keeps its tip', () => {
@@ -240,7 +247,7 @@ describe('/api/atlas proxy with a collector-field upstream', () => {
     expect(body.ok).toBe(true);
     expect(Array.isArray(body.state.pieces)).toBe(true);
     expect(Array.isArray(body.state.cities)).toBe(true);
-    expect(body.state.pieces).toHaveLength(2);
+    expect(body.state.pieces.filter((p: { atStudio?: boolean }) => !p.atStudio)).toHaveLength(2);
   });
 
   it('still passes the legacy shape through untouched', async () => {
@@ -288,8 +295,8 @@ describe('readCanonicalAtlasState with a collector-field upstream', () => {
     );
 
     expect(state).not.toBeNull();
-    expect(state?.pieces).toHaveLength(2);
-    expect(state?.cities[0]?.id).toBe('denpasar-id');
+    expect(state?.pieces.filter((p) => !p.atStudio)).toHaveLength(2);
+    expect(state?.cities.map((c) => c.id)).toContain('denpasar-id');
   });
 });
 
@@ -303,5 +310,43 @@ it('keeps placement attribution separate from private identities and removes it 
   Object.assign(fixture.lights[0].identity[0], { city: null, status: 'private' });
   state = adaptCollectorFieldState(fixture)!;
   expect(state.pieces[0].placedBy).toBeUndefined();
-  expect(state.cities).toHaveLength(0);
+  expect(state.cities.filter((c) => c.id !== 'bali-id')).toHaveLength(0);
+});
+
+/* Adrian, 2026-12-02: a work no keeper has registered rests with the others
+ * at the studio in Bali, on the globe, the wall and the registry. */
+it('rests every unregistered work at the studio in Bali, as an ember', () => {
+  const state = adaptCollectorFieldState(collectorFieldFixture())!;
+  const studio = state.pieces.filter((p) => p.atStudio);
+  expect(studio.map((p) => [p.pieceId, p.editionNumber])).toEqual([
+    ['UL-162', 3],
+    ['UL-100', undefined],
+  ]);
+  for (const p of studio) {
+    expect(p).toMatchObject({ cityId: 'bali-id', status: 'unawakened', kind: 'sixty-four' });
+    // An ember is the work's public identity only: no holder, light or dream.
+    expect(p.claimOrdinal).toBeUndefined();
+    expect(p.placedBy).toBeUndefined();
+    expect(p.intention).toBeUndefined();
+  }
+  expect(studio[1].title).toBe('Art of Living - 32');
+  expect(state.cities.map((c) => c.id)).toContain('bali-id');
+});
+
+it('files a work outside the sixty-four under its own series', () => {
+  const un = { publicCode: null, editionLabel: null, status: 'unregistered', ordinal: null, city: null };
+  const state = adaptCollectorFieldState({
+    schemaVersion: 3,
+    lights: [
+      { artworkId: 'LC-100', title: 'Bodi', series: 'Light Codes', identity: [un, un] },
+      { artworkId: 'MA-1', title: 'A mandala', series: 'Mandala', identity: [un] },
+      { artworkId: 'XX-1', title: 'Untitled', series: null, identity: [un] },
+    ],
+  })!;
+  // Two edition-less identities of one work are one ember, not two.
+  expect(state.pieces.map((p) => [p.pieceId, p.kind])).toEqual([
+    ['LC-100', 'light-codes'],
+    ['MA-1', 'mandala'],
+    ['XX-1', 'other'],
+  ]);
 });

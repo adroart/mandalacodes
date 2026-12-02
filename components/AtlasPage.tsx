@@ -36,7 +36,7 @@ import SelectionInscription from './atlas/SelectionInscription';
 import { pieceCode } from '../utils/pieceCode';
 import { img } from '../utils/media';
 import { FULL_ARCHIVE } from '../data/mockData';
-import { CITIES_BY_ID } from '../data/cities';
+import { CITIES_BY_ID, STUDIO_CITY_ID } from '../data/cities';
 import { loadAtlasState } from '../lib/atlas/state';
 import { useProfile } from '../lib/profile/context';
 import { useCollections } from '../lib/collections/context';
@@ -437,7 +437,10 @@ const AtlasPage: React.FC = () => {
       return;
     }
     if (enriched.length === 0) return; // resolve once the atlas has loaded
-    const match = enriched.find((p) => p.key === param || p.key === `${param}:0`);
+    const match =
+      enriched.find((p) => p.key === param || p.key === `${param}:0`) ??
+      // A link that names only the work still finds it, whatever its edition.
+      enriched.find((p) => p.pieceId === param);
     setSelectedKeyState(match ? match.key : null);
   }, [searchParams, enriched, birthPlace]);
 
@@ -477,6 +480,17 @@ const AtlasPage: React.FC = () => {
     () => enriched.filter((p) => typeof p.claimOrdinal === 'number').length,
     [enriched],
   );
+  /* Works no keeper has registered rest together at the studio in Bali. Until
+     the first light is lit, that is where the world opens. */
+  const atStudioCount = useMemo(
+    () => enriched.filter((p) => p.atStudio).length,
+    [enriched],
+  );
+  const studioHome = useMemo(() => {
+    if (lightsLit > 0 || atStudioCount === 0) return null;
+    const c = CITIES_BY_ID.get(STUDIO_CITY_ID);
+    return c ? { lat: c.lat, lng: c.lng } : null;
+  }, [lightsLit, atStudioCount]);
 
   /* Decide the overture once the atlas is ready (Adrian, 2026-07-18: the vision
      speaks every arrival, scaled by familiarity). The WebGL earth is the only
@@ -1134,6 +1148,7 @@ const AtlasPage: React.FC = () => {
                   // The overture holds the lights in the dark until the words
                   // dissolve: the earth renders, the markers arrive at reveal.
                   nodes={overtureRevealed ? cityClusters : EMPTY_NODES}
+                  home={studioHome}
                   selectedId={activeClusterId}
                   kinSelectedId={selectedKey}
                   onSelect={handleClusterSelect}
@@ -1252,6 +1267,13 @@ const AtlasPage: React.FC = () => {
                         no lights yet
                         <span className="ml-2 normal-case tracking-[0.02em] text-[12px] text-ink-faint">
                           the sky is waiting for its first light
+                        </span>
+                      </>
+                    ) : lightsLit === 0 && atStudioCount > 0 ? (
+                      <>
+                        {atStudioCount} {atStudioCount === 1 ? 'piece' : 'pieces'} at the studio in Bali
+                        <span className="ml-2 normal-case tracking-normal text-caption text-ink-faint">
+                          each waiting for its keeper
                         </span>
                       </>
                     ) : (
