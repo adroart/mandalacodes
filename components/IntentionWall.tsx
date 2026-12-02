@@ -4,6 +4,7 @@ import { FULL_ARCHIVE } from '../data/mockData';
 import { img } from '../utils/media';
 import {
   VISITOR_INTENTION_MAX,
+  VISITOR_NAME_MAX,
   type PublicVisitorIntention,
 } from '../utils/visitorIntentions';
 
@@ -16,7 +17,8 @@ import {
  *   /wall           every piece's words together, so someone standing at one
  *                   piece can see what people felt at the others.
  *
- * No sign in, no name. A post shows at once; Adrian can hide one afterwards
+ * No sign in. A name is optional, remembered on this phone for next time.
+ * A post shows at once; Adrian can hide one afterwards
  * from the admin page (Adrian, 2026-12-02).
  */
 
@@ -24,6 +26,9 @@ const LABEL = 'font-label text-label uppercase tracking-[0.2em] text-ink-muted';
 const LINK =
   'font-label text-label uppercase tracking-[0.2em] font-semibold text-accent hover:text-bronze-500 transition-colors';
 const BUTTON = 'btn btn-primary';
+
+/** The visitor's signature, kept only on their own phone for next time. */
+const NAME_KEY = 'mc.wall.name';
 
 const ARCHIVE_BY_ID = new Map(FULL_ARCHIVE.map((a) => [a.id, a]));
 
@@ -61,6 +66,12 @@ const WallList: React.FC<{ items: PublicVisitorIntention[]; showPiece: boolean }
           {i.text}
         </p>
         <p className="font-reading text-caption text-ink-faint mt-2">
+          {i.name && (
+            <>
+              <span className="text-ink-muted">{i.name}</span>
+              {' · '}
+            </>
+          )}
           {showPiece && (
             <>
               <Link to={`/wall/${encodeURIComponent(i.pieceId)}`} className="text-accent hover:text-bronze-500">
@@ -82,6 +93,13 @@ const IntentionWall: React.FC = () => {
   const [items, setItems] = useState<PublicVisitorIntention[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [text, setText] = useState('');
+  const [name, setName] = useState(() => {
+    try {
+      return localStorage.getItem(NAME_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [sentId, setSentId] = useState<string | null>(null);
@@ -115,7 +133,7 @@ const IntentionWall: React.FC = () => {
       const res = await fetch('/api/wall', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pieceId, text }),
+        body: JSON.stringify({ pieceId, text, name: name.trim() || undefined }),
       });
       const body = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
@@ -131,6 +149,12 @@ const IntentionWall: React.FC = () => {
         setItems((prev) => [posted, ...(prev ?? [])]);
         setSentId(posted.id);
         setText('');
+        try {
+          if (name.trim()) localStorage.setItem(NAME_KEY, name.trim());
+          else localStorage.removeItem(NAME_KEY);
+        } catch {
+          /* private window: the name just is not remembered */
+        }
       }
     } catch {
       setSendError('No connection. Please send again.');
@@ -172,7 +196,7 @@ const IntentionWall: React.FC = () => {
               Leave your intention in this piece
             </label>
             <p className="font-reading text-caption text-ink-muted text-center mt-2">
-              What you feel, what you hope for. No name needed. It joins the wall right away.
+              What you feel, what you hope for. It joins the wall right away.
             </p>
             <textarea
               id="intention"
@@ -183,6 +207,18 @@ const IntentionWall: React.FC = () => {
               }}
               rows={4}
               className="field mt-5 w-full"
+            />
+            <label htmlFor="intention-name" className="sr-only">
+              Your name (optional)
+            </label>
+            <input
+              id="intention-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={VISITOR_NAME_MAX}
+              autoComplete="name"
+              placeholder="Your name (optional)"
+              className="field mt-3 w-full"
             />
             <div className="mt-3 flex items-center justify-between gap-4">
               <span className={`font-reading text-caption ${tooLong ? 'text-accent' : 'text-ink-faint'}`}>

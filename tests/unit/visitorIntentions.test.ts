@@ -116,3 +116,29 @@ describe('/api/wall', () => {
     expect(empty.status).toBe(400);
   });
 });
+
+describe('optional signature', () => {
+  it('keeps a trimmed one-line name, and blank means unsigned', async () => {
+    const { cleanSignature, VISITOR_NAME_MAX } = await import('../../utils/visitorIntentions');
+    expect(cleanSignature('  Ana \n Lee ')).toEqual({ ok: true, name: 'Ana Lee' });
+    expect(cleanSignature('   ')).toEqual({ ok: true });
+    expect(cleanSignature(undefined)).toEqual({ ok: true });
+    expect(cleanSignature('a'.repeat(VISITOR_NAME_MAX + 1)).ok).toBe(false);
+  });
+
+  it('shows the name on the wall only when given', async () => {
+    const env = { ORACLE_PRIVATE: memoryBucket() };
+    for (const name of ['Ana', undefined]) {
+      await onRequestPost({
+        request: new Request('https://mandalacodes.com/api/wall', {
+          method: 'POST',
+          body: JSON.stringify({ pieceId: 'UL-104', text: 'here', name }),
+        }),
+        env,
+      });
+    }
+    const get = await onRequestGet({ request: new Request('https://mandalacodes.com/api/wall'), env });
+    const body = (await get.json()) as { intentions: Array<{ name?: string }> };
+    expect(body.intentions.map((i) => i.name)).toEqual([undefined, 'Ana']);
+  });
+});

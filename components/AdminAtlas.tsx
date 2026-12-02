@@ -1234,6 +1234,7 @@ interface AdminWallIntention {
     id: string;
     pieceId: string;
     text: string;
+    name?: string;
     createdAt: string;
     hidden?: boolean;
 }
@@ -1322,7 +1323,7 @@ const IntentionWallSection: React.FC = () => {
                                 {resolvePieceTitle(i.pieceId)}
                             </span>
                             <span className="font-reading text-caption text-ink-faint">
-                                {formatRelative(i.createdAt)}
+                                {i.name ? `${i.name} · ` : ''}{formatRelative(i.createdAt)}
                             </span>
                             {i.hidden && (
                                 <span className="font-label text-label uppercase tracking-[0.15em] text-ink-faint font-semibold">
