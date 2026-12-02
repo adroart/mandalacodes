@@ -9,6 +9,7 @@ import React, {
 import { Link, useSearchParams } from 'react-router-dom';
 import ArtworkPlate from './ArtworkPlate';
 import DreamSignature from './DreamSignature';
+import { ART_ORIGIN } from '../../lib/atlas/artSite';
 import HexagramGlyph from '../oracle/HexagramGlyph';
 import {
   LedgerControlRow,
@@ -808,11 +809,15 @@ const TheWall: React.FC<Props> = ({ cards, onSelectOnGlobe }) => {
       >
         The wall
       </h2>
-      <p className="font-reading text-base text-ink-soft leading-[1.7] max-w-prose">
-        Explore the artwork, then open a piece to read its dream.
-      </p>
+      {cards.length > 0 && (
+        <p className="font-reading text-base text-ink-soft leading-[1.7] max-w-prose">
+          Explore the artwork, then open a piece to read its dream.
+        </p>
+      )}
 
-      {/* ── Reading distance and wall filters ────────────────────────────── */}
+      {/* ── Reading distance and wall filters. An empty record has nothing to
+             stand back from, search or sort, so the controls wait with it. ── */}
+      {cards.length > 0 && (
       <div className="mt-6 mb-8 flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <div
@@ -871,14 +876,23 @@ const TheWall: React.FC<Props> = ({ cards, onSelectOnGlobe }) => {
           {dreamsRiding > 0 && ` · ${dreamsRiding} dreams riding`}
         </LedgerTally>
       </div>
+      )}
 
       {visible.length === 0 ? (
         cards.length === 0 ? (
           /* An empty atlas, not an over-narrowed one: no filter reduced this
              to nothing, so there is nothing to loosen. */
-          <p className="font-display text-lg text-ink-soft py-8">
-            the sky is waiting for its first light.
-          </p>
+          <div className="py-8">
+            <p className="font-display text-lg text-ink-soft">
+              the sky is waiting for its first light.
+            </p>
+            <a
+              href={`${ART_ORIGIN}/creations/multidimensional-art/universal-language`}
+              className="inline-block mt-3 font-label text-[11px] uppercase tracking-[0.2em] text-accent hover:text-link transition-colors"
+            >
+              see the artwork →
+            </a>
+          </div>
         ) : (
           <p className="font-reading text-base text-ink-muted leading-[1.7] py-8">
             Nothing matches. Loosen a filter.

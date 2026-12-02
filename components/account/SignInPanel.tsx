@@ -163,7 +163,7 @@ const SignInPanel: React.FC<SignInPanelProps> = ({ onSignedIn, bare = false, hor
     : 'Sign in';
 
   const subtitle =
-    mode === 'signup' ? 'Save pieces to collections and find your orders.'
+    mode === 'signup' ? 'Save cards and keep your chart on every device.'
     : mode === 'code-email' ? 'We will email you a one-time code. No password.'
     : mode === 'code-verify' ? `We sent a code to ${email}.`
     : 'Welcome back.';

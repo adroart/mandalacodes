@@ -18,7 +18,7 @@ export default function CollectorBoundaryPage() {
       {piece && <p className="font-reading text-xl mt-4">{piece.title}{identity?.[2] ? ` · Edition ${identity[2]}` : ''}</p>}
       <p className="font-reading text-lg leading-relaxed mt-6">{making
         ? 'Artwork details and inquiries are handled on the artist site.'
-        : 'Collector registration is not open here. The artist site holds the public artwork record; viewing it does not register ownership.'}</p>
+        : 'Collector registration is not open here yet. You can see the artwork on the artist site.'}</p>
       <a className="inline-block min-h-[44px] py-4 mt-5 text-link underline" href={piece ? artDesignHref(piece.id, piece.cardNumber) : `${ART_ORIGIN}/atlas`}>
         {piece ? 'View this artwork on the artist site' : 'View the public artwork atlas'}
       </a>
