@@ -26,6 +26,10 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
     title: 'Featured Mandala Artists · Mandala Codes',
     description: 'Explore editorial features on contemporary mandala artists, their practice, and selected work.',
   },
+  '/wall': {
+    title: 'The Intention Wall · Mandala Codes',
+    description: "Words people have left in Adrian Rasmussen's artworks, wherever they hang.",
+  },
   '/light-codes': {
     title: 'Light Codes Artwork · Mandala Codes',
     description: 'Browse the artwork of 68 numbered Light Codes.',

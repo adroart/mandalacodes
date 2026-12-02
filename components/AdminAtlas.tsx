@@ -1226,6 +1226,127 @@ const TendingSection: React.FC = () => {
 };
 
 // ───────────────────────────────────────────────────────────────────────────
+// Intention wall: words visitors leave at a publicly displayed piece. Live
+// the moment they are sent; hiding here is tending afterwards (2026-12-02).
+// ───────────────────────────────────────────────────────────────────────────
+
+interface AdminWallIntention {
+    id: string;
+    pieceId: string;
+    text: string;
+    createdAt: string;
+    hidden?: boolean;
+}
+
+const IntentionWallSection: React.FC = () => {
+    const [items, setItems] = useState<AdminWallIntention[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [busyId, setBusyId] = useState<string | null>(null);
+    const adminFetch = useAdminFetch();
+
+    const load = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const res = await adminFetch('/api/wall/admin');
+            if (res.status === 401 || res.status === 403) {
+                window.location.href = '/admin/login';
+                return;
+            }
+            const data = await res.json();
+            if (data?.ok) setItems(data.intentions || []);
+            else setError('Could not load the intention wall.');
+        } catch {
+            setError('Could not load the intention wall.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        load();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const setHidden = async (id: string, hidden: boolean) => {
+        setBusyId(id);
+        setError(null);
+        try {
+            const res = await adminFetch('/api/wall/admin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, hidden }),
+            });
+            if (res.status === 401 || res.status === 403) {
+                window.location.href = '/admin/login';
+                return;
+            }
+            const data = await res.json();
+            if (data?.ok) {
+                setItems((prev) => prev.map((i) => (i.id === id ? { ...i, hidden } : i)));
+            } else {
+                setError('Could not change that entry.');
+            }
+        } catch {
+            setError('Network error. Check your connection.');
+        } finally {
+            setBusyId(null);
+        }
+    };
+
+    return (
+        <div className="bg-card border border-line p-5">
+            <h2 className={sectionTitle}>Intention wall</h2>
+            <p className={sectionLead}>
+                Words visitors left after scanning a piece's wall QR. Each one
+                is already public. Hide anything that should not stay; a hidden
+                entry can be shown again.{' '}
+                <a href="/wall" className="text-link underline">Open the wall</a>
+            </p>
+
+            {error && <p className="font-reading text-caption text-stone-600 mb-4">{error}</p>}
+            {loading && <p className="font-reading text-caption text-wood-400">Loading...</p>}
+            {!loading && !error && items.length === 0 && (
+                <p className="font-reading text-caption text-wood-400">Nobody has left an intention yet.</p>
+            )}
+
+            {!loading &&
+                items.map((i) => (
+                    <div
+                        key={i.id}
+                        className={`border p-4 mb-3 ${i.hidden ? 'border-line-faint opacity-60' : 'border-line'}`}
+                    >
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-1">
+                            <span className="font-reading text-body text-ink">
+                                {resolvePieceTitle(i.pieceId)}
+                            </span>
+                            <span className="font-reading text-caption text-ink-faint">
+                                {formatRelative(i.createdAt)}
+                            </span>
+                            {i.hidden && (
+                                <span className="font-label text-label uppercase tracking-[0.15em] text-ink-faint font-semibold">
+                                    hidden
+                                </span>
+                            )}
+                        </div>
+                        <p className="font-reading text-body text-ink-soft mb-3 whitespace-pre-line break-words">
+                            “{i.text}”
+                        </p>
+                        <button
+                            onClick={() => setHidden(i.id, !i.hidden)}
+                            disabled={busyId === i.id}
+                            className="font-label text-label uppercase tracking-[0.15em] text-ink-soft font-semibold hover:text-link transition-colors disabled:opacity-40"
+                        >
+                            {i.hidden ? 'Show again' : 'Hide'}
+                        </button>
+                    </div>
+                ))}
+        </div>
+    );
+};
+
+// ───────────────────────────────────────────────────────────────────────────
 // Claim Requests (M4 — self-serve stewardship requests)
 // ───────────────────────────────────────────────────────────────────────────
 
@@ -2922,6 +3043,7 @@ const AdminAtlas: React.FC = () => {
                     </div>
                     <div className="space-y-6">
                     <PendingSalesSection />
+                    <IntentionWallSection />
                     <TendingSection />
                     <ClaimRequestsSection />
                     <HomecomingSection />

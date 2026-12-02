@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest';
+import {
+  appendVisitorIntention,
+  cleanIntentionText,
+  isPlausiblePieceId,
+  planSetHidden,
+  publicWall,
+  VISITOR_INTENTION_MAX,
+  type VisitorIntention,
+} from '../../utils/visitorIntentions';
+import { onRequestGet, onRequestPost } from '../../functions/api/wall/index';
+import { WALL_KEY } from '../../functions/api/wall/_store';
+
+function entry(id: string, pieceId: string, extra: Partial<VisitorIntention> = {}): VisitorIntention {
+  return { id, pieceId, text: `words ${id}`, createdAt: `2026-12-02T00:00:0${id.length}Z`, ...extra };
+}
+
+describe('cleanIntentionText', () => {
+  it('trims, strips control characters and collapses long breaks', () => {
+    const r = cleanIntentionText('  hello\u0000​\r\n\r\n\r\n\r\nworld \n');
+    expect(r).toEqual({ ok: true, text: 'hello\n\nworld' });
+  });
+  it('refuses empty and over-long text rather than cutting it', () => {
+    expect(cleanIntentionText('   ').ok).toBe(false);
+    expect(cleanIntentionText(42).ok).toBe(false);
+    expect(cleanIntentionText('a'.repeat(VISITOR_INTENTION_MAX)).ok).toBe(true);
+    expect(cleanIntentionText('a'.repeat(VISITOR_INTENTION_MAX + 1)).ok).toBe(false);
+  });
+});
+
+describe('isPlausiblePieceId', () => {
+  it('accepts slugs and refuses paths or junk', () => {
+    expect(isPlausiblePieceId('UL-104')).toBe(true);
+    expect(isPlausiblePieceId('../x')).toBe(false);
+    expect(isPlausiblePieceId('')).toBe(false);
+    expect(isPlausiblePieceId('a'.repeat(65))).toBe(false);
+  });
+});
+
+describe('wall rules', () => {
+  const all = [entry('a', 'UL-1'), entry('b', 'UL-2'), entry('c', 'UL-1', { hidden: true }), entry('d', 'UL-1')];
+
+  it('shows live entries newest first, without moderation fields', () => {
+    expect(publicWall(all).map((e) => e.id)).toEqual(['d', 'b', 'a']);
+    expect(publicWall(all, 'UL-1').map((e) => e.id)).toEqual(['d', 'a']);
+    expect(Object.keys(publicWall(all)[0]).sort()).toEqual(['createdAt', 'id', 'pieceId', 'text']);
+  });
+
+  it('caps the store, dropping the oldest', () => {
+    const next = appendVisitorIntention(all, entry('e', 'UL-3'), 3);
+    expect(next.map((e) => e.id)).toEqual(['c', 'd', 'e']);
+  });
+
+  it('hides and shows again without deleting', () => {
+    const hid = planSetHidden(all, 'a', true, 'now');
+    expect(hid?.entry.hidden).toBe(true);
+    expect(hid?.next).toHaveLength(4);
+    const shown = planSetHidden(hid!.next, 'a', false, 'later');
+    expect(shown?.entry.hidden).toBeUndefined();
+    expect(planSetHidden(all, 'missing', true, 'now')).toBeNull();
+  });
+});
+
+function memoryBucket() {
+  let stored: { body: string; etag: string } | null = null;
+  let n = 0;
+  return {
+    async get(key: string) {
+      expect(key).toBe(WALL_KEY);
+      if (!stored) return null;
+      const s = stored;
+      return { etag: s.etag, text: async () => s.body };
+    },
+    async put(_key: string, value: string, opts?: { onlyIf?: { etagMatches?: string; etagDoesNotMatch?: string } }) {
+      if (opts?.onlyIf?.etagMatches && stored?.etag !== opts.onlyIf.etagMatches) return null;
+      if (opts?.onlyIf?.etagDoesNotMatch === '*' && stored) return null;
+      stored = { body: value, etag: `e${++n}` };
+      return {};
+    },
+  };
+}
+
+describe('/api/wall', () => {
+  it('posts to a known piece and shows it at once', async () => {
+    const env = { ORACLE_PRIVATE: memoryBucket() };
+    const post = await onRequestPost({
+      request: new Request('https://mandalacodes.com/api/wall', {
+        method: 'POST',
+        body: JSON.stringify({ pieceId: 'UL-104', text: 'May this light the room' }),
+      }),
+      env,
+    });
+    expect(post.status).toBe(201);
+    const get = await onRequestGet({ request: new Request('https://mandalacodes.com/api/wall?pieceId=UL-104'), env });
+    const body = (await get.json()) as { intentions: Array<{ text: string }> };
+    expect(body.intentions.map((i) => i.text)).toEqual(['May this light the room']);
+  });
+
+  it('refuses a malformed piece id and empty words', async () => {
+    const env = { ORACLE_PRIVATE: memoryBucket() };
+    const bad = await onRequestPost({
+      request: new Request('https://mandalacodes.com/api/wall', {
+        method: 'POST',
+        body: JSON.stringify({ pieceId: '../etc', text: 'hi' }),
+      }),
+      env,
+    });
+    expect(bad.status).toBe(400);
+    const empty = await onRequestPost({
+      request: new Request('https://mandalacodes.com/api/wall', {
+        method: 'POST',
+        body: JSON.stringify({ pieceId: 'UL-104', text: '   ' }),
+      }),
+      env,
+    });
+    expect(empty.status).toBe(400);
+  });
+});

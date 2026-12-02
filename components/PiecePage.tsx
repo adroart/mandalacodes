@@ -902,6 +902,14 @@ const PhysicalPiecePage: React.FC = () => {
             </ol>
           </section>
 
+          {/* The intention wall: anyone standing at the piece can leave
+              words in it, no sign in (Adrian, 2026-12-02). */}
+          <div className="mt-14 sm:mt-16 text-center">
+            <Link to={`/wall/${encodeURIComponent(piece.pieceId)}`} className={LINK}>
+              Leave your intention in this piece →
+            </Link>
+          </div>
+
           {/* ═══════════════════ THE TWO DOORS ═══════════════════
               One band, two short doors: the holder's and the maker's. */}
           <div className={`${CARD} grid sm:grid-cols-2 mt-14 sm:mt-16`}>
