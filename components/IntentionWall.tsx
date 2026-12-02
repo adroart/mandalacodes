@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { FULL_ARCHIVE } from '../data/mockData';
 import { CARD_BY_NUMBER } from '../data/oracleData';
 import { img } from '../utils/media';
+import { ART_ORIGIN, artDesignHref } from '../lib/atlas/artSite';
 import {
   VISITOR_INTENTION_MAX,
   VISITOR_NAME_MAX,
@@ -14,22 +15,26 @@ import {
  * The intention wall: what a visitor reaches by scanning the QR beside a
  * publicly displayed piece (/qr/wall/:pieceId redirects here).
  *
- *   /wall/:pieceId  one box to leave your intention in this piece, then the
- *                   words everyone else left in it.
+ *   /wall/:pieceId  the piece, glowing; one box to leave your intention in
+ *                   it; the words everyone else left; then the doors to own
+ *                   the piece or write to Adrian.
  *   /wall           every piece's words together, so someone standing at one
  *                   piece can see what people felt at the others.
  *
  * No sign in. A name, an Instagram and a private email are optional and
- * remembered on this phone. After sending, the visitor is shown ways further
- * into the oracle (Adrian, 2026-12-02).
- * A post shows at once; Adrian can hide one afterwards
- * from the admin page (Adrian, 2026-12-02).
+ * remembered on this phone. A post shows at once and rises into the piece;
+ * Adrian can hide one afterwards from the admin page. After sending, the
+ * visitor is shown ways further into the oracle. (Adrian, 2026-12-02.)
+ *
+ * Buying, requesting and contact stay on the art site, which owns sales:
+ * this page only opens its doors (lib/atlas/artSite.ts).
  */
 
 const LABEL = 'font-label text-label uppercase tracking-[0.2em] text-ink-muted';
 const LINK =
   'font-label text-label uppercase tracking-[0.2em] font-semibold text-accent hover:text-bronze-500 transition-colors';
 const BUTTON = 'btn btn-primary';
+const INQUIRE_URL = `${ART_ORIGIN}/inquire`;
 
 /** The visitor's signature, kept only on their own phone for next time. */
 const SIGNATURE_KEY = 'mc.wall.signature';
@@ -90,17 +95,36 @@ async function fetchWall(pieceId?: string): Promise<PublicVisitorIntention[]> {
   return Array.isArray(body.intentions) ? body.intentions : [];
 }
 
-const WallList: React.FC<{ items: PublicVisitorIntention[]; showPiece: boolean }> = ({
+/** The small eight-point mark that seals each card, drawn from the deck's
+ *  geometry rather than any one artwork. */
+const Seal: React.FC = () => (
+  <svg viewBox="0 0 24 24" aria-hidden className="w-4 h-4 text-accent opacity-70">
+    <g fill="none" stroke="currentColor" strokeWidth="1">
+      <rect x="6" y="6" width="12" height="12" />
+      <rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)" />
+      <circle cx="12" cy="12" r="2" />
+    </g>
+  </svg>
+);
+
+const WallList: React.FC<{ items: PublicVisitorIntention[]; showPiece: boolean; freshId: string | null }> = ({
   items,
   showPiece,
+  freshId,
 }) => (
-  <ul className="space-y-4">
+  <ul className="sm:columns-2 gap-4">
     {items.map((i) => (
-      <li key={i.id} className="border border-line bg-page-paper px-5 py-4">
-        <p className="font-reading text-body text-ink leading-[1.6] whitespace-pre-line break-words">
+      <li
+        key={i.id}
+        className={`wall-card break-inside-avoid mb-4 border border-line px-5 pt-5 pb-4 ${
+          i.id === freshId ? 'wall-arrive border-accent' : ''
+        }`}
+      >
+        <Seal />
+        <p className="font-display text-card-title text-ink leading-[1.4] mt-3 whitespace-pre-line break-words">
           {i.text}
         </p>
-        <p className="font-reading text-caption text-ink-faint mt-2">
+        <p className="font-reading text-caption text-ink-faint mt-3">
           {i.name && (
             <>
               <span className="text-ink-muted">{i.name}</span>
@@ -140,7 +164,7 @@ const WallList: React.FC<{ items: PublicVisitorIntention[]; showPiece: boolean }
 const GoDeeper: React.FC<{ cardNumber?: number }> = ({ cardNumber }) => {
   const card = cardNumber ? CARD_BY_NUMBER.get(cardNumber) : undefined;
   return (
-    <div className="mt-6 border border-line bg-page-paper px-5 py-6 text-center">
+    <div className="wall-card wall-arrive mt-6 border border-line px-5 py-6 text-center">
       <p className={LABEL}>Go deeper</p>
       {card && (
         <p className="font-reading text-body text-ink-soft leading-[1.6] mt-3">
@@ -161,6 +185,39 @@ const GoDeeper: React.FC<{ cardNumber?: number }> = ({ cardNumber }) => {
   );
 };
 
+/** The doors out: own the piece (buy it, or request a size or your own),
+ *  or write to Adrian. Both open on the art site, which owns sales. */
+const Doors: React.FC<{ pieceId?: string; cardNumber?: number }> = ({ pieceId, cardNumber }) => (
+  <section aria-label="Contact" className="mt-14 grid gap-4 sm:grid-cols-2">
+    {pieceId && (
+      <a
+        href={artDesignHref(pieceId, cardNumber)}
+        className="wall-card group block border border-line px-6 py-6 hover:border-accent transition-colors"
+      >
+        <p className={LABEL}>Own this piece</p>
+        <p className="font-display text-card-title text-ink leading-[1.3] mt-3">Take it home, or have one made</p>
+        <p className="font-reading text-caption text-ink-muted mt-2 leading-[1.6]">
+          Buy it, ask about sizes and colours, or request your own.
+        </p>
+        <span className={`${LINK} inline-block mt-4 group-hover:text-bronze-500`}>Open the piece →</span>
+      </a>
+    )}
+    <a
+      href={INQUIRE_URL}
+      className={`wall-card group block border border-line px-6 py-6 hover:border-accent transition-colors ${
+        pieceId ? '' : 'sm:col-span-2'
+      }`}
+    >
+      <p className={LABEL}>Write to Adrian</p>
+      <p className="font-display text-card-title text-ink leading-[1.3] mt-3">Ask, commission, or say hello</p>
+      <p className="font-reading text-caption text-ink-muted mt-2 leading-[1.6]">
+        Questions about a piece, a commission, or a showing near you. Adrian replies himself.
+      </p>
+      <span className={`${LINK} inline-block mt-4 group-hover:text-bronze-500`}>Send a note →</span>
+    </a>
+  </section>
+);
+
 const IntentionWall: React.FC = () => {
   const { pieceId } = useParams<{ pieceId?: string }>();
   const art = pieceId ? ARCHIVE_BY_ID.get(pieceId) : undefined;
@@ -173,6 +230,8 @@ const IntentionWall: React.FC = () => {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [sentId, setSentId] = useState<string | null>(null);
+  /** The words just sent, shown rising into the piece for a moment. */
+  const [rising, setRising] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -224,6 +283,8 @@ const IntentionWall: React.FC = () => {
         const posted = body.intention;
         setItems((prev) => [posted, ...(prev ?? [])]);
         setSentId(posted.id);
+        setRising(posted.text);
+        window.setTimeout(() => setRising(null), 2600);
         setText('');
         saveSignature({ name: sig.name.trim(), instagram: sig.instagram.trim(), email: sig.email.trim() });
       }
@@ -235,19 +296,40 @@ const IntentionWall: React.FC = () => {
   };
 
   const heading = pieceId ? pieceTitle(pieceId) : 'The intention wall';
+  const count = items?.length ?? 0;
+  const countLine =
+    items === null || loadError
+      ? ''
+      : pieceId
+        ? count === 0
+          ? 'Waiting for its first intention'
+          : `${count === 200 ? '200+' : count} ${count === 1 ? 'intention' : 'intentions'} held in this piece`
+        : `${count === 200 ? '200+' : count} ${count === 1 ? 'intention' : 'intentions'} left so far`;
 
   return (
-    <div className="min-h-screen bg-band text-ink">
+    <div className="min-h-screen bg-band text-ink overflow-x-hidden">
       <div className="px-5 sm:px-6 pb-32 max-w-2xl mx-auto pt-[calc(var(--nav-height)+1.5rem)] sm:pt-[calc(var(--nav-height)+2.5rem)]">
         <header className="text-center">
-          {art?.coverImage && (
-            <img
-              src={img(art.coverImage, { w: 600, crop: 'fit' })}
-              alt={heading}
-              className="mx-auto w-40 sm:w-48 mb-6 shadow-[0_2px_24px_-8px_rgba(0,0,0,0.55)]"
-            />
-          )}
-          <p className={LABEL}>{pieceId ? 'Intention wall' : 'Every piece'}</p>
+          <div className="relative mx-auto w-64 sm:w-80 aspect-square flex items-center justify-center">
+            <span aria-hidden className="wall-halo absolute -inset-10 rounded-full" />
+            {art?.coverImage ? (
+              <img
+                src={img(art.coverImage, { w: 800, crop: 'fit' })}
+                alt={heading}
+                className="relative w-full h-full object-contain drop-shadow-2xl"
+              />
+            ) : (
+              <svg viewBox="0 0 24 24" aria-hidden className="relative w-24 h-24 text-accent">
+                <g fill="none" stroke="currentColor" strokeWidth="0.5">
+                  <rect x="6" y="6" width="12" height="12" />
+                  <rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)" />
+                  <circle cx="12" cy="12" r="2" />
+                  <circle cx="12" cy="12" r="9" />
+                </g>
+              </svg>
+            )}
+          </div>
+          <p className={`${LABEL} mt-8`}>{pieceId ? 'Intention wall' : 'Every piece'}</p>
           <h1
             className="font-display text-page-title text-ink font-medium leading-[1.05] mt-3"
             style={{ fontFamily: 'var(--font-brand)', letterSpacing: '0.04em' }}
@@ -259,10 +341,21 @@ const IntentionWall: React.FC = () => {
               Words people have left in Adrian's pieces, wherever they hang.
             </p>
           )}
+          <p className="font-reading text-caption text-accent mt-4 min-h-[1.5em]" aria-live="polite">
+            {countLine}
+          </p>
         </header>
 
         {pieceId && (
-          <form onSubmit={send} className="mt-10">
+          <form onSubmit={send} className="relative mt-10">
+            {rising && (
+              <p
+                aria-hidden
+                className="wall-rise pointer-events-none absolute inset-x-0 top-16 text-center font-display text-card-title text-accent px-6 line-clamp-2"
+              >
+                {rising}
+              </p>
+            )}
             <label htmlFor="intention" className="block font-display text-card-title text-ink text-center leading-[1.3]">
               Leave your intention in this piece
             </label>
@@ -319,12 +412,12 @@ const IntentionWall: React.FC = () => {
                 Your name and Instagram show on the wall. Your email stays private: only Adrian sees it.
               </p>
             </details>
-            <div className="mt-3 flex items-center justify-between gap-4">
+            <div className="mt-4 flex items-center justify-between gap-4">
               <span className={`font-reading text-caption ${tooLong ? 'text-accent' : 'text-ink-faint'}`}>
                 {length > VISITOR_INTENTION_MAX * 0.8 ? `${length} / ${VISITOR_INTENTION_MAX}` : ''}
               </span>
               <button type="submit" className={BUTTON} disabled={!length || tooLong || sending}>
-                {sending ? 'Sending' : 'Send'}
+                {sending ? 'Sending' : 'Leave it here'}
               </button>
             </div>
             <p className="font-reading text-caption text-center mt-3 min-h-[1.5em]" aria-live="polite">
@@ -338,7 +431,7 @@ const IntentionWall: React.FC = () => {
           </form>
         )}
 
-        <section className="mt-10" aria-label="Intentions">
+        <section className="mt-12" aria-label="Intentions">
           {items === null ? (
             <p className={`${LABEL} text-center`} aria-live="polite">
               Opening the wall
@@ -352,9 +445,11 @@ const IntentionWall: React.FC = () => {
               {pieceId ? 'Nothing here yet. Yours can be the first.' : 'Nothing here yet.'}
             </p>
           ) : (
-            <WallList items={items} showPiece={!pieceId} />
+            <WallList items={items} showPiece={!pieceId} freshId={sentId} />
           )}
         </section>
+
+        <Doors pieceId={pieceId} cardNumber={art?.cardNumber} />
 
         <div className="mt-10 text-center">
           {pieceId ? (
