@@ -888,7 +888,7 @@ const TheWall: React.FC<Props> = ({ cards, onSelectOnGlobe }) => {
             </p>
             <a
               href={`${ART_ORIGIN}/creations/multidimensional-art/universal-language`}
-              className="inline-block mt-3 font-label text-[11px] uppercase tracking-[0.2em] text-accent hover:text-link transition-colors"
+              className="inline-block mt-3 font-label text-label uppercase tracking-[0.2em] text-accent hover:text-link transition-colors"
             >
               see the artwork →
             </a>
