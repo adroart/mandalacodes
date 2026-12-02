@@ -167,7 +167,7 @@ test('Homecoming no-input boundary remains on the themed paper surface', async (
   const surface = page.locator('#main-content section');
   await expect(surface).toHaveCSS('background-color', 'rgb(243, 239, 231)');
   await expect(surface.getByRole('heading', { name: 'Your physical piece' })).toHaveCSS('color', 'rgb(39, 34, 25)');
-  await expect(surface.getByText('Collector registration is not open here.', { exact: false })).toBeVisible();
+  await expect(surface.getByText('Collector registration is not open here', { exact: false })).toBeVisible();
 });
 
 for (const theme of [

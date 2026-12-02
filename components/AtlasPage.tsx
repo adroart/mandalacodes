@@ -1300,6 +1300,8 @@ const AtlasPage: React.FC = () => {
               }}
             >
               <div className="flex items-center gap-4 sm:gap-6">
+                {/* An empty sky has nothing to refine, so filter waits for the first light. */}
+                {!emptySky && (
                 <button
                   type="button"
                   aria-expanded={filtersOpen}
@@ -1312,6 +1314,7 @@ const AtlasPage: React.FC = () => {
                     focusSeries !== null ||
                     yoursMode) && <span className="text-bronze-400"> · ·</span>}
                 </button>
+                )}
                 {(selectedKey || selectedCity) && !phoneSheetOpen && (
                   <button
                     type="button"
