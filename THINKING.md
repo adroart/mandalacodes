@@ -253,8 +253,6 @@ the design converter on the home page. Name what a stranger should feel first, t
 
 ---
 
----
-
 ## 2026-12-02 — Every piece is on the map from the day it is made
 
 **Topic:** A review of the registry, globe and wall found all three empty: the art site's
@@ -266,7 +264,7 @@ owned or not, it should be on the map somewhere," and "if they're at the art stu
 stacked up together, they should begin there as well." A work with no keeper rests with the
 others at the studio in Bali, as one dim gathered light with its count, and reads "at the
 studio in Bali" on the wall and the registry. The globe opens facing Bali until the first
-light is lit. He also wants the globe to double as a way to see location and stock.
+light is lit. Adrian also wants the globe to double as a way to see location and stock.
 
 **Rejected paths, with reasons:**
 - **An empty sky until the first claim.** It was honest and it showed nothing, for months.
