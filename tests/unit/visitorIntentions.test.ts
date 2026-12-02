@@ -142,3 +142,30 @@ describe('optional signature', () => {
     expect(body.intentions.map((i) => i.name)).toEqual([undefined, 'Ana']);
   });
 });
+
+describe('instagram and private email', () => {
+  it('normalises an Instagram handle and refuses junk', async () => {
+    const { cleanInstagram, cleanEmail } = await import('../../utils/visitorIntentions');
+    expect(cleanInstagram('@ana.lee')).toEqual({ ok: true, value: 'ana.lee' });
+    expect(cleanInstagram('https://www.instagram.com/ana_lee/?hl=en')).toEqual({ ok: true, value: 'ana_lee' });
+    expect(cleanInstagram('not a handle!').ok).toBe(false);
+    expect(cleanEmail('a@b.co')).toEqual({ ok: true, value: 'a@b.co' });
+    expect(cleanEmail('nope').ok).toBe(false);
+  });
+
+  it('shows the Instagram on the wall and never the email', async () => {
+    const env = { ORACLE_PRIVATE: memoryBucket() };
+    const post = await onRequestPost({
+      request: new Request('https://mandalacodes.com/api/wall', {
+        method: 'POST',
+        body: JSON.stringify({ pieceId: 'UL-104', text: 'hello', instagram: '@ana', email: 'ana@example.com' }),
+      }),
+      env,
+    });
+    expect(JSON.stringify(await post.json())).not.toContain('example.com');
+    const get = await onRequestGet({ request: new Request('https://mandalacodes.com/api/wall'), env });
+    const text = await get.text();
+    expect(text).toContain('"instagram":"ana"');
+    expect(text).not.toContain('example.com');
+  });
+});

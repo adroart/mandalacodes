@@ -1235,6 +1235,8 @@ interface AdminWallIntention {
     pieceId: string;
     text: string;
     name?: string;
+    instagram?: string;
+    email?: string;
     createdAt: string;
     hidden?: boolean;
 }
@@ -1334,6 +1336,19 @@ const IntentionWallSection: React.FC = () => {
                         <p className="font-reading text-body text-ink-soft mb-3 whitespace-pre-line break-words">
                             “{i.text}”
                         </p>
+                        {(i.instagram || i.email) && (
+                            <p className="font-reading text-caption text-ink-muted mb-3">
+                                {i.instagram && (
+                                    <a href={`https://instagram.com/${encodeURIComponent(i.instagram)}`} target="_blank" rel="noopener noreferrer" className="text-link underline">
+                                        @{i.instagram}
+                                    </a>
+                                )}
+                                {i.instagram && i.email && ' · '}
+                                {i.email && (
+                                    <a href={`mailto:${i.email}`} className="text-link underline">{i.email}</a>
+                                )}
+                            </p>
+                        )}
                         <button
                             onClick={() => setHidden(i.id, !i.hidden)}
                             disabled={busyId === i.id}

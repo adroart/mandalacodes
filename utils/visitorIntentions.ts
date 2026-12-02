@@ -12,13 +12,15 @@
  * sent, and Adrian can hide it later from the admin page. Hiding flips a flag
  * and never deletes, so a mistaken hide can be undone.
  *
- * No account, no IP or device stored. A visitor may sign with a name if they
- * want (Adrian, 2026-12-02); otherwise the words stand unsigned. Besides the
- * words and that optional name, only the piece and the time are kept.
+ * No account, no IP or device stored. A visitor may sign with a name and an
+ * Instagram handle, both shown on the wall, and leave an email that only
+ * Adrian sees (Adrian, 2026-12-02). All three are optional; otherwise the
+ * words stand unsigned. The email never leaves the admin view.
  */
 
 export const VISITOR_INTENTION_MAX = 500;
 export const VISITOR_NAME_MAX = 40;
+export const VISITOR_EMAIL_MAX = 120;
 
 /** The stored array is trimmed to this many entries, oldest first out, so the
  *  R2 object stays small enough to read on every page view. */
@@ -33,6 +35,10 @@ export interface VisitorIntention {
   text: string;
   /** The visitor's own signature, when they chose to give one. */
   name?: string;
+  /** Instagram handle without the @, shown on the wall as a link. */
+  instagram?: string;
+  /** Private: only the admin view ever returns it. */
+  email?: string;
   createdAt: string;
   hidden?: boolean;
   hiddenAt?: string;
@@ -44,6 +50,7 @@ export interface PublicVisitorIntention {
   pieceId: string;
   text: string;
   name?: string;
+  instagram?: string;
   createdAt: string;
 }
 
@@ -95,6 +102,32 @@ export function cleanSignature(raw: unknown): NameResult {
   return { ok: true, name };
 }
 
+export type FieldResult = { ok: true; value?: string } | { ok: false; error: string };
+
+/** Accepts "@handle", "handle" or an instagram.com link; keeps the handle. */
+export function cleanInstagram(raw: unknown): FieldResult {
+  if (raw === undefined || raw === null) return { ok: true };
+  if (typeof raw !== 'string') return { ok: false, error: 'That Instagram could not be read.' };
+  let v = raw.trim();
+  if (!v) return { ok: true };
+  v = v.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(v)) {
+    return { ok: false, error: 'That does not look like an Instagram handle.' };
+  }
+  return { ok: true, value: v };
+}
+
+export function cleanEmail(raw: unknown): FieldResult {
+  if (raw === undefined || raw === null) return { ok: true };
+  if (typeof raw !== 'string') return { ok: false, error: 'That email could not be read.' };
+  const v = raw.trim();
+  if (!v) return { ok: true };
+  if (v.length > VISITOR_EMAIL_MAX || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+    return { ok: false, error: 'That email does not look right.' };
+  }
+  return { ok: true, value: v };
+}
+
 /** Piece ids are short slugs like "UL-104"; anything else is refused before
  *  it reaches storage. */
 export function isPlausiblePieceId(id: unknown): id is string {
@@ -124,6 +157,7 @@ export function publicWall(
     if (pieceId && e.pieceId !== pieceId) continue;
     const pub: PublicVisitorIntention = { id: e.id, pieceId: e.pieceId, text: e.text, createdAt: e.createdAt };
     if (e.name) pub.name = e.name;
+    if (e.instagram) pub.instagram = e.instagram;
     out.push(pub);
   }
   return out;

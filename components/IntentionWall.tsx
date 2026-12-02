@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FULL_ARCHIVE } from '../data/mockData';
+import { CARD_BY_NUMBER } from '../data/oracleData';
 import { img } from '../utils/media';
 import {
   VISITOR_INTENTION_MAX,
   VISITOR_NAME_MAX,
+  VISITOR_EMAIL_MAX,
   type PublicVisitorIntention,
 } from '../utils/visitorIntentions';
 
@@ -17,7 +19,9 @@ import {
  *   /wall           every piece's words together, so someone standing at one
  *                   piece can see what people felt at the others.
  *
- * No sign in. A name is optional, remembered on this phone for next time.
+ * No sign in. A name, an Instagram and a private email are optional and
+ * remembered on this phone. After sending, the visitor is shown ways further
+ * into the oracle (Adrian, 2026-12-02).
  * A post shows at once; Adrian can hide one afterwards
  * from the admin page (Adrian, 2026-12-02).
  */
@@ -28,7 +32,38 @@ const LINK =
 const BUTTON = 'btn btn-primary';
 
 /** The visitor's signature, kept only on their own phone for next time. */
-const NAME_KEY = 'mc.wall.name';
+const SIGNATURE_KEY = 'mc.wall.signature';
+
+interface Signature {
+  name: string;
+  instagram: string;
+  email: string;
+}
+
+function readSignature(): Signature {
+  const empty = { name: '', instagram: '', email: '' };
+  try {
+    const raw = localStorage.getItem(SIGNATURE_KEY);
+    if (!raw) return empty;
+    const v = JSON.parse(raw) as Partial<Signature>;
+    return {
+      name: typeof v.name === 'string' ? v.name : '',
+      instagram: typeof v.instagram === 'string' ? v.instagram : '',
+      email: typeof v.email === 'string' ? v.email : '',
+    };
+  } catch {
+    return empty;
+  }
+}
+
+function saveSignature(sig: Signature): void {
+  try {
+    if (sig.name || sig.instagram || sig.email) localStorage.setItem(SIGNATURE_KEY, JSON.stringify(sig));
+    else localStorage.removeItem(SIGNATURE_KEY);
+  } catch {
+    /* private window: the signature just is not remembered */
+  }
+}
 
 const ARCHIVE_BY_ID = new Map(FULL_ARCHIVE.map((a) => [a.id, a]));
 
@@ -72,6 +107,19 @@ const WallList: React.FC<{ items: PublicVisitorIntention[]; showPiece: boolean }
               {' · '}
             </>
           )}
+          {i.instagram && (
+            <>
+              <a
+                href={`https://instagram.com/${encodeURIComponent(i.instagram)}`}
+                target="_blank"
+                rel="noopener noreferrer nofollow ugc"
+                className="text-accent hover:text-bronze-500"
+              >
+                @{i.instagram}
+              </a>
+              {' · '}
+            </>
+          )}
           {showPiece && (
             <>
               <Link to={`/wall/${encodeURIComponent(i.pieceId)}`} className="text-accent hover:text-bronze-500">
@@ -87,19 +135,41 @@ const WallList: React.FC<{ items: PublicVisitorIntention[]; showPiece: boolean }
   </ul>
 );
 
+/** After a visitor leaves their words: ways further into the oracle. The
+ *  piece's own card first, when it has one, then a card for themselves. */
+const GoDeeper: React.FC<{ cardNumber?: number }> = ({ cardNumber }) => {
+  const card = cardNumber ? CARD_BY_NUMBER.get(cardNumber) : undefined;
+  return (
+    <div className="mt-6 border border-line bg-page-paper px-5 py-6 text-center">
+      <p className={LABEL}>Go deeper</p>
+      {card && (
+        <p className="font-reading text-body text-ink-soft leading-[1.6] mt-3">
+          This piece is card {card.number} of the Universal Language oracle.
+        </p>
+      )}
+      <div className="mt-5 flex flex-col items-center gap-3">
+        {card && (
+          <Link to={`/universal-language/${card.number}`} className={BUTTON}>
+            Read this piece's card
+          </Link>
+        )}
+        <Link to="/universal-language" className={card ? 'btn btn-secondary' : BUTTON}>
+          Draw a card for yourself
+        </Link>
+      </div>
+    </div>
+  );
+};
+
 const IntentionWall: React.FC = () => {
   const { pieceId } = useParams<{ pieceId?: string }>();
   const art = pieceId ? ARCHIVE_BY_ID.get(pieceId) : undefined;
   const [items, setItems] = useState<PublicVisitorIntention[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [text, setText] = useState('');
-  const [name, setName] = useState(() => {
-    try {
-      return localStorage.getItem(NAME_KEY) ?? '';
-    } catch {
-      return '';
-    }
-  });
+  const [sig, setSig] = useState<Signature>(readSignature);
+  const setField = (k: keyof Signature) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setSig((prev) => ({ ...prev, [k]: e.target.value }));
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [sentId, setSentId] = useState<string | null>(null);
@@ -133,7 +203,13 @@ const IntentionWall: React.FC = () => {
       const res = await fetch('/api/wall', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pieceId, text, name: name.trim() || undefined }),
+        body: JSON.stringify({
+          pieceId,
+          text,
+          name: sig.name.trim() || undefined,
+          instagram: sig.instagram.trim() || undefined,
+          email: sig.email.trim() || undefined,
+        }),
       });
       const body = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
@@ -149,12 +225,7 @@ const IntentionWall: React.FC = () => {
         setItems((prev) => [posted, ...(prev ?? [])]);
         setSentId(posted.id);
         setText('');
-        try {
-          if (name.trim()) localStorage.setItem(NAME_KEY, name.trim());
-          else localStorage.removeItem(NAME_KEY);
-        } catch {
-          /* private window: the name just is not remembered */
-        }
+        saveSignature({ name: sig.name.trim(), instagram: sig.instagram.trim(), email: sig.email.trim() });
       }
     } catch {
       setSendError('No connection. Please send again.');
@@ -208,18 +279,46 @@ const IntentionWall: React.FC = () => {
               rows={4}
               className="field mt-5 w-full"
             />
-            <label htmlFor="intention-name" className="sr-only">
-              Your name (optional)
-            </label>
-            <input
-              id="intention-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={VISITOR_NAME_MAX}
-              autoComplete="name"
-              placeholder="Your name (optional)"
-              className="field mt-3 w-full"
-            />
+            <details className="mt-3" open={!!(sig.name || sig.instagram || sig.email)}>
+              <summary className="cursor-pointer font-reading text-caption text-ink-muted">
+                Sign it, if you like
+              </summary>
+              <label htmlFor="intention-name" className="sr-only">Your name</label>
+              <input
+                id="intention-name"
+                value={sig.name}
+                onChange={setField('name')}
+                maxLength={VISITOR_NAME_MAX}
+                autoComplete="name"
+                placeholder="Your name"
+                className="field mt-3 w-full"
+              />
+              <label htmlFor="intention-instagram" className="sr-only">Your Instagram</label>
+              <input
+                id="intention-instagram"
+                value={sig.instagram}
+                onChange={setField('instagram')}
+                maxLength={60}
+                autoCapitalize="none"
+                autoCorrect="off"
+                placeholder="Instagram, like @yourname"
+                className="field mt-3 w-full"
+              />
+              <label htmlFor="intention-email" className="sr-only">Your email</label>
+              <input
+                id="intention-email"
+                type="email"
+                value={sig.email}
+                onChange={setField('email')}
+                maxLength={VISITOR_EMAIL_MAX}
+                autoComplete="email"
+                placeholder="Email, to hear from Adrian"
+                className="field mt-3 w-full"
+              />
+              <p className="font-reading text-caption text-ink-faint mt-2">
+                Your name and Instagram show on the wall. Your email stays private: only Adrian sees it.
+              </p>
+            </details>
             <div className="mt-3 flex items-center justify-between gap-4">
               <span className={`font-reading text-caption ${tooLong ? 'text-accent' : 'text-ink-faint'}`}>
                 {length > VISITOR_INTENTION_MAX * 0.8 ? `${length} / ${VISITOR_INTENTION_MAX}` : ''}
@@ -235,6 +334,7 @@ const IntentionWall: React.FC = () => {
                 <span className="text-ink-muted">Your words are in the piece now.</span>
               ) : null}
             </p>
+            {sentId && <GoDeeper cardNumber={art?.cardNumber} />}
           </form>
         )}
 
