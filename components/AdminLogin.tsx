@@ -15,7 +15,7 @@ const AdminLogin: React.FC = () => {
         <h1 className="font-display text-section-heading text-ink font-medium mb-8 text-center">
           Sign in
         </h1>
-        <SignInModal onClose={toAtlas} onSignedIn={toAtlas} />
+        <SignInModal onClose={toAtlas} onSignedIn={toAtlas} context="admin" />
         <p className="font-reading text-label text-ink-faint mt-6 text-center leading-relaxed">
           Admin access is restricted to the workspace email on file.
         </p>
