@@ -71,7 +71,7 @@ export default function Atmosphere() {
         vertexShader: VERT,
         fragmentShader: HALO_FRAG,
         uniforms: {
-          uHalo: { value: (look.halo ? new THREE.Color(look.halo) : COLOR_RIM.clone()).multiplyScalar(1.05 * look.haloGain) },
+          uHalo: { value: (look.halo ? new THREE.Color().setRGB(...look.halo, THREE.SRGBColorSpace) : COLOR_RIM.clone()).multiplyScalar(1.05 * look.haloGain) },
           uRim: { value: COAST_GOLD.clone().multiplyScalar(0.42 * look.rimGain) },
         },
         side: THREE.BackSide,

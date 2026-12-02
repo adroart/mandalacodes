@@ -8,9 +8,12 @@
  * real page; with no parameter the page draws DEFAULT_LOOK.
  */
 
+export type Rgb = [number, number, number];
+
 export interface GlobeLook {
   name: string;
-  ocean: [core: string, mid: string, edge: string];
+  /** Shader colours as sRGB triplets, 0 to 1: core, mid and edge of the sea. */
+  ocean: [core: Rgb, mid: Rgb, edge: Rgb];
   /** Multiplier on the land's lift above the ocean. */
   landGain: number;
   /** Multiplier on the coast hairline and the waterline. */
@@ -24,14 +27,14 @@ export interface GlobeLook {
   /** Multiplier on the soft glow at the limb, and its colour. */
   haloGain: number;
   /** Unset keeps the stage's own bronze rim colour. */
-  halo?: string;
+  halo?: Rgb;
   /** Multiplier on the crisp rim line at the sphere's edge. */
   rimGain: number;
 }
 
 const CLASSIC: GlobeLook = {
   name: 'classic',
-  ocean: ['#28211a', '#1c1712', '#100d09'],
+  ocean: [[0.157, 0.129, 0.102], [0.11, 0.09, 0.071], [0.063, 0.051, 0.035]],
   landGain: 1,
   coastGain: 1,
   graticule: 0,
@@ -48,13 +51,13 @@ export const GLOBE_LOOKS: Record<string, GlobeLook> = {
   lit: {
     ...CLASSIC,
     name: 'lit',
-    ocean: ['#2b231a', '#1a1510', '#0b0907'],
+    ocean: [[0.169, 0.137, 0.102], [0.102, 0.082, 0.063], [0.043, 0.035, 0.027]],
     landGain: 2.4,
     coastGain: 1.7,
     graticule: 0.05,
     shade: 0.72,
     haloGain: 2.3,
-    halo: '#7a6238',
+    halo: [0.478, 0.384, 0.22],
     rimGain: 1.6,
   },
   /* An engraved plate: stippled land, ruled sea, bright gold coast. */
@@ -67,20 +70,20 @@ export const GLOBE_LOOKS: Record<string, GlobeLook> = {
     stipple: 0.75,
     shade: 0.4,
     haloGain: 1.6,
-    halo: '#6b5733',
+    halo: [0.42, 0.341, 0.2],
     rimGain: 1.8,
   },
   /* Deep night: a cool blue-black sea under warm gold land and lights. */
   night: {
     ...CLASSIC,
     name: 'night',
-    ocean: ['#1a2230', '#111822', '#070a10'],
+    ocean: [[0.102, 0.133, 0.188], [0.067, 0.094, 0.133], [0.027, 0.039, 0.063]],
     landGain: 2.1,
     coastGain: 1.6,
     graticule: 0.06,
     shade: 0.6,
     haloGain: 2.4,
-    halo: '#3d5878',
+    halo: [0.239, 0.345, 0.471],
     rimGain: 1.4,
   },
 };

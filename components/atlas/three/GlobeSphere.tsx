@@ -218,9 +218,9 @@ export default function GlobeSphere({ pools }: GlobeSphereProps) {
         fragmentShader: FRAG,
         uniforms: {
           uMap: { value: null },
-          uOceanCore: { value: new THREE.Color(look.ocean[0]) },
-          uOceanMid: { value: new THREE.Color(look.ocean[1]) },
-          uOceanEdge: { value: new THREE.Color(look.ocean[2]) },
+          uOceanCore: { value: new THREE.Color().setRGB(...look.ocean[0], THREE.SRGBColorSpace) },
+          uOceanMid: { value: new THREE.Color().setRGB(...look.ocean[1], THREE.SRGBColorSpace) },
+          uOceanEdge: { value: new THREE.Color().setRGB(...look.ocean[2], THREE.SRGBColorSpace) },
           uLandLift: { value: LAND_LIFT.clone() },
           uCoast: { value: COAST_GOLD.clone() },
           uPoolCore: { value: POOL_CORE.clone() },
