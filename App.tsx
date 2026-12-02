@@ -17,6 +17,7 @@ const AdminLogin = lazy(() => import('./components/AdminLogin'));
 const AdminAtlas = lazy(() => import('./components/AdminAtlas'));
 const AdminPieceContent = lazy(() => import('./components/AdminPieceContent'));
 const PiecePage = lazy(() => import('./components/PiecePage'));
+const IntentionWall = lazy(() => import('./components/IntentionWall'));
 const CollectorBoundaryPage = lazy(() => import('./components/atlas/CollectorBoundaryPage'));
 const TheRegistry = lazy(() => import('./components/atlas/TheRegistry'));
 const OracleProfile = lazy(() => import('./components/OracleProfile'));
@@ -144,6 +145,8 @@ const AppInner: React.FC = () => {
                 <Route path="/make" element={<CollectorBoundaryPage />} />
                 <Route path="/piece/:pieceId" element={<PiecePage />} />
                 <Route path="/piece/:pieceId/:edition" element={<PiecePage />} />
+                <Route path="/wall" element={<IntentionWall />} />
+                <Route path="/wall/:pieceId" element={<IntentionWall />} />
                 <Route path="/atlas/edit" element={<CollectorBoundaryPage />} />
 
                 {/* Admin — atlas ledger + steward key issuance */}

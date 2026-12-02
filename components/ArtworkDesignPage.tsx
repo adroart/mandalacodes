@@ -15,6 +15,7 @@ export default function ArtworkDesignPage({ art }: { art: Artwork }) {
       <p className="font-reading text-lg leading-relaxed">Made by hand by Adrian Rasmussen. This page describes the artwork design. A registered physical piece has its own public code and Piece Record.</p>
       {art.cardNumber && <p className="font-reading mt-4">Corresponding Oracle card: {art.cardNumber}.</p>}
       <a className="inline-block min-h-[44px] py-4 mt-6 text-link underline" href={artDesignHref(art.id, art.cardNumber)}>View the sculpture and inquire</a>
+      <Link className="block py-3 text-link underline" to={`/wall/${encodeURIComponent(art.id)}`}>Leave your intention in this piece</Link>
     </div>
   </article>;
 }
