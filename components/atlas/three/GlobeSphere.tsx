@@ -30,13 +30,11 @@ import {
   LAND_LIFT,
   LightPool,
   MAX_POOLS,
-  OCEAN_CORE,
-  OCEAN_EDGE,
-  OCEAN_MID,
   POOL_CORE,
   latLngToVec3,
   useRig,
 } from './rig';
+import { currentGlobeLook } from './look';
 
 const VERT = /* glsl */ `
   varying vec3 vNormal;
@@ -63,6 +61,11 @@ const FRAG = /* glsl */ `
   uniform vec3 uEmberPool;
   uniform vec3 uCatch;
   uniform float uBreath;
+  uniform float uLandGain;
+  uniform float uCoastGain;
+  uniform float uGraticule;
+  uniform float uStipple;
+  uniform float uShade;
   uniform int uPoolCount;
   uniform vec3 uPoolCenters[${MAX_POOLS}];
   uniform float uPoolWeights[${MAX_POOLS}]; // >0 lit (weight), <0 ember
@@ -97,7 +100,28 @@ const FRAG = /* glsl */ `
 
     // Land: the ocean tone lifted one shade (the I-b value). Both share the
     // radial falloff so the earth reads as one engraved plate.
-    vec3 col = ocean + uLandLift * land;
+    vec3 col = ocean + uLandLift * land * uLandGain;
+
+    // Stipple: fine dots filling the land, as on an engraved plate. Spaced in
+    // latitude and longitude, with the longitude step widened toward the poles
+    // so the dots stay round and evenly sown.
+    if (uStipple > 0.0) {
+      float rows = 150.0;
+      float row = floor((lat / PI + 0.5) * rows);
+      float cols = max(8.0, floor(2.0 * rows * cos(lat)));
+      vec2 cell = vec2(fract((lng / (2.0 * PI) + 0.5) * cols + mod(row, 2.0) * 0.5), fract((lat / PI + 0.5) * rows));
+      float dot_ = 1.0 - smoothstep(0.16, 0.30, length(cell - 0.5));
+      col += uLandLift * land * dot_ * uStipple * 1.6;
+    }
+
+    // Graticule: a ruled line every 15 degrees, faint, on sea and land alike.
+    if (uGraticule > 0.0) {
+      float gLat = abs(fract(lat / PI * 12.0 + 0.5) - 0.5) / fwidth(lat / PI * 12.0);
+      float gLng = abs(fract(lng / PI * 12.0 + 0.5) - 0.5) / fwidth(lng / PI * 12.0);
+      float line = 1.0 - min(min(gLat, gLng), 1.0);
+      // The meridians crowd together at the poles; let them fade out there.
+      col += uCoast * line * uGraticule * smoothstep(0.0, 0.35, cos(lat));
+    }
 
     // Standing light pools + the coast catch-light term. Chord distance (no
     // acos) keeps the 64-pool loop cheap; a gaussian on it reads as radiance.
@@ -151,11 +175,21 @@ const FRAG = /* glsl */ `
     // the dreams and lifting within a pool — scaled by the compressed catch so
     // a dream lights up the drawing of the earth around it without shouting.
     vec3 coastCol = mix(uCoast, uCatch, catchC);
-    col += coastCol * coastLine * (0.32 + catchC * 0.72);
+    col += coastCol * coastLine * (0.32 * uCoastGain + catchC * 0.72);
 
     // Waterline: the luminous halo + carved echo, gold, kept a whisper and
     // gathering a little more where the coast catches the light.
-    col += uCoast * waterline * 0.11 * (1.0 + catchC * 0.7);
+    col += uCoast * waterline * 0.11 * uCoastGain * (1.0 + catchC * 0.7);
+
+    // Shade: the side turned from the stage light falls away, so the earth
+    // reads as a round body. The light pools are added back after it, because
+    // a dream is its own light and does not go dark with the hour.
+    if (uShade > 0.0) {
+      float sun = dot(vWorldNormal, normalize(vec3(-0.55, 0.45, 0.7)));
+      float day = smoothstep(-0.35, 0.75, sun);
+      col *= mix(1.0 - uShade, 1.0 + uShade * 0.25, day);
+      col += uPoolCore * poolC * 0.85 * uShade * (1.0 - day);
+    }
 
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
@@ -176,6 +210,7 @@ export default function GlobeSphere({ pools }: GlobeSphereProps) {
   const rig = useRig();
   const [map, setMap] = useState<THREE.Texture | null>(null);
 
+  const look = useMemo(currentGlobeLook, []);
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -183,15 +218,20 @@ export default function GlobeSphere({ pools }: GlobeSphereProps) {
         fragmentShader: FRAG,
         uniforms: {
           uMap: { value: null },
-          uOceanCore: { value: OCEAN_CORE.clone() },
-          uOceanMid: { value: OCEAN_MID.clone() },
-          uOceanEdge: { value: OCEAN_EDGE.clone() },
+          uOceanCore: { value: new THREE.Color(look.ocean[0]) },
+          uOceanMid: { value: new THREE.Color(look.ocean[1]) },
+          uOceanEdge: { value: new THREE.Color(look.ocean[2]) },
           uLandLift: { value: LAND_LIFT.clone() },
           uCoast: { value: COAST_GOLD.clone() },
           uPoolCore: { value: POOL_CORE.clone() },
           uEmberPool: { value: EMBER_POOL.clone() },
           uCatch: { value: CATCH_WHITE.clone() },
           uBreath: { value: 0 },
+          uLandGain: { value: look.landGain },
+          uCoastGain: { value: look.coastGain },
+          uGraticule: { value: look.graticule },
+          uStipple: { value: look.stipple },
+          uShade: { value: look.shade },
           uPoolCount: { value: 0 },
           uPoolCenters: {
             value: Array.from({ length: MAX_POOLS }, () => new THREE.Vector3(0, 0, 1)),
@@ -199,7 +239,7 @@ export default function GlobeSphere({ pools }: GlobeSphereProps) {
           uPoolWeights: { value: new Float32Array(MAX_POOLS) },
         },
       }),
-    [],
+    [look],
   );
   useEffect(() => () => material.dispose(), [material]);
 

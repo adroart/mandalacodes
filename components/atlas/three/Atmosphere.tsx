@@ -13,6 +13,7 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { COAST_GOLD, COLOR_RIM, GLOBE_RADIUS } from './rig';
+import { currentGlobeLook } from './look';
 
 const VERT = /* glsl */ `
   varying vec3 vWorldNormal;
@@ -63,14 +64,15 @@ const RING_FRAG = /* glsl */ `
 `;
 
 export default function Atmosphere() {
+  const look = useMemo(currentGlobeLook, []);
   const haloMat = useMemo(
     () =>
       new THREE.ShaderMaterial({
         vertexShader: VERT,
         fragmentShader: HALO_FRAG,
         uniforms: {
-          uHalo: { value: COLOR_RIM.clone().multiplyScalar(1.05) },
-          uRim: { value: COAST_GOLD.clone().multiplyScalar(0.42) },
+          uHalo: { value: (look.halo ? new THREE.Color(look.halo) : COLOR_RIM.clone()).multiplyScalar(1.05 * look.haloGain) },
+          uRim: { value: COAST_GOLD.clone().multiplyScalar(0.42 * look.rimGain) },
         },
         side: THREE.BackSide,
         blending: THREE.AdditiveBlending,
@@ -84,7 +86,7 @@ export default function Atmosphere() {
       new THREE.ShaderMaterial({
         vertexShader: VERT,
         fragmentShader: RING_FRAG,
-        uniforms: { uRim: { value: COAST_GOLD.clone().multiplyScalar(0.32) } },
+        uniforms: { uRim: { value: COAST_GOLD.clone().multiplyScalar(0.32 * look.rimGain) } },
         side: THREE.BackSide,
         blending: THREE.AdditiveBlending,
         transparent: true,
