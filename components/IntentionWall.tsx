@@ -116,8 +116,8 @@ const WallList: React.FC<{ items: PublicVisitorIntention[]; showPiece: boolean; 
     {items.map((i) => (
       <li
         key={i.id}
-        className={`wall-card break-inside-avoid mb-4 border border-line px-5 pt-5 pb-4 ${
-          i.id === freshId ? 'wall-arrive border-accent' : ''
+        className={`iwall-card break-inside-avoid mb-4 border border-line px-5 pt-5 pb-4 ${
+          i.id === freshId ? 'iwall-arrive border-accent' : ''
         }`}
       >
         <Seal />
@@ -164,7 +164,7 @@ const WallList: React.FC<{ items: PublicVisitorIntention[]; showPiece: boolean; 
 const GoDeeper: React.FC<{ cardNumber?: number }> = ({ cardNumber }) => {
   const card = cardNumber ? CARD_BY_NUMBER.get(cardNumber) : undefined;
   return (
-    <div className="wall-card wall-arrive mt-6 border border-line px-5 py-6 text-center">
+    <div className="iwall-card iwall-arrive mt-6 border border-line px-5 py-6 text-center">
       <p className={LABEL}>Go deeper</p>
       {card && (
         <p className="font-reading text-body text-ink-soft leading-[1.6] mt-3">
@@ -192,7 +192,7 @@ const Doors: React.FC<{ pieceId?: string; cardNumber?: number }> = ({ pieceId, c
     {pieceId && (
       <a
         href={artDesignHref(pieceId, cardNumber)}
-        className="wall-card group block border border-line px-6 py-6 hover:border-accent transition-colors"
+        className="iwall-card group block border border-line px-6 py-6 hover:border-accent transition-colors"
       >
         <p className={LABEL}>Own this piece</p>
         <p className="font-display text-card-title text-ink leading-[1.3] mt-3">Take it home, or have one made</p>
@@ -204,7 +204,7 @@ const Doors: React.FC<{ pieceId?: string; cardNumber?: number }> = ({ pieceId, c
     )}
     <a
       href={INQUIRE_URL}
-      className={`wall-card group block border border-line px-6 py-6 hover:border-accent transition-colors ${
+      className={`iwall-card group block border border-line px-6 py-6 hover:border-accent transition-colors ${
         pieceId ? '' : 'sm:col-span-2'
       }`}
     >
@@ -311,7 +311,7 @@ const IntentionWall: React.FC = () => {
       <div className="px-5 sm:px-6 pb-32 max-w-2xl mx-auto pt-[calc(var(--nav-height)+1.5rem)] sm:pt-[calc(var(--nav-height)+2.5rem)]">
         <header className="text-center">
           <div className="relative mx-auto w-64 sm:w-80 aspect-square flex items-center justify-center">
-            <span aria-hidden className="wall-halo absolute -inset-10 rounded-full" />
+            <span aria-hidden className="iwall-halo absolute -inset-10 rounded-full" />
             {art?.coverImage ? (
               <img
                 src={img(art.coverImage, { w: 800, crop: 'fit' })}
@@ -351,7 +351,7 @@ const IntentionWall: React.FC = () => {
             {rising && (
               <p
                 aria-hidden
-                className="wall-rise pointer-events-none absolute inset-x-0 top-16 text-center font-display text-card-title text-accent px-6 line-clamp-2"
+                className="iwall-rise pointer-events-none absolute inset-x-0 top-16 text-center font-display text-card-title text-accent px-6 line-clamp-2"
               >
                 {rising}
               </p>
