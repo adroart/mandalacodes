@@ -12,11 +12,15 @@
  * sent, and Adrian can hide it later from the admin page. Hiding flips a flag
  * and never deletes, so a mistaken hide can be undone.
  *
- * No name, no account, no IP or device stored. The only thing kept besides
- * the words is which piece they were left in and when.
+ * No account, no IP or device stored. A visitor may sign with a name and an
+ * Instagram handle, both shown on the wall, and leave an email that only
+ * Adrian sees (Adrian, 2026-12-02). All three are optional; otherwise the
+ * words stand unsigned. The email never leaves the admin view.
  */
 
 export const VISITOR_INTENTION_MAX = 500;
+export const VISITOR_NAME_MAX = 40;
+export const VISITOR_EMAIL_MAX = 120;
 
 /** The stored array is trimmed to this many entries, oldest first out, so the
  *  R2 object stays small enough to read on every page view. */
@@ -29,6 +33,12 @@ export interface VisitorIntention {
   id: string;
   pieceId: string;
   text: string;
+  /** The visitor's own signature, when they chose to give one. */
+  name?: string;
+  /** Instagram handle without the @, shown on the wall as a link. */
+  instagram?: string;
+  /** Private: only the admin view ever returns it. */
+  email?: string;
   createdAt: string;
   hidden?: boolean;
   hiddenAt?: string;
@@ -39,6 +49,8 @@ export interface PublicVisitorIntention {
   id: string;
   pieceId: string;
   text: string;
+  name?: string;
+  instagram?: string;
   createdAt: string;
 }
 
@@ -61,7 +73,7 @@ export function cleanIntentionText(raw: unknown): TextResult {
   const text = raw
     .replace(/\r\n?/g, '\n')
     // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u0009\u000B-\u001F\u007F​-‏‪-‮⁦-⁩]/g, '')
+    .replace(/[\u0000-\u0009\u000B-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '')
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
@@ -70,6 +82,50 @@ export function cleanIntentionText(raw: unknown): TextResult {
     return { ok: false, error: `Keep it under ${VISITOR_INTENTION_MAX} characters.` };
   }
   return { ok: true, text };
+}
+
+export type NameResult = { ok: true; name?: string } | { ok: false; error: string };
+
+/** An optional signature: one line, trimmed. Blank means unsigned. */
+export function cleanSignature(raw: unknown): NameResult {
+  if (raw === undefined || raw === null) return { ok: true };
+  if (typeof raw !== 'string') return { ok: false, error: 'That name could not be read.' };
+  const name = raw
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!name) return { ok: true };
+  if ([...name].length > VISITOR_NAME_MAX) {
+    return { ok: false, error: `Keep your name under ${VISITOR_NAME_MAX} characters.` };
+  }
+  return { ok: true, name };
+}
+
+export type FieldResult = { ok: true; value?: string } | { ok: false; error: string };
+
+/** Accepts "@handle", "handle" or an instagram.com link; keeps the handle. */
+export function cleanInstagram(raw: unknown): FieldResult {
+  if (raw === undefined || raw === null) return { ok: true };
+  if (typeof raw !== 'string') return { ok: false, error: 'That Instagram could not be read.' };
+  let v = raw.trim();
+  if (!v) return { ok: true };
+  v = v.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(v)) {
+    return { ok: false, error: 'That does not look like an Instagram handle.' };
+  }
+  return { ok: true, value: v };
+}
+
+export function cleanEmail(raw: unknown): FieldResult {
+  if (raw === undefined || raw === null) return { ok: true };
+  if (typeof raw !== 'string') return { ok: false, error: 'That email could not be read.' };
+  const v = raw.trim();
+  if (!v) return { ok: true };
+  if (v.length > VISITOR_EMAIL_MAX || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+    return { ok: false, error: 'That email does not look right.' };
+  }
+  return { ok: true, value: v };
 }
 
 /** Piece ids are short slugs like "UL-104"; anything else is refused before
@@ -99,7 +155,10 @@ export function publicWall(
     const e = all[i];
     if (e.hidden) continue;
     if (pieceId && e.pieceId !== pieceId) continue;
-    out.push({ id: e.id, pieceId: e.pieceId, text: e.text, createdAt: e.createdAt });
+    const pub: PublicVisitorIntention = { id: e.id, pieceId: e.pieceId, text: e.text, createdAt: e.createdAt };
+    if (e.name) pub.name = e.name;
+    if (e.instagram) pub.instagram = e.instagram;
+    out.push(pub);
   }
   return out;
 }
