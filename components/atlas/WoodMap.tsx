@@ -45,6 +45,7 @@ const CENTRAL_MERIDIAN = 150;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 /* A place's lights never spread wider than this, however many gather there. */
 const HEAD_MAX_RADIUS = 24;
+const MAX_ZOOM = 5;
 
 const v = (name: string) => `var(--color-woodmap-${name})`;
 
@@ -102,6 +103,71 @@ export default function WoodMap({
 }: WoodMapProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
+  /* Zoom scales the whole panel; the point under the fingers or the pointer
+     stays where it is. The panel is resized and scrolled by hand in the same
+     breath, because a pinch sends moves faster than React renders and each
+     one must read the scroll the last one set; state then catches up. */
+  const [zoom, setZoom] = useState(1);
+  const zoomRef = useRef(1);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const baseSize = useRef({ width: 0, height: 0 });
+  const zoomAt = React.useCallback((next: number, clientX?: number, clientY?: number) => {
+    const el = scrollRef.current;
+    const svg = svgRef.current;
+    if (!el || !svg) return;
+    const z = Math.min(MAX_ZOOM, Math.max(1, next));
+    const from = zoomRef.current;
+    if (z === from) return;
+    const rect = el.getBoundingClientRect();
+    const px = clientX === undefined ? el.clientWidth / 2 : clientX - rect.left;
+    const py = clientY === undefined ? el.clientHeight / 2 : clientY - rect.top;
+    const cx = (el.scrollLeft + px) / from;
+    const cy = (el.scrollTop + py) / from;
+    svg.setAttribute('width', String(baseSize.current.width * z));
+    svg.setAttribute('height', String(baseSize.current.height * z));
+    el.style.overflowY = z > 1 ? 'auto' : 'hidden';
+    el.scrollTo({ left: cx * z - px, top: cy * z - py, behavior: 'instant' });
+    zoomRef.current = z;
+    setZoom(z);
+  }, []);
+
+  /* Two fingers pinch; a trackpad pinch (or ctrl and the wheel) does the same.
+     A plain wheel is left alone so the page still scrolls. */
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      zoomAt(zoomRef.current * Math.exp(-e.deltaY * 0.012), e.clientX, e.clientY);
+    };
+    let pinch: { dist: number; zoom: number } | null = null;
+    const span = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) pinch = { dist: span(e.touches), zoom: zoomRef.current };
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      const t = e.touches;
+      zoomAt(pinch.zoom * (span(t) / pinch.dist), (t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2);
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) pinch = null;
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, [zoomAt]);
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, '');
 
   useLayoutEffect(() => {
@@ -118,6 +184,7 @@ export default function WoodMap({
      the panel is wider than the screen and slides sideways under a finger. */
   const width = Math.max(box.w, Math.min(box.h * 1.55, box.w * 2.6));
   const height = box.h;
+  baseSize.current = { width, height };
 
   const geo = useMemo(() => {
     if (width < 50 || height < 50) return null;
@@ -198,8 +265,10 @@ export default function WoodMap({
   const anchorX = (selected ?? studio)?.x ?? null;
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el || anchorX === null || width <= box.w) return;
-    el.scrollTo({ left: anchorX - box.w / 2, behavior: reducedMotion ? 'auto' : 'smooth' });
+    if (!el || anchorX === null || width * zoomRef.current <= box.w) return;
+    if (zoomRef.current > 1 && !selected) return;
+    el.scrollTo({ left: anchorX * zoomRef.current - box.w / 2, behavior: reducedMotion ? 'auto' : 'smooth' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anchorX, width, box.w, reducedMotion]);
 
   const selX = selected?.x ?? null;
@@ -207,11 +276,11 @@ export default function WoodMap({
   useEffect(() => {
     const el = scrollRef.current;
     if (!el || selX === null || selY === null || !onMarkerScreenPos) return;
-    const report = () => onMarkerScreenPos({ x: selX - el.scrollLeft, y: selY });
+    const report = () => onMarkerScreenPos({ x: selX * zoom - el.scrollLeft, y: selY * zoom - el.scrollTop });
     report();
     el.addEventListener('scroll', report, { passive: true });
     return () => el.removeEventListener('scroll', report);
-  }, [selX, selY, onMarkerScreenPos, box.w]);
+  }, [selX, selY, onMarkerScreenPos, box.w, zoom]);
 
   const id = (name: string) => `${name}-${uid}`;
   const url = (name: string) => `url(#${id(name)})`;
@@ -223,21 +292,27 @@ export default function WoodMap({
   const toneGlow: Record<Tone, string> = { lit: v('brass'), waiting: v('ember'), kept: 'var(--color-atlas-kept)' };
 
   return (
+    <div className={`relative ${className ?? ''}`}>
     <div
       ref={scrollRef}
       data-testid="atlas-wood-map"
-      className={`overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] ${className ?? ''}`}
-      style={{ background: v('panel-deep') }}
+      data-zoom={zoom.toFixed(2)}
+      className="h-full w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
+      style={{ background: v('panel-deep'), overflowY: zoom > 1 ? 'auto' : 'hidden' }}
     >
       {geo && (
         <svg
-          width={width}
-          height={height}
+          ref={svgRef}
+          width={width * zoom}
+          height={height * zoom}
           viewBox={`0 0 ${width} ${height}`}
           role="group"
           aria-label="Map of the world carved in wood, with a small light for every piece"
           className="block select-none"
+          // No transition on the panel's size: a zoom step must lay out at once.
+          style={{ transition: 'none' }}
           onClick={() => onBackgroundClick?.()}
+          onDoubleClick={(e) => zoomAt(zoomRef.current * 1.8, e.clientX, e.clientY)}
         >
           <defs>
             {/* Long, straight grain for the walnut panel. */}
@@ -418,6 +493,24 @@ export default function WoodMap({
           })}
         </svg>
       )}
+    </div>
+      {/* Closer and further: the same as a pinch, for a mouse or a keyboard. */}
+      <div className="absolute left-4 top-1/2 flex -translate-y-1/2 flex-col gap-2 sm:left-8">
+        {([['Zoom in', '+', 1.6, zoom >= MAX_ZOOM], ['Zoom out', '\u2212', 1 / 1.6, zoom <= 1]] as const).map(
+          ([name, sign, factor, off]) => (
+            <button
+              key={name}
+              type="button"
+              aria-label={name}
+              disabled={off}
+              onClick={() => zoomAt(zoomRef.current * factor)}
+              className="h-11 w-11 border border-atlas-gold/30 bg-atlas-night/70 font-display text-card-title text-ink-soft transition-colors hover:border-atlas-gold hover:text-atlas-gold disabled:opacity-30"
+            >
+              {sign}
+            </button>
+          ),
+        )}
+      </div>
     </div>
   );
 }

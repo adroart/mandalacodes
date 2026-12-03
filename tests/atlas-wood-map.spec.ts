@@ -59,6 +59,20 @@ test('the wooden map shows the studio, threads a placed piece, and returns to th
   await expect(map).toBeVisible();
   expect(page.url()).toContain('view=wood');
 
+  // Zoom: closer with the button, the panel grows and stays inside the stage; back out to rest.
+  const zoomOut = page.getByRole('button', { name: 'Zoom out' });
+  await expect(zoomOut).toBeDisabled();
+  const widthAtRest = await map.locator('svg').evaluate((el) => el.getBoundingClientRect().width);
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(map).toHaveAttribute('data-zoom', '1.60');
+  const widthClose = await map.locator('svg').evaluate((el) => el.getBoundingClientRect().width);
+  expect(widthClose).toBeGreaterThan(widthAtRest * 1.5);
+  // The middle of the view stays the middle: the panel scrolls as it grows.
+  expect(await map.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2)).toBe(false);
+  await zoomOut.click();
+  await expect(map).toHaveAttribute('data-zoom', '1.00');
+
   // A pin opens the same reading the globe's light opens, by keyboard too.
   await studio.focus();
   await page.keyboard.press('Enter');
