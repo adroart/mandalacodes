@@ -1,5 +1,5 @@
 import type { CityCentroid, PublicAtlasState } from '../../../types';
-import { CITIES_BY_ID } from '../../../data/cities';
+import { CITIES_BY_ID, STUDIO_CITY_ID } from '../../../data/cities';
 
 /* Adrian-Website's canonical /api/atlas speaks the collector-field shape
  * (schemaVersion 3): artworks as `lights`, each carrying per-edition
@@ -8,9 +8,11 @@ import { CITIES_BY_ID } from '../../../data/cities';
  * field into the shape every Mandala reader already understands, so the
  * canonical record stays canonical and Mandala's presentation stays intact.
  *
- * Only registered identities cross the seam. Unregistered catalog rows are
- * the dim-world build's material (todo/plans/atlas-dim-world.md), not part
- * of the public ledger this page presents today. */
+ * Registered identities cross the seam as lights. Every other identity is a
+ * work no keeper has registered yet: it crosses as an ember resting with the
+ * others at the studio in Bali (Adrian, 2026-12-02: "if they're at the art
+ * studio in Bali stacked up together, they should begin there"). An ember
+ * carries the work's public identity only, never a holder, a sale or a dream. */
 
 interface CollectorFieldCity {
   id?: unknown;
@@ -58,6 +60,14 @@ function editionNumberFromLabel(label: unknown): number | undefined {
   return Number.isSafeInteger(edition) && edition > 0 ? edition : undefined;
 }
 
+/** The facet a work files under on the wall and the registry. */
+function kindFor(series: string | undefined): string {
+  if (series === 'Universal Language') return 'sixty-four';
+  if (series === 'Mandala') return 'mandala';
+  if (!series) return 'other';
+  return series.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'other';
+}
+
 function centroidFor(city: CollectorFieldCity): CityCentroid | null {
   if (typeof city.id !== 'string' || !city.id) return null;
   const known = CITIES_BY_ID.get(city.id);
@@ -91,6 +101,7 @@ export function adaptCollectorFieldState(state: unknown): PublicAtlasState | nul
       ? (state.chainTips as Record<string, string>)
       : {};
   const chainTips: Record<string, string> = {};
+  const studioKeys = new Set<string>();
 
   for (const light of lights) {
     if (typeof light.artworkId !== 'string' || !light.artworkId) continue;
@@ -98,10 +109,35 @@ export function adaptCollectorFieldState(state: unknown): PublicAtlasState | nul
     const series = typeof light.series === 'string' ? light.series : undefined;
     for (const raw of identities) {
       const identity = raw as CollectorFieldIdentity;
-      /* 'registered' = public with a shared city; 'private' = registered,
-       * city withheld. Everything else stays off the public ledger. */
-      if (identity.status !== 'registered' && identity.status !== 'private') continue;
       const editionNumber = editionNumberFromLabel(identity.editionLabel);
+      const publicCode =
+        typeof identity.publicCode === 'string' && /^AR-[A-Z0-9-]+$/.test(identity.publicCode)
+          ? identity.publicCode
+          : undefined;
+      /* 'registered' = public with a shared city; 'private' = registered,
+       * city withheld. Everything else rests at the studio. */
+      if (identity.status !== 'registered' && identity.status !== 'private') {
+        const studio = CITIES_BY_ID.get(STUDIO_CITY_ID);
+        if (!studio) continue;
+        const key = `${light.artworkId}:${editionNumber ?? 0}`;
+        if (studioKeys.has(key)) continue;
+        studioKeys.add(key);
+        cities.set(studio.id, studio);
+        pieces.push({
+          pieceId: light.artworkId,
+          ...(publicCode ? { publicCode } : {}),
+          ...(editionNumber !== undefined ? { editionNumber } : {}),
+          ...(series ? { series } : {}),
+          ...(typeof light.title === 'string' && light.title.trim() && light.title.length <= 200
+            ? { title: light.title.trim() } : {}),
+          cityId: studio.id,
+          status: 'unawakened',
+          atStudio: true,
+          kind: kindFor(series),
+          pieceType: series === 'Universal Language' ? 'mandala' : 'other',
+        });
+        continue;
+      }
       const centroid = identity.city ? centroidFor(identity.city) : null;
       if (centroid) cities.set(centroid.id, centroid);
       const ordinal =
@@ -110,9 +146,11 @@ export function adaptCollectorFieldState(state: unknown): PublicAtlasState | nul
           : undefined;
       pieces.push({
         pieceId: light.artworkId,
-        ...(typeof identity.publicCode === 'string' && /^AR-[A-Z0-9-]+$/.test(identity.publicCode) ? { publicCode: identity.publicCode } : {}),
+        ...(publicCode ? { publicCode } : {}),
         ...(editionNumber !== undefined ? { editionNumber } : {}),
         ...(series ? { series } : {}),
+        ...(typeof light.title === 'string' && light.title.trim() && light.title.length <= 200
+          ? { title: light.title.trim() } : {}),
         ...(centroid && identity.status === 'registered' && typeof identity.placedBy === 'string' &&
           identity.placedBy.trim() && identity.placedBy.length <= 200
           ? { placedBy: identity.placedBy.trim() } : {}),

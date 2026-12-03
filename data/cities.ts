@@ -20,6 +20,10 @@ import type { CityCentroid } from '../types';
 
 export const CITIES: CityCentroid[] = [
   // === Indonesia (home base) ===
+  // The studio. Island-level on purpose: every work not yet with a keeper
+  // rests here together (Adrian, 2026-12-02), and the studio's own address
+  // is nobody's business.
+  { id: 'bali-id', city: 'Bali', country: 'Indonesia', countryCode: 'ID', lat: -8.4095, lng: 115.1889 },
   { id: 'denpasar-id', city: 'Denpasar', country: 'Indonesia', countryCode: 'ID', lat: -8.6500, lng: 115.2167 },
   { id: 'ubud-id', city: 'Ubud', country: 'Indonesia', countryCode: 'ID', lat: -8.5069, lng: 115.2625 },
   { id: 'jakarta-id', city: 'Jakarta', country: 'Indonesia', countryCode: 'ID', lat: -6.2088, lng: 106.8456 },
@@ -231,6 +235,9 @@ export function isCountryPlace(place: CityCentroid): boolean {
  * name (never "Portugal, Portugal"); city entries keep the familiar
  * "Lisbon, Portugal" — also deduped for city-states like Singapore.
  */
+/** Where every work rests until a keeper gives it a home. */
+export const STUDIO_CITY_ID = 'bali-id';
+
 export function formatPlaceLabel(place: CityCentroid): string {
   if (isCountryPlace(place) || place.city === place.country) return place.country;
   return `${place.city}, ${place.country}`;

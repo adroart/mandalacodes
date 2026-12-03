@@ -252,3 +252,31 @@ on the deck grid, do not move or shrink the verses to simplify the page, and do 
 the design converter on the home page. Name what a stranger should feel first, then tidy.
 
 ---
+
+## 2026-12-02 — Every piece is on the map from the day it is made
+
+**Topic:** A review of the registry, globe and wall found all three empty: the art site's
+record knew 173 works, and the Atlas showed a work only after a keeper had claimed it and
+shared a city, while keeper registration is closed.
+
+**Convergent answer:** Adrian: "The moment that piece is created, regardless of if it's
+owned or not, it should be on the map somewhere," and "if they're at the art studio in Bali
+stacked up together, they should begin there as well." A work with no keeper rests with the
+others at the studio in Bali, as one dim gathered light with its count, and reads "at the
+studio in Bali" on the wall and the registry. The globe opens facing Bali until the first
+light is lit. Adrian also wants the globe to double as a way to see location and stock.
+
+**Rejected paths, with reasons:**
+- **An empty sky until the first claim.** It was honest and it showed nothing, for months.
+- **Sending people to the art site's Atlas page before registration opens.** That page only
+  pointed back here, so the two sites made a circle.
+
+**The honest tensions left unresolved:**
+- The feed lists catalogue works, not counted physical stock. "At the studio" is true of
+  the work, not yet of how many copies stand there. Real stock needs the art site to say it.
+- The studio is placed at island level on purpose; no town is named.
+- Works outside the sixty-four have no image on this site yet, so their wall cards are plain.
+
+**What this entry exists to prevent:** do not go back to hiding unregistered works, do not
+place an ember anywhere but the studio without the record saying so, and never attach a
+holder, a sale or a dream to an ember.

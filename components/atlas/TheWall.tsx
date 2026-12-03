@@ -747,8 +747,10 @@ const TheWall: React.FC<Props> = ({ cards, onSelectOnGlobe }) => {
         count: cards.filter(
           (c) => (kind === 'all' || c.kind === kind) && matchesState(c, o.value),
         ).length,
-      })),
-    [cards, kind],
+      }))
+        // A status nothing stands in is not a choice worth offering.
+        .filter((o) => o.value === 'all' || o.count > 0 || o.value === state),
+    [cards, kind, state],
   );
 
   const [density, setDensity] = useState<Density>('mid');
