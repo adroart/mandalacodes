@@ -13,9 +13,14 @@ export default function ArtworkDesignPage({ art }: { art: Artwork }) {
       <h1 className="font-display text-4xl sm:text-5xl mt-4">{art.title}</h1>
       <img className="w-full max-w-md mx-auto my-8" src={img(art.coverImage, { w: 900 })} alt={art.title} />
       <p className="font-reading text-lg leading-relaxed">Made by hand by Adrian Rasmussen. This page describes the artwork design. A registered physical piece has its own public code and Piece Record.</p>
-      {art.cardNumber && <p className="font-reading mt-4">Corresponding Oracle card: {art.cardNumber}.</p>}
-      <a className="inline-block min-h-[44px] py-4 mt-6 text-link underline" href={artDesignHref(art.id, art.cardNumber)}>View the sculpture and inquire</a>
-      <Link className="block py-3 text-link underline" to={`/wall/${encodeURIComponent(art.id)}`}>Leave your intention in this piece</Link>
+      {/* The ways onward from a piece, one line each: its card, its place on
+          the globe, the sculpture itself, and the words people leave in it. */}
+      <nav aria-label="This piece" className="mt-6 border-t border-line">
+        {art.cardNumber && <Link className="block py-4 border-b border-line text-link underline" to={`/universal-language/${art.cardNumber}`}>Read its Oracle card, code {art.cardNumber}</Link>}
+        <Link className="block py-4 border-b border-line text-link underline" to={`/atlas?piece=${encodeURIComponent(art.id)}`}>See where it rests on the Atlas</Link>
+        <a className="block py-4 border-b border-line text-link underline" href={artDesignHref(art.id, art.cardNumber)}>View the sculpture and inquire</a>
+        <Link className="block py-4 border-b border-line text-link underline" to={`/wall/${encodeURIComponent(art.id)}`}>Leave your intention in this piece</Link>
+      </nav>
     </div>
   </article>;
 }

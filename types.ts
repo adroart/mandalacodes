@@ -204,6 +204,13 @@ export interface PublicAtlasState {
      *  from 'placed' (claimed + placed) and 'seeking' (no city). Carries no
      *  holder data — its existence is already public via the chain. */
     status: 'seeking' | 'placed' | 'unawakened';
+    /** True for a work no keeper has registered yet: it rests with the others
+     *  at the studio in Bali (status 'unawakened', cityId the studio). It says
+     *  nothing about a sale or a holder; it is the catalogue's own entry. */
+    atStudio?: boolean;
+    /** The work's title as the canonical record names it, for works this
+     *  site's own archive does not carry. */
+    title?: string;
     placedAt?: string;
     /** Marker color category. 'mandala' for Universal Language pieces, 'other'
      *  for everything else; overridable per piece via the genesis event. */

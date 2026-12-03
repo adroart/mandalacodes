@@ -1,13 +1,17 @@
 /**
  * GET  /api/wall[?pieceId=…]  Public. Live intentions, newest first: one
  *                             piece's wall, or every piece's when no id.
- * POST /api/wall              Public, no sign in. Body { pieceId, text }.
+ * POST /api/wall              Public, no sign in. Body { pieceId, text, name?, instagram?, email? }.
+ *                             The email is stored privately and never returned.
  *                             Live at once (shown first, tended after,
  *                             Adrian 2026-12-02). Limited per visitor.
  */
 import {
   appendVisitorIntention,
   cleanIntentionText,
+  cleanSignature,
+  cleanInstagram,
+  cleanEmail,
   genVisitorIntentionId,
   isPlausiblePieceId,
   publicWall,
@@ -57,6 +61,12 @@ export async function onRequestPost({ request, env }: WallContext): Promise<Resp
   }
   const cleaned = cleanIntentionText(body.text);
   if ('error' in cleaned) return json({ ok: false, error: cleaned.error }, 400);
+  const signed = cleanSignature(body.name);
+  if ('error' in signed) return json({ ok: false, error: signed.error }, 400);
+  const insta = cleanInstagram(body.instagram);
+  if ('error' in insta) return json({ ok: false, error: insta.error }, 400);
+  const email = cleanEmail(body.email);
+  if ('error' in email) return json({ ok: false, error: email.error }, 400);
 
   const entry: VisitorIntention = {
     id: genVisitorIntentionId(),
@@ -64,11 +74,20 @@ export async function onRequestPost({ request, env }: WallContext): Promise<Resp
     text: cleaned.text,
     createdAt: new Date().toISOString(),
   };
+  if (signed.name) entry.name = signed.name;
+  if (insta.value) entry.instagram = insta.value;
+  if (email.value) entry.email = email.value;
   const outcome = await mutateWall(bucket, (current) => ({
     next: appendVisitorIntention(current, entry),
     result: entry,
   }));
   if (outcome instanceof Response) return outcome;
-  const { id, createdAt, text } = outcome.result;
-  return json({ ok: true, intention: { id, pieceId, text, createdAt } }, 201);
+  const { id, createdAt, text, name, instagram } = outcome.result;
+  return json(
+    {
+      ok: true,
+      intention: { id, pieceId, text, createdAt, ...(name ? { name } : {}), ...(instagram ? { instagram } : {}) },
+    },
+    201,
+  );
 }

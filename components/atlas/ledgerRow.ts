@@ -60,6 +60,8 @@ export interface LedgerRow {
   claimOrdinal?: number;
   /** Explicit catalogue availability proves an unclaimed piece is waiting for someone. */
   availableForClaim?: boolean;
+  /** No keeper has registered this work yet: it rests at the studio in Bali. */
+  atStudio?: boolean;
 }
 
 /* ─── Kinds ────────────────────────────────────────────────────────────────
@@ -81,8 +83,11 @@ export function ledgerKindLabel(kind: string): string {
       return 'signature pieces';
     case 'jewelry':
       return 'jewelry';
+    case 'other':
+      return 'other works';
     default:
-      return kind;
+      // A series slug from the record ("light-codes") reads as its words.
+      return kind.replace(/-/g, ' ');
   }
 }
 
@@ -102,7 +107,8 @@ export type LedgerStateFilter =
   | 'anchored'
   | 'held-private'
   | 'location-unavailable'
-  | 'waiting-dream';
+  | 'waiting-dream'
+  | 'at-studio';
 
 /** Short labels for the control. The long reading ("created, waiting for
  *  someone") stays in the grammar and the section headings; a control needs a
@@ -117,6 +123,7 @@ export const LEDGER_STATE_OPTIONS: ReadonlyArray<{
   { value: 'waiting-someone', label: 'waiting for someone' },
   { value: 'location-unavailable', label: 'public location unavailable' },
   { value: 'waiting-dream', label: 'waiting for a dream' },
+  { value: 'at-studio', label: 'at the studio in Bali' },
 ];
 
 /** The heading a state reads under when the ledger is grouped by state. Here
@@ -133,6 +140,8 @@ export function ledgerStateLabel(state: Exclude<LedgerStateFilter, 'all'>): stri
       return 'public location unavailable';
     case 'waiting-dream':
       return 'waiting for a dream';
+    case 'at-studio':
+      return 'at the studio in Bali';
   }
 }
 
@@ -143,6 +152,7 @@ export const LEDGER_STATE_ORDER = [
   'waiting-someone',
   'location-unavailable',
   'waiting-dream',
+  'at-studio',
 ] as const satisfies ReadonlyArray<Exclude<LedgerStateFilter, 'all'>>;
 
 function hasClaimedIdentity(row: LedgerRow): boolean {
@@ -162,6 +172,7 @@ export function ledgerStateOf(row: LedgerRow): Exclude<LedgerStateFilter, 'all'>
     }
     return 'waiting-dream';
   }
+  if (row.atStudio) return 'at-studio';
   if (row.availableForClaim) return 'waiting-someone';
   if (row.norm === 'seeking') return 'location-unavailable';
   if (row.norm === 'placed' && !!row.dream && row.dream.trim().length > 0) {
@@ -182,7 +193,8 @@ export function isLedgerState(v: string | null | undefined): v is LedgerStateFil
     v === 'anchored' ||
     v === 'held-private' ||
     v === 'location-unavailable' ||
-    v === 'waiting-dream'
+    v === 'waiting-dream' ||
+    v === 'at-studio'
   );
 }
 
@@ -372,7 +384,7 @@ export function ledgerStatusLine(row: LedgerRow): string {
       line = 'seeking ground';
       break;
     case 'at-rest':
-      line = 'at rest with the artist';
+      line = row.atStudio ? 'at the studio in Bali' : 'at rest with the artist';
       break;
   }
   return line;
@@ -421,6 +433,7 @@ export interface LedgerPieceLike {
   placedAt?: string;
   claimOrdinal?: number;
   availableForClaim?: boolean;
+  atStudio?: boolean;
 }
 
 export function atlasPieceToRow(p: LedgerPieceLike): LedgerRow {
@@ -440,5 +453,6 @@ export function atlasPieceToRow(p: LedgerPieceLike): LedgerRow {
     placedAt: p.placedAt,
     claimOrdinal: p.claimOrdinal,
     availableForClaim: p.availableForClaim,
+    ...(p.atStudio ? { atStudio: true } : {}),
   };
 }

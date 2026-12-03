@@ -134,7 +134,9 @@ export function enrichPieces(data: PublicAtlasState): EnrichedPiece[] {
   return data.pieces.map((p) => ({
     ...p,
     key: makeKey(p.pieceId, p.editionNumber),
-    title: titleFor(p.pieceId),
+    title: FULL_ARCHIVE.some((art) => art.id === p.pieceId)
+      ? titleFor(p.pieceId)
+      : p.title ?? p.pieceId,
   }));
 }
 
@@ -156,6 +158,7 @@ export function buildCodeEntries(enriched: readonly EnrichedPiece[]): CodeIndexE
       editionNumber: p.editionNumber,
       title: p.title,
       status: p.status,
+      atStudio: p.atStudio,
       cityLabel: cityLabelFor(p.cityId),
       cityName: p.cityId ? CITIES_BY_ID.get(p.cityId)?.city : undefined,
       // The public dream rides only on placed public pieces; the ledger
@@ -207,6 +210,7 @@ export function buildKindSections(
         editionNumber: p.editionNumber,
         title: p.title,
         status: p.status,
+        atStudio: p.atStudio,
         cityName: p.cityId ? CITIES_BY_ID.get(p.cityId)?.city : undefined,
         cityLabel: cityLabelFor(p.cityId),
         intention: p.intention,

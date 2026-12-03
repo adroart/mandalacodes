@@ -106,6 +106,9 @@ export interface Globe3DProps {
   yoursMode?: boolean;
   /** Mandala view only: a tap on one of the 64 ring glyphs. */
   onRingTap?: (cardNumber: number) => void;
+  /** Where the world faces when it opens with nothing selected: the studio,
+      while every work still rests there. Applied once, on arrival. */
+  home?: { lat: number; lng: number } | null;
   className?: string;
 }
 
@@ -130,6 +133,7 @@ export default function Globe3D({
   focusSeries,
   yoursMode,
   onRingTap,
+  home,
   className,
 }: Globe3DProps) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -138,6 +142,16 @@ export default function Globe3D({
   // line project through this box's live rect, so the slide never desyncs them.
   const canvasBoxRef = useRef<HTMLDivElement | null>(null);
   const rig = useMemo<Rig>(() => createRig(detectLowTier()), []);
+
+  // Face the studio once, the moment it is known, unless the visitor has
+  // already chosen a light: a selection owns the camera from then on.
+  const homedRef = useRef(false);
+  useEffect(() => {
+    if (homedRef.current || !home || selectedId) return;
+    homedRef.current = true;
+    rig.phi = (home.lng * Math.PI) / 180;
+    rig.theta = Math.max(-1.1, Math.min(1.1, (home.lat * Math.PI) / 180 + 0.2));
+  }, [home, selectedId, rig]);
 
   const [inView, setInView] = useState(true);
   const [mandalaOn, setMandalaOn] = useState(false);

@@ -36,7 +36,7 @@ import SelectionInscription from './atlas/SelectionInscription';
 import { pieceCode } from '../utils/pieceCode';
 import { img } from '../utils/media';
 import { FULL_ARCHIVE } from '../data/mockData';
-import { CITIES_BY_ID } from '../data/cities';
+import { CITIES_BY_ID, STUDIO_CITY_ID } from '../data/cities';
 import { loadAtlasState } from '../lib/atlas/state';
 import { useProfile } from '../lib/profile/context';
 import { useCollections } from '../lib/collections/context';
@@ -48,6 +48,7 @@ import { ATLAS_GOLD, ATLAS_KEPT } from './atlas/stageColors';
 /* The Three.js globe loads as its own chunk so the page paints immediately;
    browsers without WebGL keep the cobe globe + SVG kinship overlay. */
 const Globe3D = lazy(() => import('./atlas/three/Globe3D'));
+const WoodMap = lazy(() => import('./atlas/WoodMap'));
 const GlobeGL = lazy(() => import('./atlas/GlobeGL'));
 // The hand-built globe (hexagram ring, kinship arcs, ignition opening,
 // mandala view) is the default; ?libglobe falls back to the library-backed
@@ -114,6 +115,20 @@ const AtlasPage: React.FC = () => {
     return s === 'placed' || s === 'seeking' ? s : 'all';
   });
   const [kinshipVisible, setKinshipVisible] = useState<boolean>(true);
+  /* The Atlas has two views of the same record: the globe, and the map carved
+     in wood (`?view=wood`). The choice rides in the URL so a link keeps it. */
+  const woodView = searchParams.get('view') === 'wood';
+  const toggleWoodView = () => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (woodView) next.delete('view');
+        else next.set('view', 'wood');
+        return next;
+      },
+      { replace: true },
+    );
+  };
   const [mandala, setMandala] = useState<boolean>(false);
   const [filtersOpen, setFiltersOpen] = useState<boolean>(false);
   /* Lenses (M6): tapping a series in the legend focuses its constellation;
@@ -437,7 +452,10 @@ const AtlasPage: React.FC = () => {
       return;
     }
     if (enriched.length === 0) return; // resolve once the atlas has loaded
-    const match = enriched.find((p) => p.key === param || p.key === `${param}:0`);
+    const match =
+      enriched.find((p) => p.key === param || p.key === `${param}:0`) ??
+      // A link that names only the work still finds it, whatever its edition.
+      enriched.find((p) => p.pieceId === param);
     setSelectedKeyState(match ? match.key : null);
   }, [searchParams, enriched, birthPlace]);
 
@@ -477,6 +495,17 @@ const AtlasPage: React.FC = () => {
     () => enriched.filter((p) => typeof p.claimOrdinal === 'number').length,
     [enriched],
   );
+  /* Works no keeper has registered rest together at the studio in Bali. Until
+     the first light is lit, that is where the world opens. */
+  const atStudioCount = useMemo(
+    () => enriched.filter((p) => p.atStudio).length,
+    [enriched],
+  );
+  const studioHome = useMemo(() => {
+    if (lightsLit > 0 || atStudioCount === 0) return null;
+    const c = CITIES_BY_ID.get(STUDIO_CITY_ID);
+    return c ? { lat: c.lat, lng: c.lng } : null;
+  }, [lightsLit, atStudioCount]);
 
   /* Decide the overture once the atlas is ready (Adrian, 2026-07-18: the vision
      speaks every arrival, scaled by familiarity). The WebGL earth is the only
@@ -1116,7 +1145,19 @@ const AtlasPage: React.FC = () => {
                 />
               }
             >
-              {USE_GL_GLOBE ? (
+              {woodView ? (
+                <WoodMap
+                  nodes={overtureRevealed ? cityClusters : EMPTY_NODES}
+                  pieces={globeNodes}
+                  selectedId={activeClusterId}
+                  onSelect={handleClusterSelect}
+                  onBackgroundClick={closeSelection}
+                  onMarkerScreenPos={handleMarkerScreenPos}
+                  compact={isPhone}
+                  reducedMotion={reduced}
+                  className="w-full h-full"
+                />
+              ) : USE_GL_GLOBE ? (
                 <GlobeGL
                   nodes={globeNodes}
                   selectedId={selectedKey}
@@ -1134,6 +1175,7 @@ const AtlasPage: React.FC = () => {
                   // The overture holds the lights in the dark until the words
                   // dissolve: the earth renders, the markers arrive at reveal.
                   nodes={overtureRevealed ? cityClusters : EMPTY_NODES}
+                  home={studioHome}
                   selectedId={activeClusterId}
                   kinSelectedId={selectedKey}
                   onSelect={handleClusterSelect}
@@ -1254,6 +1296,13 @@ const AtlasPage: React.FC = () => {
                           the sky is waiting for its first light
                         </span>
                       </>
+                    ) : lightsLit === 0 && atStudioCount > 0 ? (
+                      <>
+                        {atStudioCount} {atStudioCount === 1 ? 'piece' : 'pieces'}
+                        <span className="ml-2 normal-case tracking-normal text-caption text-ink-faint">
+                          each waiting for its keeper
+                        </span>
+                      </>
                     ) : (
                       <>
                         {lightsLit} {lightsLit === 1 ? 'light lit' : 'lights lit'}
@@ -1315,6 +1364,13 @@ const AtlasPage: React.FC = () => {
                     yoursMode) && <span className="text-bronze-400"> · ·</span>}
                 </button>
                 )}
+                <button
+                  type="button"
+                  onClick={toggleWoodView}
+                  className="font-label text-label uppercase tracking-[0.2em] text-ink-soft hover:text-atlas-gold transition-colors border-b border-atlas-gold/30 hover:border-atlas-gold pb-1"
+                >
+                  {woodView ? 'globe' : 'wooden map'}
+                </button>
                 {(selectedKey || selectedCity) && !phoneSheetOpen && (
                   <button
                     type="button"

@@ -283,8 +283,10 @@ const TheRegistry: React.FC = () => {
         count: pool.filter(
           (r) => (kind === 'all' || r.kind === kind) && matchesState(r, o.value),
         ).length,
-      })),
-    [pool, kind],
+      }))
+        // A status nothing stands in is not a choice worth offering.
+        .filter((o) => o.value === 'all' || o.count > 0 || o.value === state),
+    [pool, kind, state],
   );
 
   const filterActive = kind !== 'all' || state !== 'all' || search.trim() !== '';
@@ -355,10 +357,8 @@ const TheRegistry: React.FC = () => {
 
         {status === 'ready' && (
           <>
-            {/* An empty registry has nothing to search or filter, so the
-                controls wait for the first piece. */}
+            {pool.length > 0 && (
             <div className="mt-10 mb-8 flex flex-col gap-4">
-              {pool.length > 0 && (
               <LedgerControlRow>
                 <LedgerSearchField
                   value={typed}
@@ -380,7 +380,6 @@ const TheRegistry: React.FC = () => {
                   emphasis={state !== 'all'}
                 />
               </LedgerControlRow>
-              )}
 
               <LedgerTally onClear={filterActive ? clearAll : undefined}>
                 {filterActive
@@ -389,22 +388,15 @@ const TheRegistry: React.FC = () => {
                 {dreamsRiding > 0 && ` · ${dreamsRiding} dreams riding`}
               </LedgerTally>
             </div>
+            )}
 
             {!anything ? (
               pool.length === 0 ? (
                 /* An empty atlas, not an over-narrowed one: no filter reduced
                    this to nothing, so there is nothing to loosen. */
-                <div className="py-8">
-                  <p className="font-display text-lg text-ink-soft">
-                    the sky is waiting for its first light.
-                  </p>
-                  <a
-                    href="https://adrianrasmussen.com/creations/multidimensional-art/universal-language"
-                    className={`${linkClass} mt-5 inline-block`}
-                  >
-                    see the artwork →
-                  </a>
-                </div>
+                <p className="font-display text-lg text-ink-soft py-8">
+                  the sky is waiting for its first light.
+                </p>
               ) : (
                 <p className="font-reading text-base text-ink-muted leading-[1.7] py-8">
                   Nothing matches. Loosen a filter.

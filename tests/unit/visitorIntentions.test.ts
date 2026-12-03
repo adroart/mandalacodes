@@ -116,3 +116,56 @@ describe('/api/wall', () => {
     expect(empty.status).toBe(400);
   });
 });
+
+describe('optional signature', () => {
+  it('keeps a trimmed one-line name, and blank means unsigned', async () => {
+    const { cleanSignature, VISITOR_NAME_MAX } = await import('../../utils/visitorIntentions');
+    expect(cleanSignature('  Ana \n Lee ')).toEqual({ ok: true, name: 'Ana Lee' });
+    expect(cleanSignature('   ')).toEqual({ ok: true });
+    expect(cleanSignature(undefined)).toEqual({ ok: true });
+    expect(cleanSignature('a'.repeat(VISITOR_NAME_MAX + 1)).ok).toBe(false);
+  });
+
+  it('shows the name on the wall only when given', async () => {
+    const env = { ORACLE_PRIVATE: memoryBucket() };
+    for (const name of ['Ana', undefined]) {
+      await onRequestPost({
+        request: new Request('https://mandalacodes.com/api/wall', {
+          method: 'POST',
+          body: JSON.stringify({ pieceId: 'UL-104', text: 'here', name }),
+        }),
+        env,
+      });
+    }
+    const get = await onRequestGet({ request: new Request('https://mandalacodes.com/api/wall'), env });
+    const body = (await get.json()) as { intentions: Array<{ name?: string }> };
+    expect(body.intentions.map((i) => i.name)).toEqual([undefined, 'Ana']);
+  });
+});
+
+describe('instagram and private email', () => {
+  it('normalises an Instagram handle and refuses junk', async () => {
+    const { cleanInstagram, cleanEmail } = await import('../../utils/visitorIntentions');
+    expect(cleanInstagram('@ana.lee')).toEqual({ ok: true, value: 'ana.lee' });
+    expect(cleanInstagram('https://www.instagram.com/ana_lee/?hl=en')).toEqual({ ok: true, value: 'ana_lee' });
+    expect(cleanInstagram('not a handle!').ok).toBe(false);
+    expect(cleanEmail('a@b.co')).toEqual({ ok: true, value: 'a@b.co' });
+    expect(cleanEmail('nope').ok).toBe(false);
+  });
+
+  it('shows the Instagram on the wall and never the email', async () => {
+    const env = { ORACLE_PRIVATE: memoryBucket() };
+    const post = await onRequestPost({
+      request: new Request('https://mandalacodes.com/api/wall', {
+        method: 'POST',
+        body: JSON.stringify({ pieceId: 'UL-104', text: 'hello', instagram: '@ana', email: 'ana@example.com' }),
+      }),
+      env,
+    });
+    expect(JSON.stringify(await post.json())).not.toContain('example.com');
+    const get = await onRequestGet({ request: new Request('https://mandalacodes.com/api/wall'), env });
+    const text = await get.text();
+    expect(text).toContain('"instagram":"ana"');
+    expect(text).not.toContain('example.com');
+  });
+});

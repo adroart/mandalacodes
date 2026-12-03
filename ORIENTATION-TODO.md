@@ -6,6 +6,8 @@ Last reviewed 2026-11-21. Scope: Mandala Codes and Adrian Rasmussen Art, from a 
 
 Atlas placement and identity work is closed with the dated evidence below. Public keeper registration remains closed. When this work is resumed, the next priority is the isolated sale/registration and recovery rehearsal, followed by physical acceptance and Adrian's approval. Broader orientation checks and optional work follow separately.
 
+**Every work on the map, 2026-12-02.** Adrian: a piece is on the map the moment it is created, owned or not, and works at the art studio in Bali begin there together. The Atlas now carries every work in the canonical feed that no keeper has registered as an ember at the studio (island-level `bali-id`, flag `atStudio`), on the globe, the wall and the registry. It reads only the art site's public feed; registration stays closed and no keeper choice is created. Not yet proven on a deployment.
+
 ## Direction and ownership
 
 Read [North Star](../home-repo/NORTH-STAR.md), [Mandala outcome](PRODUCT.md), and [art-site outcome](../Adrian-Website/PRODUCT.md).
