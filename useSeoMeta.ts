@@ -30,6 +30,22 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
     title: 'The Intention Wall · Mandala Codes',
     description: "Words people have left in Adrian Rasmussen's artworks, wherever they hang.",
   },
+  '/atlas': {
+    title: 'The Atlas · Mandala Codes',
+    description: 'A map of where the artworks have found homes around the world.',
+  },
+  '/atlas/registry': {
+    title: 'The Registry · Atlas · Mandala Codes',
+    description: 'The whole record of the artworks, one line per work.',
+  },
+  '/family': {
+    title: 'The Family · Mandala Codes',
+    description: 'One universal language, spoken through many traditions and many people at once.',
+  },
+  '/account': {
+    title: 'Your Account · Mandala Codes',
+    description: 'Your chart, your pieces and your saved cards in one place.',
+  },
   '/light-codes': {
     title: 'Light Codes Artwork · Mandala Codes',
     description: 'Browse the artwork of 68 numbered Light Codes.',
@@ -45,6 +61,8 @@ export function resolveSeoConfig(pathname: string) {
   if (artist) return { title: `${artist.name} · Featured Mandala Artist · Mandala Codes`, description: artist.summary, image: `${SITE_ORIGIN}/media/image/${artist.hero.image}?w=1200&h=630` };
   if (pathname === '/artists') return { ...ROUTE_META[pathname], image: `${SITE_ORIGIN}/media/image/adrian-website/creations/mandala/midnight-sunrise-black-gold?w=1200&h=630` };
   if (ROUTE_META[pathname]) return { ...ROUTE_META[pathname], image: DEFAULT_SEO_IMAGE };
+  if (pathname.startsWith('/account/')) return { ...ROUTE_META['/account'], image: DEFAULT_SEO_IMAGE };
+  if (pathname.startsWith('/admin')) return { ...ROUTE_META['/'], title: 'Admin · Mandala Codes', image: DEFAULT_SEO_IMAGE };
   return { ...ROUTE_META['/'], image: DEFAULT_SEO_IMAGE };
 }
 

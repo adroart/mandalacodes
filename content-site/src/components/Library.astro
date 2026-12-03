@@ -6,7 +6,8 @@ const { views, active = 'All' } = Astro.props
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 const isAll = active === 'All'
 const available = isAll ? views : views.filter(article => article.field === active)
-const featured = isAll ? views[0] : undefined
+// Lead with the newest full-length piece, not a short note.
+const featured = isAll ? views.find(article => parseInt(article.read, 10) >= 3) || views[0] : undefined
 const rest = available.filter(article => article !== featured)
 const spotlight = isAll ? rest.find(article => article.spotlight) || rest[3] : undefined
 const listed = rest.filter(article => article !== spotlight)
@@ -46,7 +47,7 @@ const tabHref = (slug: string) => slug ? `${base}/category/${slug}/` : `${base}/
   <div class="lp-section-head">
     <div><div class="lp-kicker">Browse</div><h1 class="lp-section-title">{isAll ? 'The Library' : active}</h1></div>
     <nav class="lp-filters" aria-label="Article categories">
-      {TABS.map(tab => <a href={tabHref(tab.slug)} class={active === tab.value ? 'is-active' : undefined} aria-current={active === tab.value ? 'page' : undefined}>{tab.label}</a>)}
+      {TABS.filter(tab => tab.value === 'All' || tab.value === active || views.some(article => article.field === tab.value)).map(tab => <a href={tabHref(tab.slug)} class={active === tab.value ? 'is-active' : undefined} aria-current={active === tab.value ? 'page' : undefined}>{tab.label}</a>)}
     </nav>
   </div>
   {available.length > 0 ? <>

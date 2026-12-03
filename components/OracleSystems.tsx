@@ -55,11 +55,6 @@ const OracleSystems: React.FC = () => {
           The Universal Language reads through three lenses, three vocabularies for the same shape of energy. The I Ching arrives from ancient China. Human Design emerged in 1987; the Gene Keys began in 2002, drawing on both earlier systems. None of this is mine. The cards are an offering of gratitude.
         </p>
 
-        <p className="font-reading text-[14px] tracking-[0.015em] text-ink-faint leading-[1.6] mt-8 max-w-prose">
-          {/* DRAFT — prose to be refined by Adrian */}
-          The text below is a working draft. The histories, the names, the lineages each deserve more care than a placeholder can give. Read it as a sketch.
-        </p>
-
         <nav aria-label="Explore systems" className="mt-12 sm:mt-14 flex flex-wrap gap-x-6 gap-y-2 border-y border-line py-5">
           {SECTIONS.map((s) => (
             <a
@@ -202,12 +197,26 @@ const OracleSystems: React.FC = () => {
             The Universal Language Oracle does not improve on these systems. It carries them, sixty-four cards holding patterns that have moved from the I Ching into newer traditions. Whatever clarity the cards offer belongs to the lineages that arrived first.
           </p>
 
-          <Link
-            to="/universal-language"
-            className="inline-block mt-10 font-label text-[11px] uppercase tracking-[0.32em] text-link hover:text-bronze-900 transition-colors"
-          >
-            Return to the Oracle <span aria-hidden="true">→</span>
-          </Link>
+          <nav aria-label="Where to go next" className="mt-10 flex flex-col border-t border-line">
+            <Link
+              to="/universal-language"
+              className="py-4 border-b border-line font-label text-label uppercase tracking-[0.28em] text-link hover:text-bronze-900 transition-colors"
+            >
+              Return to the Oracle <span aria-hidden="true">→</span>
+            </Link>
+            <Link
+              to="/profile"
+              className="py-4 border-b border-line font-label text-label uppercase tracking-[0.28em] text-ink-muted hover:text-link transition-colors"
+            >
+              Find your codes <span aria-hidden="true">→</span>
+            </Link>
+            <a
+              href="/learn/"
+              className="py-4 font-label text-label uppercase tracking-[0.28em] text-ink-muted hover:text-link transition-colors"
+            >
+              Read the library <span aria-hidden="true">→</span>
+            </a>
+          </nav>
         </section>
       </div>
     </article>

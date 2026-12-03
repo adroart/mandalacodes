@@ -48,16 +48,16 @@ const FamilyReveal: React.FC = () => {
         </div>
 
         <nav className="family-reveal__doors" aria-label="Ways in">
-          <Link className="family-reveal__door family-reveal__door--lead" to="/atlas">
-            See where we are in the world
-            <span aria-hidden="true"> &rarr;</span>
-          </Link>
-          <Link className="family-reveal__door" to="/profile">
+          <Link className="family-reveal__door family-reveal__door--lead" to="/profile">
             Find your codes
             <span aria-hidden="true"> &rarr;</span>
           </Link>
           <Link className="family-reveal__door" to="/universal-language">
             Return to the 64
+            <span aria-hidden="true"> &rarr;</span>
+          </Link>
+          <Link className="family-reveal__door" to="/atlas">
+            Explore the Atlas
             <span aria-hidden="true"> &rarr;</span>
           </Link>
         </nav>
