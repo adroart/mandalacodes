@@ -1148,6 +1148,7 @@ const AtlasPage: React.FC = () => {
               {woodView ? (
                 <WoodMap
                   nodes={overtureRevealed ? cityClusters : EMPTY_NODES}
+                  pieces={globeNodes}
                   selectedId={activeClusterId}
                   onSelect={handleClusterSelect}
                   onBackgroundClick={closeSelection}
@@ -1297,7 +1298,7 @@ const AtlasPage: React.FC = () => {
                       </>
                     ) : lightsLit === 0 && atStudioCount > 0 ? (
                       <>
-                        {atStudioCount} {atStudioCount === 1 ? 'piece' : 'pieces'} at the studio in Bali
+                        {atStudioCount} {atStudioCount === 1 ? 'piece' : 'pieces'}
                         <span className="ml-2 normal-case tracking-normal text-caption text-ink-faint">
                           each waiting for its keeper
                         </span>

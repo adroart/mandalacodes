@@ -35,11 +35,16 @@ test('the wooden map shows the studio, threads a placed piece, and returns to th
   await expect(map).toBeVisible();
   await expect.poll(() => page.evaluate(() => { window.scrollTo(0, 0); return window.scrollY; })).toBe(0);
 
-  const studio = map.getByRole('button', { name: 'The studio in Bali, 2 pieces' });
+  // No label says where the unclaimed pieces are: they are simply their own colour of light.
+  const studio = map.getByRole('button', { name: /^Bali.*2 pieces$/ });
   await expect(studio).toBeVisible();
   // One thread: the placed piece. The two at the studio have none.
   await expect(map.locator('[data-thread]')).toHaveCount(1);
   await expect(map.locator('[data-pin]')).toHaveCount(2);
+  // Every piece is its own light: two waiting in Bali, one lit in Lisbon.
+  await expect(studio.locator('[data-tone="waiting"]')).toHaveCount(2);
+  await expect(map.locator('[data-tone="lit"]')).toHaveCount(1);
+  await expect(map.locator('text')).toHaveCount(0);
 
   // The map never pushes the page sideways, on any screen.
   const overflowing = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
