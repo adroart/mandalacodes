@@ -31,9 +31,9 @@ export function revealTile(tile: HTMLElement, art: string, label: string, onOpen
   const face = tile.querySelector<HTMLElement>(':scope > span:not([data-oe])') ?? tile;
   const from = face.getBoundingClientRect();
   const style = getComputedStyle(cell);
-  const ink = style.getPropertyValue('--ink3').trim() || '#8a7a5e';
+  const ink = style.getPropertyValue('--ink3').trim() || style.color;
   const text = style.getPropertyValue('--ink').trim() || ink;
-  const ground = style.getPropertyValue('--bg').trim() || getComputedStyle(document.body).backgroundColor || '#15110e';
+  const ground = style.getPropertyValue('--bg').trim() || getComputedStyle(document.body).backgroundColor;
   const hex = style.getPropertyValue('--oe-hex').trim();
 
   const size = Math.min(window.innerWidth * 0.72, window.innerHeight * 0.5, 380);
