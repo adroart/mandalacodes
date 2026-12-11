@@ -15,7 +15,9 @@ test('registry shows a true empty record and counts searchable real entries only
 
   await page.goto(`${BASE}/atlas/registry`, { waitUntil: 'networkidle' });
   await expect(page.getByText('the sky is waiting for its first light.')).toBeVisible();
-  await expect(page.getByText('0 pieces', { exact: true })).toBeVisible();
+  // An empty record has nothing to search or filter, so no controls show.
+  await expect(page.getByText('0 pieces', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('searchbox')).toHaveCount(0);
   await expect(page.locator('li')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('registry-empty.png'), scale: 'css' });
 

@@ -25,6 +25,8 @@ it('preserves only canonical public instance codes through the Atlas adapter', a
     {status:'private',editionLabel:'Edition 2',publicCode:'AR-TEST-002',city:null},
     {status:'unregistered',publicCode:'AR-TEST-003'},
   ]}]});
-  expect(result?.pieces.map(p=>[p.editionNumber,p.publicCode])).toEqual([[1,'AR-TEST-001'],[2,'AR-TEST-002']]);
+  expect(result?.pieces.filter(p=>!p.atStudio).map(p=>[p.editionNumber,p.publicCode])).toEqual([[1,'AR-TEST-001'],[2,'AR-TEST-002']]);
+  // A work resting at the studio keeps the public code the record already publishes.
+  expect(result?.pieces.filter(p=>p.atStudio).map(p=>p.publicCode)).toEqual(['AR-TEST-003']);
   expect(JSON.stringify(result)).not.toContain('PRIVATE');
 });

@@ -11,7 +11,8 @@
     "/light-codes",
     "/light-codes/*",
     "/universal-language/*",
-    "/piece/*"
+    "/piece/*",
+    "/.well-known/*"
   ],
   "exclude": [
     "/api/lw/*"

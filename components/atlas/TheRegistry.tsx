@@ -283,8 +283,10 @@ const TheRegistry: React.FC = () => {
         count: pool.filter(
           (r) => (kind === 'all' || r.kind === kind) && matchesState(r, o.value),
         ).length,
-      })),
-    [pool, kind],
+      }))
+        // A status nothing stands in is not a choice worth offering.
+        .filter((o) => o.value === 'all' || o.count > 0 || o.value === state),
+    [pool, kind, state],
   );
 
   const filterActive = kind !== 'all' || state !== 'all' || search.trim() !== '';
@@ -355,6 +357,7 @@ const TheRegistry: React.FC = () => {
 
         {status === 'ready' && (
           <>
+            {pool.length > 0 && (
             <div className="mt-10 mb-8 flex flex-col gap-4">
               <LedgerControlRow>
                 <LedgerSearchField
@@ -385,6 +388,7 @@ const TheRegistry: React.FC = () => {
                 {dreamsRiding > 0 && ` · ${dreamsRiding} dreams riding`}
               </LedgerTally>
             </div>
+            )}
 
             {!anything ? (
               pool.length === 0 ? (

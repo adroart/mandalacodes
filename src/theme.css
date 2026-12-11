@@ -127,6 +127,7 @@
   --color-atlas-ember: #574a36;           /* unawakened (sold, unclaimed) markers */
   --color-atlas-kept: #9caa87;            /* the visitor's own origin and pieces */
 
+
   /* ─── MASTER SCALES ────────────────────────────────────────────────────
      The one place sizes are decided. Every page, the admin and the sign-in
      read these; change a value here and the whole site follows. DESIGN.md is
@@ -334,6 +335,19 @@
    pointer) raise every control to 44 so fingers can hit them; desktop stays
    slim. Buttons, fields, tabs and chips all read these, so they line up. */
 :root {
+  /* The wooden map (components/atlas/WoodMap.tsx), the Atlas's second view:
+     a dark walnut panel, land carved in a warmer wood, brass pins and inlay. */
+  --color-woodmap-panel: #2a1a0f;         /* the walnut panel, the sea */
+  --color-woodmap-panel-deep: #150c06;    /* panel edges and carved shadow */
+  --color-woodmap-grain: #0d0703;         /* dark grain streaks in the panel */
+  --color-woodmap-land: #7a5230;          /* the land's wood */
+  --color-woodmap-land-lit: #b98a55;      /* the land where the light catches it */
+  --color-woodmap-ring: #3b200c;          /* growth rings and the routed coast */
+  --color-woodmap-brass: #d9b86a;         /* pins and inlaid threads */
+  --color-woodmap-brass-hi: #fff3c9;      /* the highlight on brass */
+  --color-woodmap-brass-lo: #6f5216;      /* the shaded side of brass */
+  --color-woodmap-ember: #c98562;         /* a piece no keeper has lit yet: copper */
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

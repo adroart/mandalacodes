@@ -213,6 +213,9 @@ outgrows it.
 
 1. Hearth ruling (blocks 1a): unplaced, unsold pieces gather dim at the studio city.
    Which city is the hearth?
+   ANSWERED 2026-12-02 (Adrian): the art studio in Bali. Every work is on the map from the
+   moment it is created, owned or not, and rests at the studio until a keeper gives it a
+   home. Built in `functions/api/atlas/_collectorField.ts` (`atStudio`, city `bali-id`).
 2. Non-UL catalog (enriches 1a, does not block a UL-only launch): list of all other
    works: title, type, size, price, year, resting city if sold. Without it the Dim
    World launches as the 64 and grows.

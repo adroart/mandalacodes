@@ -26,7 +26,9 @@ const DATA: HostedData = {
   docs: index as unknown as SearchDoc[],
 };
 
-const PROTOCOL = '2024-11-05';
+// Newest first. The client asks for one; we answer with it when we speak it,
+// otherwise with the newest we do (the client then decides).
+const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -53,16 +55,23 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     return rpcError(null, -32700, 'parse error');
   }
 
-  switch (msg.method) {
-    case 'initialize':
-      return rpcResult(msg.id, {
-        protocolVersion: PROTOCOL,
-        capabilities: { tools: {} },
-        serverInfo: { name: 'oracle', version: '0.1.0' },
-      });
+  if (Array.isArray(msg)) return rpcError(null, -32600, 'batch requests are not supported');
 
-    case 'notifications/initialized':
-      return new Response(null, { status: 202 });
+  // A notification (no id) or a response from the client needs no answer.
+  if (msg?.id === undefined || msg?.id === null) return new Response(null, { status: 202 });
+
+  switch (msg.method) {
+    case 'initialize': {
+      const asked = msg.params?.protocolVersion;
+      return rpcResult(msg.id, {
+        protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
+        capabilities: { tools: {} },
+        serverInfo: { name: 'oracle', version: '0.2.0' },
+      });
+    }
+
+    case 'ping':
+      return rpcResult(msg.id, {});
 
     case 'tools/list':
       return rpcResult(msg.id, { tools: PUBLIC_TOOL_DEFS });
@@ -83,6 +92,15 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   }
 };
 
-// A friendly GET so hitting the URL in a browser explains the endpoint.
-export const onRequestGet = async () =>
-  json({ server: 'oracle', transport: 'streamable-http (stateless)', tools: PUBLIC_TOOL_DEFS.map((t) => t.name) });
+// A connector client opens a GET asking for an event stream; this server keeps
+// no stream, so it says so with 405 as the MCP spec asks. A person opening the
+// URL in a browser still gets a short description.
+export const onRequestGet = async (context?: { request: Request }) => {
+  if ((context?.request.headers.get('accept') || '').includes('text/event-stream')) {
+    return new Response(null, { status: 405, headers: { Allow: 'POST' } });
+  }
+  return json({ server: 'oracle', transport: 'streamable-http (stateless)', tools: PUBLIC_TOOL_DEFS.map((t) => t.name) });
+};
+
+// No sessions to end.
+export const onRequestDelete = async () => new Response(null, { status: 405, headers: { Allow: 'POST' } });
