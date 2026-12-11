@@ -157,6 +157,22 @@ export function castFree(): CastResult {
   return finalizeCast(lines, primaryNumber);
 }
 
+/**
+ * A cast from coins thrown by hand: the six totals in the order thrown, the
+ * first throw being the bottom line.
+ */
+export function castFromValues(values: CoinValue[]): CastResult {
+  if (values.length !== 6) throw new Error('A cast needs six lines');
+  const lines: CastLine[] = values.map((value, i) => ({
+    position: i + 1,
+    value,
+    yang: value === 7 || value === 9,
+    moving: value === 6 || value === 9,
+  }));
+  const primaryNumber = numberFromBits(lines.map((l) => l.yang)) ?? 1;
+  return finalizeCast(lines, primaryNumber);
+}
+
 /** Shared tail of both cast paths: derive the changed hexagram. */
 function finalizeCast(lines: CastLine[], primaryNumber: number): CastResult {
   const movingPositions = lines.filter((l) => l.moving).map((l) => l.position);

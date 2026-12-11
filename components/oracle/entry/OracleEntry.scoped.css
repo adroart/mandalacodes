@@ -315,3 +315,25 @@
 @media (prefers-reduced-motion: reduce){
   .oe-root [data-oe="ichgrid"] [data-oe-num] > button span:has(> img)::before{ animation:none }
 }
+
+/* One tap opens a card: the tile lifts, turns over to its art at the middle of
+   the screen and dissolves into the card's entrance (tileReveal.ts). It is laid
+   over the page on the body, so these rules sit outside .oe-root. */
+.oe-reveal{ position:fixed; inset:0; z-index:1100; pointer-events:auto; }
+.oe-reveal-shade{ position:absolute; inset:0; background:var(--oe-reveal-ground); opacity:0; }
+.oe-reveal-card{ position:fixed; perspective:1100px; transform-origin:50% 50%; will-change:transform; }
+.oe-reveal-turn{ position:absolute; inset:0; transform-style:preserve-3d; will-change:transform; }
+.oe-reveal-front,.oe-reveal-back{ position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden; }
+.oe-reveal-front::before{
+  content:''; position:absolute; inset:26%; background:var(--oe-reveal-ink);
+  -webkit-mask:var(--oe-hex) center / contain no-repeat; mask:var(--oe-hex) center / contain no-repeat;
+}
+.oe-reveal-back{ transform:rotateY(180deg); background:var(--oe-reveal-ink); box-shadow:0 30px 80px rgba(0,0,0,.45); }
+.oe-reveal-back::before{
+  content:''; position:absolute; inset:26%; background:var(--oe-reveal-ground);
+  -webkit-mask:var(--oe-hex) center / contain no-repeat; mask:var(--oe-hex) center / contain no-repeat;
+  animation:oe-art-wait 1.8s ease-in-out infinite;
+}
+.oe-reveal-back img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .35s ease; }
+.oe-reveal-back img.is-in{ opacity:1; }
+.oe-reveal-name{ position:absolute; left:-40px; right:-40px; top:calc(100% + 22px); text-align:center; font-family:var(--font-display); font-size:clamp(26px,6.4vw,36px); line-height:1.05; color:var(--oe-reveal-text); opacity:0; }

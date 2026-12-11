@@ -262,11 +262,12 @@ test('opens with the original I Ching grid and keeps artwork hidden until select
   await expect(page.locator('img[src*="oracle-art"]:visible')).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Artwork view'})).toHaveCount(0);
   const firstCard = page.locator('[data-oe="ichgrid"] [data-oe-num="1"]');
+  // One tap opens the card: the tile lifts and turns to its art on the way.
   await firstCard.locator('button').first().tap();
-  await expect(firstCard.locator('img')).toBeVisible();
-  await expect(page.locator('img[src*="oracle-art"]:visible')).toHaveCount(1);
+  await expect(page.locator('.oe-reveal img[src*="oracle-art"]')).toHaveCount(1);
   await page.screenshot({path:'mobile/build/grid-one-revealed.png'});
-  await page.reload();
+  await expect(page.locator('.card-reading')).toBeVisible();
+  await page.goto('/');
   await expect(page.locator('[data-oe="ichgrid"] [data-oe-num]')).toHaveCount(64);
   await expect(page.locator('img[src*="oracle-art"]:visible')).toHaveCount(0);
   await page.screenshot({path:'mobile/build/grid-concealed.png'});

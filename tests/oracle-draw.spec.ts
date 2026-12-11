@@ -252,3 +252,32 @@ test('on a notched phone the tabs and close button clear the status bar', async 
   expect(body!.y + body!.height).toBeLessThanOrEqual(page.viewportSize()!.height - bottom + 1);
   await page.screenshot({ path: `test-results/oracle-draw-safe-area-${test.info().project.name}.png` });
 });
+
+/* People who throw real coins enter each throw with one tap (Adrian,
+   2026-12-11). Heads count 3 and tails 2, the first throw is the bottom line,
+   and the sixth tap brings up the same result as a cast on screen. */
+test('own coins: six taps build the card from the bottom and open it with its changing lines', async ({ page }) => {
+  const dialog = page.getByRole('dialog', { name: 'Draw a card' });
+  await dialog.getByRole('button', { name: 'I have my own coins' }).click();
+  await expect(dialog.getByRole('heading', { name: 'Your own coins' })).toBeVisible();
+  await expect(dialog.getByText('Throw 1 of 6.')).toBeVisible();
+  // Line 1 to 6: 8, 9, 7, 7, 8, 7. Yin, moving yang, yang, yang, yin, yang:
+  // Wind below Fire is 50; line 2 changes, giving Mountain below Fire, 56.
+  const throws = ['2 heads, 1 tail', '3 heads', '1 head, 2 tails', '1 head, 2 tails', '2 heads, 1 tail', '1 head, 2 tails'];
+  await dialog.getByRole('button', { name: /^2 heads, 1 tail/ }).click();
+  await dialog.getByRole('button', { name: 'Undo last throw' }).click();
+  await expect(dialog.getByText('Throw 1 of 6.')).toBeVisible();
+  for (const label of throws) await dialog.getByRole('button', { name: new RegExp(`^${label}`) }).click();
+  await expect(dialog.getByText('Hexagram 50', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Hexagram 56', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Line 2 is changing.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Open card 50' }).click();
+  await expect(page).toHaveURL(/\/universal-language\/50$/);
+});
+
+test('own coins: the way back lets the site throw instead', async ({ page }) => {
+  const dialog = page.getByRole('dialog', { name: 'Draw a card' });
+  await dialog.getByRole('button', { name: 'I have my own coins' }).click();
+  await dialog.getByRole('button', { name: 'Let the site throw instead' }).click();
+  await expect(dialog.getByRole('button', { name: 'Throw the coins' })).toBeVisible();
+});
