@@ -40,7 +40,7 @@ const C = {
 };
 
 type Mode = 'welcome' | 'email' | 'password' | 'code';
-export type SignInContext = 'reading' | 'codes' | 'save' | 'default';
+export type SignInContext = 'reading' | 'codes' | 'save' | 'admin' | 'default';
 
 const SignInModal: React.FC<{
   onClose: () => void;
@@ -171,6 +171,7 @@ const SignInModal: React.FC<{
     : mode === 'email' ? 'Sign in with a code'
     : mode === 'code' ? 'Check your email'
     : returning ? 'Welcome back'
+    : context === 'admin' ? 'Studio sign in'
     : context === 'save' ? 'Save this code'
     : 'Keep your chart';
 
@@ -186,6 +187,7 @@ const SignInModal: React.FC<{
     : mode === 'email' ? "Enter your email and we'll send a six-digit code. No password needed."
     : mode === 'code' ? `We sent a six-digit code to ${email || 'your email'}.`
     : returning ? 'Sign in to find your chart where you left it.'
+    : context === 'admin' ? 'Sign in with the studio email.'
     : context === 'save'
       ? 'Sign in to keep this code in your collection.'
     : context === 'reading'

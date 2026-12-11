@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import type { CastResult } from '../utils/ichingCasting';
 import { CARD_BY_NUMBER } from '../data/oracleData';
 import { HexagramSVG, hexagramLineBooleans } from './oracle/HexagramGlyph';
@@ -113,6 +113,8 @@ const UniversalLanguageCard: React.FC = () => {
       <div className="eb-reading" data-palette={isDarkMode ? 'nightfall' : 'daybook'} style={{ minHeight: '100vh', background: 'var(--l-bg)', color: 'var(--l-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <div style={{ textAlign: 'center', maxWidth: 360 }}>
           <p style={{ fontFamily: 'var(--font-reading)', fontSize: 26, color: 'var(--l-1)', margin: '0 0 12px' }}>This card has not yet arrived.</p>
+          <p className="font-reading text-body text-ink-soft mb-8">The deck holds sixty-four, numbered 1 to 64.</p>
+          <Link to="/universal-language" className="btn btn-secondary">Open the deck</Link>
         </div>
       </div>
     );

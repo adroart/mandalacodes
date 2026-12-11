@@ -26,13 +26,27 @@ const SEQUENCE_COLOR: Record<ProfileSequence, { core: string; edge: string }> = 
 };
 
 const VIEW = 720;     // square viewBox base
-const NATIVE = import.meta.env.VITE_ORACLE_APP === 'true';
-const R = NATIVE ? 32 : 22;         // orb radius in viewBox units
+const NATIVE_BUILD = import.meta.env.VITE_ORACLE_APP === 'true';
+/** Phone widths get the same large, tightly framed chart the Oracle app uses. */
+const PHONE_QUERY = '(max-width: 560px)';
 
 type Filter = ProfileSequence | 'all';
 
 const ProfileGraph: React.FC<Props> = ({ profile }) => {
   const navigate = useNavigate();
+  const [phone, setPhone] = useState(() => {
+    try { return window.matchMedia(PHONE_QUERY).matches; } catch { return false; }
+  });
+  useEffect(() => {
+    let mq: MediaQueryList;
+    try { mq = window.matchMedia(PHONE_QUERY); } catch { return; }
+    const sync = () => setPhone(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+  const NATIVE = NATIVE_BUILD || phone;
+  const R = NATIVE ? 32 : 22;         // orb radius in viewBox units
   // selected = the pinned sphere whose card is open (click). hovered = a
   // transient highlight (mouse/keyboard). filter = which sequence is focused.
   const [selected, setSelected] = useState<ProfileKey | null>(null);
@@ -525,6 +539,12 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
           .pg__filter-btn { min-height: 44px; font-size: 11px; }
           .pg__rail-row { min-height: 44px; }
           .pg__detail-open { min-height: 44px; display: inline-flex; align-items: center; }
+        }
+
+        /* On a phone the chart comes first and fills the width. The path list
+           above it repeated the grouped list below. */
+        @media (max-width: 560px) {
+          .pg__rail--path { display: none; }
         }
 
         @media (min-width: 880px) {

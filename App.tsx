@@ -1,5 +1,5 @@
 import React, { useEffect, Suspense, lazy } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom';
 import { useEdgeSwipeBack } from './hooks/useEdgeSwipeBack';
 
 const UniversalLanguageIndex = lazy(() => import('./components/oracle/entry/OracleEntryPage'));
@@ -65,8 +65,40 @@ const AppInner: React.FC = () => {
   useSeoMeta(location.pathname);
   useEdgeSwipeBack();
 
+  // A new page opens at the top. Going back (or forward) returns to where the
+  // visitor was on that page, so opening card 50 from the deck and coming back
+  // does not mean scrolling the deck again. Positions are kept per history
+  // entry for this tab only.
+  const navigationType = useNavigationType();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    try { window.history.scrollRestoration = 'manual'; } catch {}
+    const key = `mc-scroll:${location.key}`;
+    let frame = 0;
+    let saved = 0;
+    try { saved = Number(window.sessionStorage.getItem(key)) || 0; } catch {}
+    if (navigationType === 'POP' && saved > 0) {
+      // The page is lazy-loaded and may still be growing, so keep trying for a
+      // moment until it is tall enough to reach the saved position.
+      const started = Date.now();
+      const restore = () => {
+        window.scrollTo(0, saved);
+        if (Math.abs(window.scrollY - saved) > 2 && Date.now() - started < 1500) {
+          frame = window.requestAnimationFrame(restore);
+        }
+      };
+      restore();
+    } else {
+      window.scrollTo(0, 0);
+    }
+    const remember = () => {
+      try { window.sessionStorage.setItem(key, String(Math.round(window.scrollY))); } catch {}
+    };
+    window.addEventListener('scroll', remember, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', remember);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 
   // The Gateway is a fullscreen orbit-arrival screen with its own chrome; the
@@ -74,8 +106,11 @@ const AppInner: React.FC = () => {
   // oracle page, including the card reading. LED host never shows it.
   /* The card reading draws the site bar inside its own frame, so the global one
      would be a second copy sitting on top of it. */
-  const chromeless = location.pathname === '/gateway'
-    || /^\/universal-language\/\d+$/.test(location.pathname);
+  /* Only a real card (1 to 64) draws its own bar. A wrong number shows the
+     "not yet arrived" note, which needs the site bar to offer a way out. */
+  const cardMatch = /^\/universal-language\/(\d+)$/.exec(location.pathname);
+  const isRealCard = !!cardMatch && Number(cardMatch[1]) >= 1 && Number(cardMatch[1]) <= 64;
+  const chromeless = location.pathname === '/gateway' || isRealCard;
   const showNav = !ledHost && !chromeless;
 
   return (
