@@ -81,16 +81,16 @@
 .oe-root [data-oe="ichgrid"] [data-oe-yours="1"] > button {
   border-radius: 11px;
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--accent, #8a744e) 38%, transparent),
-    0 0 22px 2px color-mix(in oklab, var(--accent, #8a744e) 30%, transparent),
-    0 0 44px 10px color-mix(in oklab, var(--accent, #8a744e) 18%, transparent);
+    0 0 0 1px color-mix(in oklab, var(--oe-family, var(--accent, #8a744e)) 38%, transparent),
+    0 0 22px 2px color-mix(in oklab, var(--oe-family, var(--accent, #8a744e)) 30%, transparent),
+    0 0 44px 10px color-mix(in oklab, var(--oe-family, var(--accent, #8a744e)) 18%, transparent);
 }
 /* And the hexagram glyph ITSELF carries a slight outer glow — the lines look
    lit, not just the tile behind them. drop-shadow follows the bars' shape. */
 .oe-root [data-oe="ichgrid"] [data-oe-yours="1"] dc-import {
   filter:
-    drop-shadow(0 0 3px color-mix(in oklab, var(--accent, #8a744e) 55%, transparent))
-    drop-shadow(0 0 8px color-mix(in oklab, var(--accent, #8a744e) 35%, transparent));
+    drop-shadow(0 0 3px color-mix(in oklab, var(--oe-family, var(--accent, #8a744e)) 55%, transparent))
+    drop-shadow(0 0 8px color-mix(in oklab, var(--oe-family, var(--accent, #8a744e)) 35%, transparent));
 }
 .oe-root [data-oe="artgrid"] button[data-oe-yours="1"] {
   box-shadow:
@@ -337,16 +337,20 @@
 .oe-reveal-back img{ position:absolute; inset:0; inline-size:100%; block-size:100%; object-fit:cover; opacity:0; transition:opacity .35s ease; }
 .oe-reveal-back img.is-in{ opacity:1; }
 
-/* The deck as the 64's own geometry (Adrian, 2026-12-12): close together,
-   in rows of 4 on a phone gathered into sections of 8, and in rows of 8 on
-   a wide screen split into fours, so the whole reads as four quadrants of
-   sixteen. Your own cards are marked by their glow alone; the small
-   position captions above them are gone (their names stay in each card's
-   label for screen readers and on the profile page). The empty row that
-   held Back and Read under a flipped tile is gone with the flip. */
+/* The deck as the 64's own geometry (Adrian, 2026-12-12): a perfect grid.
+   Every row is the same height and every column the same width, four wide
+   on a phone and eight wide on a wide screen, with no lines or extra space
+   between blocks ("It should look like a 64 grid"). Your cards say what they are in the number's own
+   place, in their family's ink (Activation, Venus, Pearl, as on the profile
+   chart); Today and This year do the same. Those rules are written by
+   OracleEntryPage. The empty row that held Back and Read is gone. */
+.oe-root [data-theme="dark"]{ --seq-activation:var(--seq-activation-night); --seq-venus:var(--seq-venus-night); --seq-pearl:var(--seq-pearl-night) }
+.oe-root [data-theme="light"]{ --seq-activation:var(--seq-activation-day); --seq-venus:var(--seq-venus-day); --seq-pearl:var(--seq-pearl-day) }
 .oe-root [data-oe="ichgrid"]{
   --oe-glyph:clamp(2.5rem,12vw,3.5rem);
-  row-gap:var(--space-4) !important; column-gap:0 !important;
+  --oe-row-gap:var(--space-5);
+  --oe-word:calc(var(--text-label) * .8); --oe-word-track:.08em;
+  row-gap:var(--oe-row-gap) !important; column-gap:0 !important;
 }
 .oe-root [data-oe="ichgrid"] [data-oe-num] > span:not(:has(button)){ display:none !important; }
 .oe-root [data-oe="ichgrid"] [data-oe="codelabel"]{ display:none; }
@@ -355,17 +359,12 @@
   position:relative !important; inset:auto !important; gap:var(--space-1) !important; padding-block:var(--space-1);
 }
 .oe-root [data-oe="ichgrid"] [data-oe-num] > button > span > span:first-child > span:first-child{ width:var(--oe-glyph) !important; }
-/* Phone: rows of four, a breath after every eight. */
-.oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(8n+1),
-.oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(8n+2),
-.oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(8n+3),
-.oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(8n+4){ margin-top:var(--space-5); }
-.oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(-n+4){ margin-top:0; }
-/* Desktop: eight by eight, parted into four squares of sixteen. */
+/* The number's place holds one line, whether a number or a word. */
+.oe-root [data-oe="ichgrid"] [data-oe="cardnum"]{ display:flex !important; align-items:center; justify-content:center; block-size:1rem; white-space:nowrap; }
+/* Desktop: eight wide. */
 @media (min-width:980px){
-  .oe-root [data-oe="ichgrid"]{ --oe-glyph:clamp(2.5rem,3.6vw,3.75rem); }
-  .oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(n){ margin-top:0; }
-  .oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(8n+4){ padding-right:var(--space-5); }
-  .oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(8n+5){ padding-left:var(--space-5); }
-  .oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(n+33):nth-child(-n+40){ margin-top:var(--space-6); }
+  .oe-root [data-oe="ichgrid"]{
+    --oe-glyph:clamp(2.5rem,3.6vw,3.75rem);
+    --oe-word:var(--text-label); --oe-word-track:.14em;
+  }
 }

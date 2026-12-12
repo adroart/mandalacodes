@@ -487,6 +487,14 @@
   --home-day-onAccent: #faf7f0;
   --home-day-codeLabel: #956e2a;
   --home-day-glow: rgba(196,170,124,0.16);
+  /* The three Gene Keys families (Activation, Venus, Pearl), as on the
+     profile chart, softened for the deck: day ink and night ink. */
+  --seq-activation-day: #3f8f4e;
+  --seq-venus-day: #b03a2e;
+  --seq-pearl-day: #3f7fb5;
+  --seq-activation-night: #7fb88a;
+  --seq-venus-night: #d98a7e;
+  --seq-pearl-night: #86afd6;
   /* Home page (the invocation): Nightfall */
   --home-night-bg2: #1d1813;
   --home-night-surface: #241e17;
