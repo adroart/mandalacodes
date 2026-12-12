@@ -626,6 +626,9 @@ export class EBReadingHost extends React.Component<HostProps, any> {
     const half = (HEXW - brokenGap) / 2;
     const motionOn = !this.props.reduceMotion;
     const items: any[] = [];
+    // The ring starts with this card's own sign at the top, then turns as before.
+    const seat = Math.max(0, this.KINGWEN.findIndex((hx) => hx[0] === this.props.data.code));
+    const offset = -(seat / 64) * 360;
     for (let i = 0; i < 64; i++) {
       const ang = (i / 64) * 2 * Math.PI - Math.PI / 2;
       const x = CX + Math.cos(ang) * R, y = CY + Math.sin(ang) * R;
@@ -634,7 +637,7 @@ export class EBReadingHost extends React.Component<HostProps, any> {
       // (number i+1), not a raw binary count — so all 64 are true hexagrams.
       // KINGWEN bits are bottom-to-top; render top-to-bottom via bits[5 - li].
       const bits = this.KINGWEN[i][2];
-      const current = this.KINGWEN[i][0] === this.props.data.code;
+      const current = i === seat;
       const lines: boolean[] = [];
       for (let li = 0; li < 6; li++) lines.push(bits[5 - li] === '1');
       const fill = current ? 'var(--accent)' : 'var(--l-3)';
@@ -648,9 +651,23 @@ export class EBReadingHost extends React.Component<HostProps, any> {
       });
       items.push(React.createElement('g', { key: i, transform: `translate(${x},${y}) rotate(${rot}) translate(${-HEXW / 2},${-HEXH / 2})` }, lineEls));
     }
-    return React.createElement('svg', { viewBox: '0 0 1100 1100', 'aria-hidden': true, style: { position: 'absolute', inset: 0, width: '100%', height: '100%', animation: motionOn ? 'ulRingBloom 1400ms cubic-bezier(.16,1,.3,1) both' : 'none' } },
+    // A yin yang inside the ring, in the ring's own hairline, turning with it.
+    // Its light half starts on top, behind the gifts, and the whole sign is
+    // barely there.
+    const YR = 400, Y = 550;
+    const pt = (d: number) => `${Y + d} ${Y}`;
+    const sCurve = `M ${pt(-YR)} A ${YR / 2} ${YR / 2} 0 0 1 ${Y} ${Y} A ${YR / 2} ${YR / 2} 0 0 0 ${pt(YR)}`;
+    const lightHalf = `M ${pt(-YR)} A ${YR} ${YR} 0 0 1 ${pt(YR)} A ${YR / 2} ${YR / 2} 0 0 1 ${Y} ${Y} A ${YR / 2} ${YR / 2} 0 0 0 ${pt(-YR)} Z`;
+    const yinYang = React.createElement('g', { 'data-yinyang': '' },
+      React.createElement('path', { d: lightHalf, className: 'oracle-entrance-yinyang-light' }),
+      React.createElement('path', { d: sCurve, className: 'oracle-entrance-yinyang-line' }),
+      React.createElement('circle', { cx: Y + YR / 2, cy: Y, r: YR / 10, className: 'oracle-entrance-yinyang-line' }),
+      React.createElement('circle', { cx: Y - YR / 2, cy: Y, r: YR / 10, className: 'oracle-entrance-yinyang-light' }));
+    return React.createElement('svg', { className: 'oracle-entrance-ring', viewBox: '0 0 1100 1100', 'aria-hidden': true, style: { position: 'absolute', inset: 0, width: '100%', height: '100%', animation: motionOn ? 'ulRingBloom 1400ms cubic-bezier(.16,1,.3,1) both' : 'none' } },
       React.createElement('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: 'var(--l-rule)', strokeWidth: 1 }),
-      React.createElement('g', { style: { transformOrigin: '550px 550px', animation: motionOn ? 'ulRingSpin 120s linear infinite' : 'none' } }, items));
+      React.createElement('g', { style: { transformOrigin: '550px 550px', animation: motionOn ? 'ulRingSpin 120s linear infinite' : 'none' } },
+        yinYang,
+        React.createElement('g', { transform: `rotate(${offset} 550 550)` }, items)));
   }
 
   buildCastDisplay(lines: any[]) {
@@ -742,7 +759,8 @@ export class EBReadingHost extends React.Component<HostProps, any> {
     const rects: any[] = [];
     for (let i = 0; i < 6; i++) {
       const y = i * 13;
-      const anim = motionOn ? `ulDraw 280ms ease-out ${560 + i * 110}ms both` : 'none';
+      // Drawn from the bottom line up, the way a hexagram is cast.
+      const anim = motionOn ? `ulDraw 280ms cubic-bezier(.16,1,.3,1) calc(var(--entrance-lead, 0ms) + ${700 + (5 - i) * 110}ms) both` : 'none';
       if (bits[5 - i] === '1') {
         rects.push(React.createElement('rect', { key: i, x: 4, y, width: 72, height: 9, fill: 'var(--l-1)', style: { transformBox: 'fill-box', transformOrigin: 'left center', animation: anim } }));
       } else {

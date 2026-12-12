@@ -101,6 +101,13 @@ const Overlay: React.FC<{ onClose: () => void; width: string; children: React.Re
   </div>;
 };
 
+/* A word in a deck tile's number slot: the number goes silent and the word
+   takes its line, so every row keeps the same height. */
+function numberWord(cell: string, word: string, ink: string): string {
+  return `${cell} [data-oe="cardnum"]{font-size:0 !important;letter-spacing:0 !important;color:var(${ink}) !important}
+${cell} [data-oe="cardnum"]::before{content:${JSON.stringify(word)};font-size:var(--oe-word);letter-spacing:var(--oe-word-track);text-transform:uppercase}`;
+}
+
 const OracleEntryPage: React.FC = () => {
   const navigate = useNavigate();
   const { isDarkMode } = useDarkMode();
@@ -239,11 +246,29 @@ const OracleEntryPage: React.FC = () => {
     warmOracleForOffline();
   }, []);
 
+  /* Your cards say what they are in the number's own place ("Life's Work",
+     "Pearl"), in their family's ink, so the grid stays a perfect grid and each
+     glow names itself. A card holding two positions shows the first; screen
+     readers hear all of them through the tile's label. */
+  const chartCss = useMemo(() => {
+    if (!LAUNCH_FLAGS.hologeneticProfile || !profile) return '';
+    const seen = new Set<number>();
+    const out: string[] = [];
+    for (const pos of PROFILE_POSITIONS) {
+      const gate = profile.computed[pos.key]?.gate;
+      if (!gate || seen.has(gate)) continue;
+      seen.add(gate);
+      const cell = `.oe-root [data-oe="ichgrid"] [data-oe-num="${gate}"]`;
+      out.push(`${cell}{--oe-family:var(--seq-${pos.sequence})}`, numberWord(cell, pos.label, `--seq-${pos.sequence}`));
+    }
+    return out.join('\n');
+  }, [profile]);
+
   /* Today and this year are lit where they sit in the deck, with their word
-     beneath, so the day's energy is found in the field itself. The numbers
+     in the number's place, so the day's energy is found in the field itself. The numbers
      change daily, so the rules are written here; the two inks (--dayInk,
-     --yearInk) are theme tokens in OracleEntry.scoped.css. A flipped card puts
-     Back and Read in that same spot, so the word fades out while they show. */
+     --yearInk) are theme tokens in OracleEntry.scoped.css. Written after the
+     chart rules, so Today wins when it is also one of your cards. */
   const dayCss = useMemo(() => {
     const today = todaysEnergy().gate;
     const year = yearsEnergy().gate;
@@ -252,8 +277,7 @@ const OracleEntryPage: React.FC = () => {
       return `${cell}{--ink3:var(${ink})}
 ${cell} [data-oe="cardnum"]{color:var(${ink}) !important}
 ${glow ? `${cell} dc-import{filter:drop-shadow(0 0 10px color-mix(in oklab,var(${ink}) 45%,transparent))}` : ''}
-${cell}::after{content:'${label}';position:absolute;left:-24px;right:-24px;bottom:6px;text-align:center;pointer-events:none;white-space:nowrap;font-family:var(--font-ui);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(${ink});transition:opacity .3s ease}
-${cell}:has(> span button)::after{opacity:0}`;
+${numberWord(cell, label, ink)}`;
     };
     return rules(today, '--dayInk', 'Today', true) + (year === today ? '' : `\n${rules(year, '--yearInk', 'This year', false)}`);
   }, []);
@@ -261,6 +285,7 @@ ${cell}:has(> span button)::after{opacity:0}`;
   return (
     <div ref={rootRef} className="oe-root pt-[var(--nav-height)]">
       <style>{HEX_BACK_CSS}</style>
+      <style>{chartCss}</style>
       <style>{dayCss}</style>
       <OracleEntryHost
         adapter={adapter}

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ALL_CARDS, CARD_BY_NUMBER, type OracleCard } from '../../../data/oracleData';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
-import { castFree, type CastResult, type CoinValue } from '../../../utils/ichingCasting';
+import { castFree, castFromValues, type CastResult, type CoinValue } from '../../../utils/ichingCasting';
 import { hexagramLineBooleans } from '../HexagramGlyph';
 import './OracleDrawDialog.css';
 
@@ -52,6 +52,9 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
   const [step, setStep] = useState<'lower' | 'upper'>('lower');
   const [picks, setPicks] = useState(0);
   const [cast, setCast] = useState<CastResult | null>(null);
+  // Coins thrown by hand: the totals entered so far, bottom line first. Null
+  // while the site throws the coins itself.
+  const [hand, setHand] = useState<CoinValue[] | null>(null);
   const play = usePlayer();
 
   useDialogFocus(panel, true, onClose);
@@ -86,6 +89,13 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
     if (reducedMotion()) { setCast(result); return; }
     play.start(result, () => setCast(result));
   };
+  const enterThrow = (value: CoinValue) => {
+    if (!hand || cast) return;
+    onInteraction?.();
+    const next = [...hand, value];
+    setHand(next);
+    if (next.length === 6) window.setTimeout(() => setCast(castFromValues(next)), reducedMotion() ? 0 : 650);
+  };
   const skip = () => { const result = play.stop(); if (result) setCast(result); };
 
   const card = mode === 'coins'
@@ -100,6 +110,7 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
   }, [step, onInteraction]);
 
   const status = play.busy ? play.status
+    : mode === 'coins' && hand && !cast ? (hand.length ? `Line ${hand.length}: ${hand[hand.length - 1]}, ${LINE_SENTENCE[hand[hand.length - 1]]}. ${hand.length < 6 ? `Throw ${hand.length + 1} of 6.` : ''}` : 'Throw your three coins, then choose what landed.')
     : mode === 'coins' && cast && card ? `Currently at Hexagram ${card.number}, ${card.card_name}.${changed ? ` Moving to Hexagram ${changed.number}, ${changed.card_name}.` : ' Begin with this card as it stands.'}`
     : mode === 'trigrams' && lower ? `Lower trigram: ${lower.name}. ${upper ? `Upper trigram: ${upper.name}. Your hexagram is ready.` : 'Choose the upper trigram.'}` : '';
 
@@ -126,7 +137,8 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
       {introduction}
       <p className="oracle-draw-sr" role="status" aria-live="polite" aria-atomic="true">{status}</p>
       <div id="draw-method" role="tabpanel" aria-labelledby={`draw-tab-${mode}`} className="oracle-draw-body">
-        {mode === 'coins' && !cast && <CoinStage play={play} onThrow={throwCoins} onSkip={skip} />}
+        {mode === 'coins' && !cast && !hand && <CoinStage play={play} onThrow={throwCoins} onSkip={skip} onOwnCoins={() => { onInteraction?.(); setHand([]); }} />}
+        {mode === 'coins' && !cast && hand && <HandStage values={hand} onEnter={enterThrow} onUndo={() => setHand(values => values && values.length ? values.slice(0, -1) : null)} />}
         {mode === 'coins' && cast && card && <DrawCastResult card={card} changed={changed || null} cast={cast} onOpen={onOpen} />}
         {mode === 'trigrams' && <TrigramRing lower={lower} upper={upper} step={step} picks={picks} card={card || null} onPick={pick} onEdit={setStep} onOpen={onOpen} />}
       </div>
@@ -178,7 +190,7 @@ function usePlayer() {
 }
 type Player = ReturnType<typeof usePlayer>;
 
-function CoinStage({ play, onThrow, onSkip }: { play: Player; onThrow: () => void; onSkip: () => void }) {
+function CoinStage({ play, onThrow, onSkip, onOwnCoins }: { play: Player; onThrow: () => void; onSkip: () => void; onOwnCoins: () => void }) {
   const { result, faces, throwNumber: t, phase, busy, leaving, paused } = play;
   const current = result && t ? result.lines[t - 1] : null;
   const target = current && phase < 4 ? t - 1 : t < 6 ? t : -1;
@@ -232,6 +244,50 @@ function CoinStage({ play, onThrow, onSkip }: { play: Player; onThrow: () => voi
         <button type="button" className="oracle-draw-secondary is-quiet" onClick={onSkip}>Skip to card</button>
       </> : <button type="button" className="oracle-draw-primary" disabled={busy} onClick={onThrow}>Throw the coins</button>}
     </div>
+    {!busy && <button type="button" className="oracle-draw-secondary oracle-draw-own-start" onClick={onOwnCoins}>I have my own coins</button>}
+  </section>;
+}
+
+/* The four ways three coins can land, from most heads to fewest. Heads count
+   3 and tails 2, so the count of heads alone gives the line. */
+const LANDINGS: { heads: number; value: CoinValue; label: string }[] = [
+  { heads: 3, value: 9, label: '3 heads' },
+  { heads: 2, value: 8, label: '2 heads, 1 tail' },
+  { heads: 1, value: 7, label: '1 head, 2 tails' },
+  { heads: 0, value: 6, label: '3 tails' },
+];
+
+/* For coins thrown by hand: one tap per throw, and the card builds from the bottom. */
+function HandStage({ values, onEnter, onUndo }: { values: CoinValue[]; onEnter: (value: CoinValue) => void; onUndo: () => void }) {
+  const done = values.length === 6;
+  const headsFor = (value: CoinValue) => value - 6;
+  return <section className="oracle-draw-coins-stage oracle-draw-hand">
+    <h3>Your own coins</h3>
+    <p className="oracle-draw-intro">Throw three coins and tap how they landed. Do it six times. Your card builds from the bottom up.</p>
+    <div className="oracle-draw-build" aria-label="Your six lines, line 1 at the bottom">
+      {[5, 4, 3, 2, 1, 0].map(index => {
+        const value = values[index];
+        const placed = value !== undefined;
+        const moving = value === 6 || value === 9;
+        const yang = value === 7 || value === 9;
+        return <div key={index} className={`oracle-draw-build-row ${index === values.length ? 'is-target' : ''}`}>
+          <span className={`oracle-draw-build-coins ${placed ? 'is-in' : ''}`} aria-label={`Line ${index + 1}`}>
+            {placed && [0, 1, 2].map(k => <span key={k} className={k < headsFor(value) ? 'is-heads' : ''} />)}
+          </span>
+          <span className={`oracle-draw-bar ${placed ? 'is-placed' : ''} ${placed && moving ? 'is-moving' : ''} ${placed && !yang ? 'is-yin' : ''}`} aria-hidden="true"><span /><span /></span>
+          <span className="oracle-draw-build-total">{placed && <strong className={moving ? 'is-moving' : ''}>{value}</strong>}</span>
+        </div>;
+      })}
+    </div>
+    <p className="oracle-draw-hand-ask" aria-live="polite">{done ? 'Your card is ready' : <>Throw {values.length + 1} of 6. <span>How did they land?</span></>}</p>
+    <div className="oracle-draw-landings" role="group" aria-label={`Throw ${Math.min(values.length + 1, 6)} of 6: how did your coins land?`}>
+      {LANDINGS.map(({ heads, value, label }) => <button key={value} type="button" disabled={done} onClick={() => onEnter(value)} aria-label={`${label}, ${LINE_NAME[value].toLowerCase()}`}>
+        <span className="oracle-draw-landing-coins" aria-hidden="true">{[0, 1, 2].map(k => <span key={k} className={k < heads ? 'is-heads' : ''} />)}</span>
+        <span className="oracle-draw-landing-label">{label}</span>
+      </button>)}
+    </div>
+    <p className="oracle-draw-rule">Heads count 3, tails count 2.</p>
+    <button type="button" className="oracle-draw-own" disabled={done} onClick={onUndo}>{values.length ? 'Undo last throw' : 'Let the site throw instead'}</button>
   </section>;
 }
 
