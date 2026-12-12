@@ -8,6 +8,7 @@ interface OracleEntrancePortalProps {
   cardName: string;
   keywords: string[];
   entranceRing: React.ReactNode;
+  entranceBackdrop?: React.ReactNode;
   entranceCenter: React.ReactNode;
   palette: string;
   accent: string;
@@ -22,6 +23,7 @@ export function OracleEntrancePortal({
   cardName,
   keywords,
   entranceRing,
+  entranceBackdrop,
   entranceCenter,
   palette,
   accent,
@@ -117,17 +119,27 @@ export function OracleEntrancePortal({
             }
           }}
         >
-          <p className="oracle-entrance-portal__title">{cardName}</p>
-          <div className="oracle-entrance-portal__ring">
-            {entranceRing}
-            <div className="oracle-entrance-portal__center">
-              {entranceCenter}
-              <ul>
-                {gifts.map((keyword) => <li key={keyword}>{keyword}</li>)}
-                {challenges.map((keyword, index) => (
-                  <li key={keyword} data-keynote="challenge" data-keynote-first={index === 0 ? '' : undefined}>{keyword}</li>
-                ))}
-              </ul>
+          {/* Gifts above the card's hexagram and challenges below it, so the
+              hexagram is the hinge between them. They arrive from the centre
+              outward once the hexagram has drawn itself (Adrian, 2026-12-12). */}
+          <div className="oracle-entrance-portal__stage">
+            <p className="oracle-entrance-portal__title">{cardName}</p>
+            <div className="oracle-entrance-portal__ring">
+              {entranceBackdrop}
+              {entranceRing}
+              <div className="oracle-entrance-portal__center">
+                <ul className="oracle-entrance-portal__gifts">
+                  {gifts.map((keyword, index) => (
+                    <li key={keyword} style={{ '--keynote-step': gifts.length - 1 - index } as React.CSSProperties}>{keyword}</li>
+                  ))}
+                </ul>
+                <div className="oracle-entrance-portal__hinge">{entranceCenter}</div>
+                <ul className="oracle-entrance-portal__challenges">
+                  {challenges.map((keyword, index) => (
+                    <li key={keyword} data-keynote="challenge" style={{ '--keynote-step': index } as React.CSSProperties}>{keyword}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
           <p className="oracle-entrance-portal__prompt">tap to begin</p>
