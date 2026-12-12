@@ -760,7 +760,7 @@ export class EBReadingHost extends React.Component<HostProps, any> {
     for (let i = 0; i < 6; i++) {
       const y = i * 13;
       // Drawn from the bottom line up, the way a hexagram is cast.
-      const anim = motionOn ? `ulDraw 280ms cubic-bezier(.16,1,.3,1) calc(var(--entrance-lead, 0ms) + ${600 + (5 - i) * 110}ms) both` : 'none';
+      const anim = motionOn ? `ulDraw 280ms cubic-bezier(.16,1,.3,1) calc(var(--entrance-lead, 0ms) + ${700 + (5 - i) * 110}ms) both` : 'none';
       if (bits[5 - i] === '1') {
         rects.push(React.createElement('rect', { key: i, x: 4, y, width: 72, height: 9, fill: 'var(--l-1)', style: { transformBox: 'fill-box', transformOrigin: 'left center', animation: anim } }));
       } else {

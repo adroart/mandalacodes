@@ -252,8 +252,7 @@ const OracleEntryPage: React.FC = () => {
       return `${cell}{--ink3:var(${ink})}
 ${cell} [data-oe="cardnum"]{color:var(${ink}) !important}
 ${glow ? `${cell} dc-import{filter:drop-shadow(0 0 10px color-mix(in oklab,var(${ink}) 45%,transparent))}` : ''}
-${cell}::after{content:'${label}';position:absolute;left:-24px;right:-24px;bottom:6px;text-align:center;pointer-events:none;white-space:nowrap;font-family:var(--font-ui);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(${ink});transition:opacity .3s ease}
-${cell}:has(> span button)::after{opacity:0}`;
+${cell}::after{content:'${label}';position:absolute;left:-24px;right:-24px;top:100%;text-align:center;pointer-events:none;white-space:nowrap;font-family:var(--font-ui);font-size:var(--text-label);font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(${ink});transition:opacity .3s ease}`;
     };
     return rules(today, '--dayInk', 'Today', true) + (year === today ? '' : `\n${rules(year, '--yearInk', 'This year', false)}`);
   }, []);

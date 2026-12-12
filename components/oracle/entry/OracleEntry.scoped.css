@@ -336,3 +336,36 @@
 }
 .oe-reveal-back img{ position:absolute; inset:0; inline-size:100%; block-size:100%; object-fit:cover; opacity:0; transition:opacity .35s ease; }
 .oe-reveal-back img.is-in{ opacity:1; }
+
+/* The deck as the 64's own geometry (Adrian, 2026-12-12): close together,
+   in rows of 4 on a phone gathered into sections of 8, and in rows of 8 on
+   a wide screen split into fours, so the whole reads as four quadrants of
+   sixteen. Your own cards are marked by their glow alone; the small
+   position captions above them are gone (their names stay in each card's
+   label for screen readers and on the profile page). The empty row that
+   held Back and Read under a flipped tile is gone with the flip. */
+.oe-root [data-oe="ichgrid"]{
+  --oe-glyph:clamp(2.5rem,12vw,3.5rem);
+  row-gap:var(--space-4) !important; column-gap:0 !important;
+}
+.oe-root [data-oe="ichgrid"] [data-oe-num] > span:not(:has(button)){ display:none !important; }
+.oe-root [data-oe="ichgrid"] [data-oe="codelabel"]{ display:none; }
+.oe-root [data-oe="ichgrid"] [data-oe-num] > button > span{ aspect-ratio:auto !important; }
+.oe-root [data-oe="ichgrid"] [data-oe-num] > button > span > span:first-child{
+  position:relative !important; inset:auto !important; gap:var(--space-1) !important; padding-block:var(--space-1);
+}
+.oe-root [data-oe="ichgrid"] [data-oe-num] > button > span > span:first-child > span:first-child{ width:var(--oe-glyph) !important; }
+/* Phone: rows of four, a breath after every eight. */
+.oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(8n+1),
+.oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(8n+2),
+.oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(8n+3),
+.oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(8n+4){ margin-top:var(--space-5); }
+.oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(-n+4){ margin-top:0; }
+/* Desktop: eight by eight, parted into four squares of sixteen. */
+@media (min-width:980px){
+  .oe-root [data-oe="ichgrid"]{ --oe-glyph:clamp(2.5rem,3.6vw,3.75rem); }
+  .oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(n){ margin-top:0; }
+  .oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(8n+4){ padding-right:var(--space-5); }
+  .oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(8n+5){ padding-left:var(--space-5); }
+  .oe-root [data-oe="ichgrid"] [data-oe-num]:nth-child(n+33):nth-child(-n+40){ margin-top:var(--space-6); }
+}
