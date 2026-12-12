@@ -130,64 +130,42 @@ html.oracle-entrance-active :is(.site-bar-root,[data-jumpbar],.card-reading--mob
 html:is(.dark,[data-theme='dark']) [data-oracle-grain="reading"] { opacity:.34; mix-blend-mode:screen; }
 html.oracle-entrance-active [data-oracle-grain="reading"] { z-index:1001; }
 [data-oracle-veil] { position:fixed; inset:0; z-index:999; pointer-events:none; opacity:0; background:var(--page-card-night); }
-/* The card entrance (Adrian, 2026-12-12). The card's hexagram is the hinge:
-   gifts above it in warm ivory, challenges below in a dimmer ash, with a
-   breath of space and one gold horizon line where they meet. Behind, a huge,
-   barely visible yin yang rocks slowly, light half behind the gifts, its
-   curve spiralling out to the ring; the ring drifts the other way with the
-   card's own sign glowing at the top. Everything arrives in order: ring,
-   title, the hexagram drawn bottom up, gifts rising from the centre,
-   challenges falling from it, and Tap to begin last. */
+/* The card entrance. Restraint first (Adrian, 2026-12-12): a title, one large
+   ring cropped by the screen so its turning is felt, the card's hexagram at
+   the exact centre as the hinge, gifts above it and challenges below it, and
+   nothing behind but a whisper of warmth at the centre. Order of arrival: ring,
+   title, hexagram drawn from the bottom line, gifts, challenges, Tap to begin.
+   Arriving from the deck, --entrance-lead holds everything after the title
+   back while the card's art recedes into the centre (tileReveal.ts). */
 .oracle-entrance-portal {
   position:fixed; inset:0; z-index:1000; isolation:isolate; display:flex; flex-direction:column;
   align-items:center; justify-content:center; overflow:hidden; cursor:pointer; user-select:none;
   color:var(--l-1);
-  --oe-gift:color-mix(in oklab,var(--l-1) 82%,var(--accent));
-  --oe-ash:color-mix(in oklab,var(--l-2) 62%,var(--l-bg));
+  --ring-size:min(64vh,33.75rem);
   background-color:var(--l-bg);
-  background-image:
-    radial-gradient(ellipse 70% 55% at 50% 52%,color-mix(in oklab,var(--l-bg) 90%,var(--l-1)) 0%,transparent 70%),
-    radial-gradient(ellipse 120% 90% at 50% 50%,var(--l-bg) 45%,color-mix(in oklab,var(--l-bg) 72%,black) 100%);
+  background-image:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--accent) 5%,var(--l-bg)) 0,var(--l-bg) 55%);
 }
+.eb-entrance[data-palette="daybook"].oracle-entrance-portal { background-image:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--accent) 3%,var(--l-bg)) 0,var(--l-bg) 55%); }
+@media (orientation:portrait) and (max-width:47.9375rem) { .oracle-entrance-portal { --ring-size:max(min(64vh,33.75rem),124vw); } }
+html[data-oe-arrival] .oracle-entrance-portal { --entrance-lead:300ms; }
 .oracle-entrance-portal:focus-visible { outline:0; box-shadow:none; }
 .oracle-entrance-portal:focus-visible .oracle-entrance-portal__prompt { color:var(--l-2); }
-.oracle-entrance-portal__stage { display:flex; flex-direction:column; align-items:center; gap:clamp(4px,1.2vh,14px); }
-.oracle-entrance-portal__title { position:relative; z-index:2; margin:0; padding-inline:var(--space-5); color:var(--l-1); font-family:var(--font-display); font-size:clamp(38px,8vw,68px); font-weight:500; letter-spacing:-.01em; line-height:1.04; text-align:center; text-wrap:balance; animation:ulRise 1000ms cubic-bezier(.16,1,.3,1) 260ms both; }
-.oracle-entrance-portal__ring { position:relative; display:flex; width:min(96vw,64vh,560px); aspect-ratio:1; align-items:center; justify-content:center; }
-.oracle-entrance-ring__own { filter:drop-shadow(0 0 10px var(--accent)); }
-
-.oracle-entrance-yinyang { position:absolute; z-index:-1; left:-30%; top:-30%; width:160%; aspect-ratio:1; pointer-events:none; opacity:0; animation:oe-fade-in 2400ms ease-out 200ms forwards; }
-.oracle-entrance-yinyang__turn { transform-origin:500px 500px; animation:oe-yinyang-rock 150s ease-in-out infinite; }
-.oracle-entrance-yinyang__rim { fill:none; stroke:var(--l-1); stroke-opacity:.06; stroke-width:1.2; }
-.oracle-entrance-yinyang__light { fill:var(--l-1); fill-opacity:.038; }
-.oracle-entrance-yinyang__arm { fill:none; stroke:var(--accent); stroke-opacity:.16; stroke-width:1.6; stroke-linecap:round; }
+.oracle-entrance-portal__title { position:absolute; inset-inline:0; bottom:calc(50% + var(--ring-size) * .45 + 1.25rem); margin:0; padding-inline:var(--space-5); color:var(--l-1); font-family:var(--font-display); font-size:clamp(38px,8vw,68px); font-weight:500; letter-spacing:-.01em; line-height:1.04; text-align:center; text-wrap:balance; animation:ulRise 1000ms cubic-bezier(.16,1,.3,1) 260ms both; }
+.oracle-entrance-portal__ring { position:relative; flex:none; width:var(--ring-size); aspect-ratio:1; }
+.oracle-entrance-portal__center { position:absolute; inset:0; z-index:1; display:grid; grid-template-rows:1fr auto 1fr; justify-items:center; padding-inline:var(--space-5); text-align:center; }
+.oracle-entrance-portal__center ul { display:flex; flex-direction:column; align-items:center; margin:0; padding:0; list-style:none; }
+.oracle-entrance-portal__gifts { align-self:end; margin-bottom:1.75rem !important; }
+.oracle-entrance-portal__challenges { align-self:start; margin-top:1.75rem !important; }
+.oracle-entrance-portal__hinge { display:grid; place-items:center; }
+.oracle-entrance-portal__center li { font-family:var(--font-reading); font-size:var(--text-body); letter-spacing:.02em; line-height:1.5; }
+.oracle-entrance-portal__gifts li { color:var(--l-1); animation:ulRise 700ms cubic-bezier(.16,1,.3,1) calc(var(--entrance-lead,0ms) + 1500ms + var(--keynote-step,0) * 90ms) both; }
+.oracle-entrance-portal__challenges li { color:var(--l-2); animation:oe-keynote-in 700ms cubic-bezier(.16,1,.3,1) calc(var(--entrance-lead,0ms) + 1900ms + var(--keynote-step,0) * 90ms) both; }
+@keyframes oe-keynote-in { from { opacity:0; transform:translateY(-.6em); } to { opacity:.8; transform:none; } }
+.oracle-entrance-portal__challenges li { opacity:.8; }
 @keyframes oe-fade-in { from { opacity:0; } to { opacity:1; } }
-@keyframes oe-yinyang-rock { 0%,100% { transform:rotate(-24deg); } 50% { transform:rotate(24deg); } }
-
-.oracle-entrance-portal__center { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; padding-inline:var(--space-5); text-align:center; }
-.oracle-entrance-portal__center ul { display:flex; flex-direction:column; align-items:center; gap:.28em; margin:0; padding:0; list-style:none; }
-.oracle-entrance-portal__center li { text-shadow:0 0 .6em var(--l-bg),0 0 .2em var(--l-bg); font-family:var(--font-reading); font-size:var(--text-body); letter-spacing:.02em; line-height:1.25; }
-.oracle-entrance-portal__gifts li { color:var(--oe-gift); animation:oe-rise-up 900ms cubic-bezier(.16,1,.3,1) calc(1500ms + var(--keynote-step,0) * 140ms) both; }
-.oracle-entrance-portal__challenges li { color:var(--oe-ash); animation:oe-fall-down 900ms cubic-bezier(.16,1,.3,1) calc(1700ms + var(--keynote-step,0) * 140ms) both; }
-@keyframes oe-rise-up { from { opacity:0; transform:translateY(.9em); } to { opacity:1; transform:none; } }
-@keyframes oe-fall-down { from { opacity:0; transform:translateY(-.9em); } to { opacity:1; transform:none; } }
-
-/* The hinge: the card's hexagram on a gold horizon, breathing a warm glow. */
-.oracle-entrance-portal__hinge { position:relative; display:grid; place-items:center; margin-block:clamp(10px,2.4vh,22px); }
-.oracle-entrance-portal__hinge::before { content:""; position:absolute; left:50%; top:50%; width:min(62vw,300px); border-top:1px solid color-mix(in oklab,var(--accent) 55%,transparent); transform:translate(-50%,-50%);
-  -webkit-mask:linear-gradient(90deg,transparent,black 30%,black 70%,transparent); mask:linear-gradient(90deg,transparent,black 30%,black 70%,transparent); animation:oe-fade-in 1200ms ease-out 1300ms both; }
-.oracle-entrance-portal__hinge::after { content:""; position:absolute; inset:-60%; border-radius:50%; background:radial-gradient(circle,color-mix(in oklab,var(--accent) 34%,transparent) 0%,transparent 62%); opacity:.5; animation:oe-breathe 6s ease-in-out 1500ms infinite; }
-.oracle-entrance-hexagram { position:relative; z-index:1; display:block; inline-size:3.25rem; block-size:auto; aspect-ratio:1; overflow:visible; padding:var(--space-4); background:var(--l-bg); border-radius:50%; box-sizing:content-box; }
-@keyframes oe-breathe { 0%,100% { opacity:.28; transform:scale(.92); } 50% { opacity:.62; transform:scale(1.06); } }
-
-.oracle-entrance-portal__prompt { position:absolute; inset-inline:0; bottom:max(34px,env(safe-area-inset-bottom)); margin:0; color:var(--l-2); font-family:var(--font-reading); font-size:clamp(11px,1.3vw,13px); text-transform:uppercase; letter-spacing:.22em; text-align:center; animation:oe-fade-in 1000ms ease-out 2900ms both,ulPulse 3.4s ease-in-out 3900ms infinite; }
-@media (max-height:700px) {
-  .oracle-entrance-portal__center li { font-size:var(--text-caption); }
-  .oracle-entrance-portal__title { font-size:var(--text-page-title); }
-}
+.oracle-entrance-portal__prompt { position:absolute; inset-inline:0; bottom:max(34px,env(safe-area-inset-bottom)); margin:0; color:var(--l-3); font-family:var(--font-reading); font-size:clamp(11px,1.3vw,13px); text-transform:uppercase; letter-spacing:.22em; text-align:center; animation:oe-fade-in 900ms ease-out calc(var(--entrance-lead,0ms) + 3000ms) both,ulPulse 3.4s ease-in-out calc(var(--entrance-lead,0ms) + 3900ms) infinite; }
 @media (prefers-reduced-motion:reduce) {
   .oracle-entrance-portal *,.oracle-entrance-portal *::before,.oracle-entrance-portal *::after { animation:none !important; }
-  .oracle-entrance-yinyang { opacity:1; }
 }
 .eb-reading [data-oracle-reveal] { will-change:opacity,transform; }
 .eb-reading [data-oracle-flow]:focus,
@@ -264,7 +242,4 @@ html:not(.dark) [data-oracle-grain="reading"] { opacity:.045; }
   text-align:center !important;
   text-align-last:center !important;
 }
-.eb-entrance[data-motion="off"] .oracle-entrance-yinyang { opacity:1; }
-/* By day the yin yang's tinted half is the darker one, so it sits below,
-   behind the challenges. */
-.eb-entrance[data-palette="daybook"] .oracle-entrance-yinyang { transform:scaleY(-1); }
+@media (max-height:43.75rem) { .oracle-entrance-portal__center li { font-size:var(--text-caption); } }

@@ -336,4 +336,3 @@
 }
 .oe-reveal-back img{ position:absolute; inset:0; inline-size:100%; block-size:100%; object-fit:cover; opacity:0; transition:opacity .35s ease; }
 .oe-reveal-back img.is-in{ opacity:1; }
-.oe-reveal-name{ position:absolute; left:-2.5rem; right:-2.5rem; top:calc(100% + var(--space-5)); text-align:center; font-family:var(--font-display); font-size:var(--text-section-heading); line-height:var(--text-section-heading--line-height); color:var(--oe-reveal-text); opacity:0; }

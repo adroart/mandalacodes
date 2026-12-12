@@ -5,16 +5,18 @@
 
    The lifted card is a copy laid over the page, not the tile itself, so the
    deck's layout never moves. It lives on the body and outlasts the route
-   change: navigation happens while the art is still showing, and the copy
-   fades out over the entrance as it begins. */
+   change. On landing the dark lifts first, so the entrance's ring blooms
+   around the art; then the art recedes into the centre, where the card's
+   hexagram draws itself a moment later (html[data-oe-arrival] holds the
+   entrance's hexagram and words back while it does). No second name, no
+   blank frame. */
 
-const MOVE_MS = 720;
+const MOVE_MS = 820;
 // The art is fetched the moment the tile is tapped. A card whose art has never
 // been asked for can take most of a second to be made, so the reveal holds a
 // little longer for it, but never more than this.
-const HOLD_MIN_MS = 260;
+const HOLD_MIN_MS = 320;
 const HOLD_MAX_MS = 900;
-const FADE_MS = 640;
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
 
 let active = false;
@@ -53,9 +55,8 @@ export function revealTile(tile: HTMLElement, art: string, label: string, onOpen
     <div class="oe-reveal-front"></div>
     <div class="oe-reveal-back"><img alt="" decoding="async"></div>
   </div>
-  <div class="oe-reveal-name"></div>
 </div>`;
-  root.querySelector<HTMLElement>('.oe-reveal-name')!.textContent = label;
+  root.setAttribute('aria-label', label);
   document.body.appendChild(root);
   cell.style.visibility = 'hidden';
 
@@ -69,42 +70,46 @@ export function revealTile(tile: HTMLElement, art: string, label: string, onOpen
   const card = root.querySelector<HTMLElement>('.oe-reveal-card')!;
   const turn = root.querySelector<HTMLElement>('.oe-reveal-turn')!;
   const shade = root.querySelector<HTMLElement>('.oe-reveal-shade')!;
-  const name = root.querySelector<HTMLElement>('.oe-reveal-name')!;
 
-  // The card travels on a slight arc: it rises a little towards the viewer
-  // half way, then settles at full size.
   card.animate([
     { transform: `translate(${dx}px,${dy}px) scale(${scale})` },
-    { transform: `translate(${dx * 0.35}px,${dy * 0.35}px) scale(${Math.min(1.06, scale + (1 - scale) * 0.75)})`, offset: 0.6 },
     { transform: 'translate(0,0) scale(1)' },
   ], { duration: MOVE_MS, easing: EASE, fill: 'both' });
   turn.animate([
     { transform: 'rotateY(0deg)' },
     { transform: 'rotateY(180deg)' },
-  ], { duration: MOVE_MS, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'both' });
-  shade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MOVE_MS * 0.8, easing: 'ease-out', fill: 'both' });
-  name.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: MOVE_MS - 160, easing: EASE, fill: 'both' });
+  ], { duration: MOVE_MS, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'both' });
+  shade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, easing: 'ease-out', fill: 'both' });
 
   const started = performance.now();
   // The card page loads on demand, so it may take a moment to appear. The
   // lifted card stays fully in place until the entrance is on screen, then
   // fades over it.
   const finish = () => {
+    document.documentElement.setAttribute('data-oe-arrival', '');
     onOpen();
     const opened = performance.now();
     const landed = () => document.querySelector('.oracle-entrance-portal, [data-oracle-reader]');
     const check = () => {
-      if (landed() || performance.now() - opened > 2500) requestAnimationFrame(() => requestAnimationFrame(dissolve));
+      if (landed() || performance.now() - opened > 2500) requestAnimationFrame(() => requestAnimationFrame(recede));
       else window.setTimeout(check, 40);
     };
     check();
   };
-  const dissolve = () => {
-    const fade = root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, delay: 220, easing: 'ease-in-out', fill: 'both' });
-    card.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }], { duration: FADE_MS + 220, easing: 'ease-in', fill: 'both' });
+  const recede = () => {
+    shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'ease-out', fill: 'both' });
+    const out = card.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.9)' }], { duration: 800, delay: 300, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
     const cleanup = () => { root.remove(); cell.style.visibility = ''; active = false; };
-    fade.onfinish = cleanup;
-    window.setTimeout(cleanup, FADE_MS + 400);
+    out.onfinish = cleanup;
+    window.setTimeout(cleanup, 1500);
+    // The lead must stay while the entrance plays: changing it mid-way would
+    // shift its timings. It goes once the entrance has gone.
+    const release = window.setInterval(() => {
+      if (!document.querySelector('.oracle-entrance-portal') || performance.now() - started > 60000) {
+        document.documentElement.removeAttribute('data-oe-arrival');
+        window.clearInterval(release);
+      }
+    }, 500);
   };
   const wait = () => {
     const elapsed = performance.now() - started;

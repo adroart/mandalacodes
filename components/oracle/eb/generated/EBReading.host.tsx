@@ -626,8 +626,7 @@ export class EBReadingHost extends React.Component<HostProps, any> {
     const half = (HEXW - brokenGap) / 2;
     const motionOn = !this.props.reduceMotion;
     const items: any[] = [];
-    // The ring is turned so this card's own sign sits at the top, above the
-    // centre, then drifts very slowly the other way to the yin yang behind it.
+    // The ring starts with this card's own sign at the top, then turns as before.
     const seat = Math.max(0, this.KINGWEN.findIndex((hx) => hx[0] === this.props.data.code));
     const offset = -(seat / 64) * 360;
     for (let i = 0; i < 64; i++) {
@@ -642,7 +641,7 @@ export class EBReadingHost extends React.Component<HostProps, any> {
       const lines: boolean[] = [];
       for (let li = 0; li < 6; li++) lines.push(bits[5 - li] === '1');
       const fill = current ? 'var(--accent)' : 'var(--l-3)';
-      const op = current ? 1 : 0.3;
+      const op = current ? 0.95 : 0.3;
       const lineEls = lines.map((solid, li) => {
         const ly = li * (lineH + gap);
         if (solid) return React.createElement('rect', { key: li, x: 0, y: ly, width: HEXW, height: lineH, fill, opacity: op });
@@ -650,43 +649,12 @@ export class EBReadingHost extends React.Component<HostProps, any> {
           React.createElement('rect', { x: 0, y: ly, width: half, height: lineH, fill, opacity: op }),
           React.createElement('rect', { x: half + brokenGap, y: ly, width: half, height: lineH, fill, opacity: op }));
       });
-      items.push(React.createElement('g', { key: i, className: current ? 'oracle-entrance-ring__own' : undefined, transform: `translate(${x},${y}) rotate(${rot}) translate(${-HEXW / 2},${-HEXH / 2})` }, lineEls));
+      items.push(React.createElement('g', { key: i, transform: `translate(${x},${y}) rotate(${rot}) translate(${-HEXW / 2},${-HEXH / 2})` }, lineEls));
     }
     return React.createElement('svg', { className: 'oracle-entrance-ring', viewBox: '0 0 1100 1100', 'aria-hidden': true, style: { position: 'absolute', inset: 0, width: '100%', height: '100%', animation: motionOn ? 'ulRingBloom 1400ms cubic-bezier(.16,1,.3,1) both' : 'none' } },
       React.createElement('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: 'var(--l-rule)', strokeWidth: 1 }),
-      React.createElement('g', { style: { transformOrigin: '550px 550px', animation: motionOn ? 'ulRingSpin 420s linear infinite reverse' : 'none' } },
+      React.createElement('g', { style: { transformOrigin: '550px 550px', animation: motionOn ? 'ulRingSpin 120s linear infinite' : 'none' } },
         React.createElement('g', { transform: `rotate(${offset} 550 550)` }, items)));
-  }
-
-  /* Behind the ring: a very large yin yang, barely there, its light half
-     behind the gifts and its dark half behind the challenges. Its S curve
-     carries on outward as two faint spiral arms that reach the ring. It rocks
-     slowly so the light stays above; the ring drifts the other way. */
-  buildYinYang() {
-    const C = 500, r = 330;
-    // A logarithmic spiral from the yin yang's rim out to the ring, one arm
-    // from each half, half a turn each.
-    const arm = (start: number) => {
-      const pts: string[] = [];
-      for (let k = 0; k <= 48; k++) {
-        const t = k / 48;
-        const a = start + t * Math.PI * 1.1;
-        const rr = r * Math.pow(1.42, t);
-        pts.push(`${(C + Math.cos(a) * rr).toFixed(1)},${(C + Math.sin(a) * rr).toFixed(1)}`);
-      }
-      return 'M' + pts.join(' L');
-    };
-    // The light half, with the dark eye cut out of it (even-odd fill).
-    const e = r / 9;
-    const light = `M ${C - r} ${C} A ${r} ${r} 0 0 1 ${C + r} ${C} A ${r / 2} ${r / 2} 0 0 1 ${C} ${C} A ${r / 2} ${r / 2} 0 0 0 ${C - r} ${C} Z `
-      + `M ${C + r / 2 - e} ${C} A ${e} ${e} 0 1 0 ${C + r / 2 + e} ${C} A ${e} ${e} 0 1 0 ${C + r / 2 - e} ${C} Z`;
-    return React.createElement('svg', { className: 'oracle-entrance-yinyang', viewBox: '0 0 1000 1000', 'aria-hidden': true },
-      React.createElement('g', { className: 'oracle-entrance-yinyang__turn' },
-        React.createElement('circle', { cx: C, cy: C, r, className: 'oracle-entrance-yinyang__rim' }),
-        React.createElement('path', { d: light, fillRule: 'evenodd', className: 'oracle-entrance-yinyang__light' }),
-        React.createElement('circle', { cx: C - r / 2, cy: C, r: e, className: 'oracle-entrance-yinyang__light' }),
-        React.createElement('path', { d: arm(0), className: 'oracle-entrance-yinyang__arm' }),
-        React.createElement('path', { d: arm(Math.PI), className: 'oracle-entrance-yinyang__arm' })));
   }
 
   buildCastDisplay(lines: any[]) {
@@ -779,7 +747,7 @@ export class EBReadingHost extends React.Component<HostProps, any> {
     for (let i = 0; i < 6; i++) {
       const y = i * 13;
       // Drawn from the bottom line up, the way a hexagram is cast.
-      const anim = motionOn ? `ulDraw 300ms ease-out ${700 + (5 - i) * 120}ms both` : 'none';
+      const anim = motionOn ? `ulDraw 280ms cubic-bezier(.16,1,.3,1) calc(var(--entrance-lead, 0ms) + ${600 + (5 - i) * 110}ms) both` : 'none';
       if (bits[5 - i] === '1') {
         rects.push(React.createElement('rect', { key: i, x: 4, y, width: 72, height: 9, fill: 'var(--l-1)', style: { transformBox: 'fill-box', transformOrigin: 'left center', animation: anim } }));
       } else {
@@ -787,7 +755,7 @@ export class EBReadingHost extends React.Component<HostProps, any> {
         rects.push(React.createElement('rect', { key: `${i}b`, x: 46, y, width: 30, height: 9, fill: 'var(--l-1)', style: { transformBox: 'fill-box', transformOrigin: 'right center', animation: anim } }));
       }
     }
-    return React.createElement('svg', { className: 'oracle-entrance-hexagram', width: 56, height: 56, viewBox: '0 0 80 80', 'aria-hidden': true }, rects);
+    return React.createElement('svg', { width: 68, height: 80, viewBox: '0 0 80 80', 'aria-hidden': true }, rects);
   }
 
   renderVals() {
@@ -863,7 +831,6 @@ export class EBReadingHost extends React.Component<HostProps, any> {
       entranceActive: this.entranceActive(),
       dismissEntrance: this.dismissEntrance,
       entranceRing: this.buildRing(),
-      entranceBackdrop: this.buildYinYang(),
       entranceCenter: this.buildCenter(),
       registerRoot: this.registerRoot,
       registerVeil: this.registerVeil,
@@ -1002,7 +969,6 @@ export class EBReadingHost extends React.Component<HostProps, any> {
         cardName={vals.cardName}
         keywords={vals.keywords}
         entranceRing={vals.entranceRing}
-        entranceBackdrop={vals.entranceBackdrop}
         entranceCenter={vals.entranceCenter}
         palette={vals.palette}
         accent={vals.accent}
