@@ -1,0 +1,7 @@
+/* A pinched picture's copy, above everything, with the page dimming a little
+   behind it as it grows (pinchPeek.ts). */
+.pinch-peek { position:fixed; inset:0; z-index:3000; pointer-events:none; --pinch-dim:0; }
+.pinch-peek::before { content:""; position:absolute; inset:0; background:color-mix(in srgb,black 62%,transparent); opacity:var(--pinch-dim); }
+.pinch-peek.is-settling::before { transition:opacity 320ms ease-out; }
+.pinch-peek > img { position:fixed; max-width:none; will-change:transform; }
+.pinch-peek.is-settling > img { transition:transform 340ms cubic-bezier(.2,.8,.2,1); }

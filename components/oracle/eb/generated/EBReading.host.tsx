@@ -651,9 +651,22 @@ export class EBReadingHost extends React.Component<HostProps, any> {
       });
       items.push(React.createElement('g', { key: i, transform: `translate(${x},${y}) rotate(${rot}) translate(${-HEXW / 2},${-HEXH / 2})` }, lineEls));
     }
+    // A yin yang inside the ring, in the ring's own hairline, turning with it.
+    // Its light half starts on top, behind the gifts, and the whole sign is
+    // barely there.
+    const YR = 400, Y = 550;
+    const pt = (d: number) => `${Y + d} ${Y}`;
+    const sCurve = `M ${pt(-YR)} A ${YR / 2} ${YR / 2} 0 0 1 ${Y} ${Y} A ${YR / 2} ${YR / 2} 0 0 0 ${pt(YR)}`;
+    const lightHalf = `M ${pt(-YR)} A ${YR} ${YR} 0 0 1 ${pt(YR)} A ${YR / 2} ${YR / 2} 0 0 1 ${Y} ${Y} A ${YR / 2} ${YR / 2} 0 0 0 ${pt(-YR)} Z`;
+    const yinYang = React.createElement('g', { 'data-yinyang': '' },
+      React.createElement('path', { d: lightHalf, className: 'oracle-entrance-yinyang-light' }),
+      React.createElement('path', { d: sCurve, className: 'oracle-entrance-yinyang-line' }),
+      React.createElement('circle', { cx: Y + YR / 2, cy: Y, r: YR / 10, className: 'oracle-entrance-yinyang-line' }),
+      React.createElement('circle', { cx: Y - YR / 2, cy: Y, r: YR / 10, className: 'oracle-entrance-yinyang-light' }));
     return React.createElement('svg', { className: 'oracle-entrance-ring', viewBox: '0 0 1100 1100', 'aria-hidden': true, style: { position: 'absolute', inset: 0, width: '100%', height: '100%', animation: motionOn ? 'ulRingBloom 1400ms cubic-bezier(.16,1,.3,1) both' : 'none' } },
       React.createElement('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: 'var(--l-rule)', strokeWidth: 1 }),
       React.createElement('g', { style: { transformOrigin: '550px 550px', animation: motionOn ? 'ulRingSpin 120s linear infinite' : 'none' } },
+        yinYang,
         React.createElement('g', { transform: `rotate(${offset} 550 550)` }, items)));
   }
 
