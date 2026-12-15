@@ -177,11 +177,27 @@ class SigningTests(unittest.TestCase):
                 setattr(self, flag, False)
 
     def test_non_free_or_wrong_scope_embedded_profiles_fail(self):
-        variants = [profile(LocalProvision=False), profile('com.adrian.oracle.other'),
+        variants = [profile(LocalProvision=False), profile(LocalProvision=False, hours=24 * 500),
+                    profile('com.adrian.oracle.other'),
                     profile(TeamIdentifier=['OTHER']), profile(ProvisionedDevices=[])]
         for value in variants:
             with self.subTest(value=value.get('LocalProvision')), self.assertRaises(signing.SigningError):
                 signing.validate_profile(value, APP, TEAM, NOW, NOW)
+
+    def test_paid_year_long_profile_is_accepted_without_reissue(self):
+        value = profile(LocalProvision=False, age=86400 * 30, hours=24 * 335)
+        proof = signing.validate_profile(value, APP, TEAM, NOW, NOW)
+        self.assertEqual(proof['policy'], 'paid')
+        self.assertEqual(proof['outcome'], 'verified')
+
+    def test_paid_profile_near_expiry_fails(self):
+        value = profile(LocalProvision=False, age=86400 * 360, hours=24 * 5)
+        with self.assertRaises(signing.SigningError):
+            signing.validate_profile(value, APP, TEAM, NOW, NOW)
+
+    def test_free_profile_still_needs_fresh_issue(self):
+        with self.assertRaises(signing.SigningError):
+            signing.validate_profile(profile(age=3600), APP, TEAM, NOW + dt.timedelta(minutes=1), NOW)
 
     def test_failed_freshness_audit_retains_only_safe_dates_and_scope(self):
         self.stale = True

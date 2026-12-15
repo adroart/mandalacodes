@@ -40,6 +40,13 @@ Xcode 26 or newer is required; this project was prepared using Xcode 27.1.
 Device builds require the team's Apple account and signing credentials in Xcode.
 They do not install or launch the app.
 
+**Paid team (since December 2026).** Xcode now signs with year-long paid
+development profiles. The check accepts them without a newly issued profile,
+as long as the app and widget each have at least 6 days 23 hours left and the
+profile lasts no more than 400 days; the audit records `policy: paid`. Note
+the signing certificate's own end date too, since it can come before the
+profile's. The free seven-day rules below still apply to any free profile.
+
 Free Personal Team installs use seven-day provisioning profiles. The default
 `build:device` command now requires a fresh signing clock for the app and widget.
 It CMS-decodes the two standard Xcode profile caches and moves only exact free

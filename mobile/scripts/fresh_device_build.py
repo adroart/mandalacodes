@@ -32,7 +32,8 @@ def utc(value):
     return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
 
 
-def profile_scope(value, bundle, team):
+def development_scope(value, bundle, team):
+    """A development profile for exactly this team, bundle and listed devices."""
     entitlements = value.get('Entitlements', {})
     if not isinstance(entitlements, dict):
         return False
@@ -40,23 +41,45 @@ def profile_scope(value, bundle, team):
             and entitlements.get('com.apple.developer.team-identifier') == team
             and entitlements.get('application-identifier') == team + '.' + bundle
             and entitlements.get('get-task-allow') is True
-            and value.get('LocalProvision') is True
             and bool(value.get('ProvisionedDevices'))
             and not value.get('ProvisionsAllDevices'))
 
 
+def profile_scope(value, bundle, team):
+    """A free Personal Team (seven-day) development profile for this exact scope."""
+    return development_scope(value, bundle, team) and value.get('LocalProvision') is True
+
+
+FREE_LIFETIME = dt.timedelta(days=7)
+# Paid Apple Developer Program development profiles last about a year.
+PAID_MAX_LIFETIME = dt.timedelta(days=400)
+
+
 def validate_profile(value, bundle, team, started, now):
-    if not profile_scope(value, bundle, team):
-        raise SigningError('Embedded profile is not the exact free development scope.')
+    if not development_scope(value, bundle, team):
+        raise SigningError('Embedded profile is not the exact development scope.')
     created, expires = utc(value.get('CreationDate')), utc(value.get('ExpirationDate'))
-    if created < started - CLOCK_SKEW or created > now + CLOCK_SKEW:
-        raise SigningError('A fresh profile was not issued for this build.')
+    if expires <= created:
+        raise SigningError('Profile dates are invalid.')
     if expires - now < MIN_REMAINING:
         raise SigningError('Profile has less than 6 days 23 hours remaining.')
-    if expires <= created or expires - created > dt.timedelta(days=7) + CLOCK_SKEW:
-        raise SigningError('Profile is outside the free seven-day signing policy.')
+    lifetime = expires - created
+    if value.get('LocalProvision') is True:
+        # Free Personal Team: the seven-day clock only resets with a newly issued profile.
+        if created < started - CLOCK_SKEW or created > now + CLOCK_SKEW:
+            raise SigningError('A fresh profile was not issued for this build.')
+        if lifetime > FREE_LIFETIME + CLOCK_SKEW:
+            raise SigningError('Profile is outside the free seven-day signing policy.')
+        policy = 'free'
+    else:
+        # Paid team: Xcode reuses a year-long profile, so it need not be new.
+        if created > now + CLOCK_SKEW:
+            raise SigningError('Profile was issued in the future.')
+        if lifetime <= FREE_LIFETIME + CLOCK_SKEW or lifetime > PAID_MAX_LIFETIME:
+            raise SigningError('Profile is outside the paid development signing policy.')
+        policy = 'paid'
     return {'bundle': bundle, 'team': team, 'created': created.isoformat(),
-            'expires': expires.isoformat(), 'outcome': 'verified'}
+            'expires': expires.isoformat(), 'policy': policy, 'outcome': 'verified'}
 
 
 def command(args, runner, **kwargs):
