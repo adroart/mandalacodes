@@ -9,7 +9,7 @@ const PieceLightLine: React.FC<{
   className?: string;
 }> = ({ light, note, className = '' }) => (
   <div className={className} data-testid="piece-light">
-    <p className="font-label text-[11px] uppercase tracking-[0.18em] text-ink-muted mb-1">Light</p>
+    <p className="font-label text-label uppercase tracking-[0.18em] text-ink-muted mb-1">Light</p>
     <p className="font-reading text-lg text-ink leading-snug flex flex-wrap items-center gap-x-3 gap-y-1">
       <span>{light.name}</span>
       {light.colors.length > 0 && (
