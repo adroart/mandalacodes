@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { Sun, Moon, Share2, Grid3X3, Sparkles, CircleUserRound, Compass, UserRound, Search, BookOpen, Mic } from 'lucide-react';
+import { Sun, Moon, Share2, UserRound, Search, BookOpen, Mic } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDarkMode } from '../../DarkModeContext';
 import { CARD_BY_NUMBER } from '../../data/oracleData';
@@ -28,29 +28,37 @@ export default function OracleNavigation(_props: unknown) {
     <header className="oracle-app-nav">
       <Link to="/universal-language" aria-label="Oracle home" className="oracle-app-brand">Oracle</Link>
       <div className="oracle-app-tools">
-        {!card && <Link to="/search" aria-label="Search codes"><Search size={20} aria-hidden="true" /></Link>}
-        {!card && <Link to="/journal" aria-label="Reading journal"><BookOpen size={20} aria-hidden="true" /></Link>}
-        {!card && <Link to="/account" aria-label="Account and backup"><UserRound size={21} aria-hidden="true" /></Link>}
+        {!card && <Link to="/search" aria-label="Search codes"><Search size={20} strokeWidth={1.6} aria-hidden="true" /></Link>}
+        {!card && <Link to="/journal" aria-label="Reading journal"><BookOpen size={20} strokeWidth={1.6} aria-hidden="true" /></Link>}
+        {!card && <Link to="/account" aria-label="Account and backup"><UserRound size={20} strokeWidth={1.6} aria-hidden="true" /></Link>}
 
         {card && <button className="oracle-record-trigger" aria-label="Record a voice rewrite" onClick={event=>{const named=currentNamedReaderSection();event.currentTarget.focus({preventScroll:true});setNamedSectionId(named);setRecordingCard(null);setPassageAnchors([]);setStartImmediately(false);setRecordSection(currentReaderSection());}}><Mic size={18} aria-hidden="true"/><span>Record</span></button>}
         {card && <button className="oracle-record-trigger oracle-passage-trigger" aria-label="Open passage tools" title="Open passage tools: choose a passage, find it in your book, connect passages" onClick={()=>window.dispatchEvent(new Event('oracle:toggle-passage-tools'))}><BookOpen size={18} aria-hidden="true"/><span>Passage tools</span></button>}
         {card && <ReaderPreferences cardNumber={card.number} />}
-        {card && <button aria-label="Share this code" onClick={() => setShareOpen(true)}><Share2 size={21} aria-hidden="true" /></button>}
-        <button onClick={toggleDarkMode} aria-label={isDarkMode ? 'Use light appearance' : 'Use dark appearance'}>{isDarkMode ? <Sun size={21} aria-hidden="true" /> : <Moon size={21} aria-hidden="true" />}</button>
+        {card && <button aria-label="Share this code" onClick={() => setShareOpen(true)}><Share2 size={20} strokeWidth={1.6} aria-hidden="true" /></button>}
+        <button onClick={toggleDarkMode} aria-label={isDarkMode ? 'Use light appearance' : 'Use dark appearance'}>{isDarkMode ? <Sun size={20} strokeWidth={1.6} aria-hidden="true" /> : <Moon size={19} strokeWidth={1.6} aria-hidden="true" />}</button>
       </div>
     </header>
     {card && recordSection && <OracleAuthoringSheet cardNumber={recordingCard??card.number} sectionId={recordSection} namedSectionId={namedSectionId} anchors={passageAnchors} startImmediately={startImmediately} onClose={closeRecording} />}
     {card && <OracleShareSheet key={card.number} open={shareOpen} onClose={() => setShareOpen(false)} cardNumber={card.number} cardName={card.card_name} />}
   </>;
 }
+/* The bar's own marks, drawn for the Oracle rather than taken from a stock set:
+   a hexagram for the deck, a coin for the draw, a chart wheel for your birthday
+   and a compass needle for the systems. One stroke weight, one size. */
+const TabIcon = ({ children }: { children: React.ReactNode }) => <svg className="oracle-tab-icon" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
+const IndexIcon = () => <TabIcon><path d="M5 4.5h14M5 8.5h5.5M13.5 8.5H19M5 12.5h14M5 16.5h5.5M13.5 16.5H19M5 20.5h14" /></TabIcon>;
+const DrawIcon = () => <TabIcon><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="5.6" strokeOpacity=".55" /><rect x="10" y="10" width="4" height="4" /></TabIcon>;
+const BirthdayIcon = () => <TabIcon><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="3.4" /><path d="M12 3.5v5.1M12 15.4v5.1M3.5 12h5.1M15.4 12h5.1" strokeOpacity=".55" /></TabIcon>;
+const ExploreIcon = () => <TabIcon><circle cx="12" cy="12" r="8.5" /><path d="M14.8 9.2 13.2 13.2 9.2 14.8 10.8 10.8Z" fill="currentColor" fillOpacity=".25" /></TabIcon>;
 export function OracleTabBar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   return <nav className="oracle-app-tabs" aria-label="Oracle">
-    <Link to="/universal-language" aria-current={pathname.startsWith('/universal-language') ? 'page' : undefined}><Grid3X3 size={21} aria-hidden="true" /><span>Index</span></Link>
-    <button aria-label="Draw a card" onClick={() => navigate('/draw', {state:{returnTo:pathname}})}><Sparkles size={21} aria-hidden="true" /><span>Draw</span></button>
-    <Link to="/profile" aria-current={pathname.startsWith('/profile') ? 'page' : undefined}><CircleUserRound size={21} aria-hidden="true" /><span>Birthday</span></Link>
-    <Link to="/the-systems" aria-current={pathname === '/the-systems' ? 'page' : undefined}><Compass size={21} aria-hidden="true" /><span>Explore</span></Link>
+    <Link to="/universal-language" aria-current={pathname.startsWith('/universal-language') ? 'page' : undefined}><span className="oracle-tab-mark"><IndexIcon /></span><span>Index</span></Link>
+    <button aria-label="Draw a card" onClick={() => navigate('/draw', {state:{returnTo:pathname}})}><span className="oracle-tab-mark"><DrawIcon /></span><span>Draw</span></button>
+    <Link to="/profile" aria-current={pathname.startsWith('/profile') ? 'page' : undefined}><span className="oracle-tab-mark"><BirthdayIcon /></span><span>Birthday</span></Link>
+    <Link to="/the-systems" aria-current={pathname === '/the-systems' ? 'page' : undefined}><span className="oracle-tab-mark"><ExploreIcon /></span><span>Explore</span></Link>
   </nav>;
 }
 export const NAV_ITEMS = [

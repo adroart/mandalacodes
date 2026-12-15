@@ -1,6 +1,6 @@
 :root { --nav-height: calc(52px + env(safe-area-inset-top, 0px)); }
 body { overscroll-behavior-y: none; }
-.oracle-app-nav { position: fixed; z-index: 70; inset: 0 0 auto; height: var(--nav-height); padding: env(safe-area-inset-top, 0px) 14px 0; display: flex; align-items: center; justify-content: space-between; background: var(--color-paper-50); border-bottom: 1px solid var(--color-wood-200); }
+.oracle-app-nav { position: fixed; z-index: 70; inset: 0 0 auto; height: var(--nav-height); padding: env(safe-area-inset-top, 0px) 14px 0; display: flex; align-items: center; justify-content: space-between; background: var(--color-paper-50); border-bottom: 1px solid color-mix(in srgb,var(--color-wood-200) 70%,transparent); }
 .oracle-app-nav nav { display: flex; align-items: center; gap: 6px; }
 .oracle-app-nav a, .oracle-app-nav button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; color: var(--color-wood-700); font: 600 13px var(--font-ui); text-decoration: none; border: 0; background: none; }
 .oracle-app-nav a[aria-current] { color: var(--color-bronze-600); box-shadow: inset 0 -2px var(--color-bronze-600); }
@@ -66,8 +66,8 @@ body { overscroll-behavior-y: none; }
 .oracle-app-shell[data-app-page=systems] .oracle-systems > div { display:flex; flex-direction:column; padding:calc(var(--nav-height) + 24px) 20px 32px; }
 .oracle-app-shell[data-app-page=systems] .oracle-systems > div > p:first-child { margin-bottom:10px; letter-spacing:.15em; }
 .oracle-app-shell[data-app-page=systems] .oracle-systems h1 { order:1; font-size:34px; margin-bottom:14px; }
-.oracle-app-shell[data-app-page=systems] .oracle-systems nav { order:2; position:sticky; top:var(--nav-height); z-index:5; display:grid; grid-template-columns:1fr 1fr 1.35fr; gap:4px; margin:0 -4px 20px; padding:4px 0; background:var(--color-paper-50); }
-.oracle-app-shell[data-app-page=systems] .oracle-systems nav a { display:flex; justify-content:center; align-items:center; min-height:44px; padding:4px; font-size:12px; letter-spacing:.04em; white-space:nowrap; color:var(--color-wood-800); }
+.oracle-app-shell[data-app-page=systems] .oracle-systems > div > nav { order:2; position:sticky; top:var(--nav-height); z-index:5; display:grid; grid-template-columns:1fr 1fr 1.35fr; gap:4px; margin:0 -4px 20px; padding:4px 0; background:var(--color-paper-50); }
+.oracle-app-shell[data-app-page=systems] .oracle-systems > div > nav a { display:flex; justify-content:center; align-items:center; min-height:44px; padding:4px; font-size:12px; letter-spacing:.04em; white-space:nowrap; color:var(--color-wood-800); }
 .oracle-app-shell[data-app-page=systems] .oracle-systems > div > p:not(:first-child) { order:3; }
 .oracle-app-shell[data-app-page=systems] .oracle-systems > div > p:nth-of-type(2) { font-size:18px; line-height:1.5; }
 .oracle-app-shell[data-app-page=systems] .oracle-systems > div > p:nth-of-type(3) { margin-top:18px; font-size:14px; line-height:1.5; }
@@ -77,7 +77,6 @@ body { overscroll-behavior-y: none; }
 .oracle-app-shell[data-app-page=systems] .oracle-systems section > div { margin-top:20px; }
 .oracle-app-shell[data-app-page=systems] .oracle-systems .space-y-5 { font-size:17px; line-height:1.6; }
 .oracle-app-shell[data-app-page=systems] .oracle-systems section:last-child { margin-top:32px; }
-.oracle-app-shell[data-app-page=systems] .oracle-systems section:last-child > a { display:flex; align-items:center; min-height:44px; margin-top:20px; letter-spacing:.12em; }
 
 /* Sheets stay dismissible on short screens and clear the home indicator. */
 .oracle-app-share-backdrop { padding-top:max(12px,env(safe-area-inset-top)); padding-inline:env(safe-area-inset-left) env(safe-area-inset-right); }
@@ -106,9 +105,13 @@ body { overscroll-behavior-y: none; }
 .oracle-app-shell { padding-bottom:var(--app-bottom-height); }
 .oracle-app-tools { display:flex; align-items:center; }
 .oracle-app-nav .oracle-app-brand { font:500 26px var(--font-display); padding-inline:8px; }
-.oracle-app-tabs { position:fixed; z-index:70; inset:auto 0 0; height:var(--app-bottom-height); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left)); background:var(--color-paper-50); border-top:1px solid var(--color-wood-200); }
-.oracle-app-tabs a,.oracle-app-tabs button { display:flex; flex-direction:column; gap:4px; justify-content:center; align-items:center; min-height:60px; color:var(--color-wood-700); font:500 12px var(--font-ui); text-decoration:none; border:0; background:transparent; }
-.oracle-app-tabs [aria-current] { color:var(--color-bronze-600); box-shadow:inset 0 2px currentColor; }
+.oracle-app-tabs { position:fixed; z-index:70; inset:auto 0 0; height:var(--app-bottom-height); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left)); background:var(--color-paper-50); border-top:1px solid color-mix(in srgb,var(--color-wood-200) 70%,transparent); }
+.oracle-app-tabs a,.oracle-app-tabs button { display:flex; flex-direction:column; gap:4px; justify-content:center; align-items:center; min-height:60px; color:var(--color-wood-600); font:500 var(--text-label)/1.2 var(--font-ui); letter-spacing:.03em; text-decoration:none; border:0; background:transparent; -webkit-tap-highlight-color:transparent; }
+/* The current place is a soft lozenge behind its mark, not a rule across the cell. */
+.oracle-tab-mark { display:grid; place-items:center; padding:var(--space-1) var(--space-5); border-radius:var(--space-5); transition:background-color 240ms ease,transform 160ms ease; }
+.oracle-app-tabs [aria-current] { color:var(--color-ink); font-weight:600; }
+.oracle-app-tabs [aria-current] .oracle-tab-mark { background:color-mix(in srgb,var(--color-bronze-600) 16%,transparent); color:var(--color-bronze-600); }
+.oracle-app-tabs a:active .oracle-tab-mark,.oracle-app-tabs button:active .oracle-tab-mark { transform:scale(.92); }
 .oracle-draw-intention { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; padding:6px 16px; border-bottom:1px solid var(--line); font:14px var(--font-ui); flex-shrink:0; }
 .oracle-draw-intention details { flex:1; min-width:170px; }
 .oracle-draw-intention summary { cursor:pointer; min-height:44px; display:flex; align-items:center; color:var(--ink2); }
@@ -117,3 +120,19 @@ body { overscroll-behavior-y: none; }
 
 .oracle-app-tools > a { min-width:44px; width:44px; padding:0; }
 .od-today-hexagram { background:var(--color-paper-100); color:var(--color-bronze-600); min-height:180px; }
+
+/* Design pass, 2026-12-15: fewer repeated ways out, so each page ends on itself.
+   The bottom bar already holds the deck, the draw, your birthday and the systems. */
+.oracle-app-shell[data-app-page=deck] .oe-root > [data-theme] > footer { display:none; }
+.oracle-app-shell[data-app-page=deck] .oe-root > [data-theme] { padding-bottom:var(--space-6); }
+.oracle-app-shell[data-app-page=systems] .oracle-systems nav[aria-label="Where to go next"] { display:none; }
+.oracle-app-shell[data-app-page=systems] .oracle-systems section:last-child { padding-bottom:8px; }
+
+/* Draw fills the phone like the rest of the app: no card floating on a card,
+   and the six-lines key gives way to the lines themselves. */
+.oracle-native .oracle-draw-backdrop { padding:0; }
+.oracle-native .oracle-draw { width:100%; height:100dvh; border:0; border-radius:0; box-shadow:none; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing:border-box; }
+.oracle-native .oracle-draw-key { display:none; }
+.oracle-native .oracle-draw-own-start { height:var(--control-h); border:0; background:none; color:var(--ink2) !important; font-size:var(--text-caption); font-weight:500; letter-spacing:.02em; text-transform:none; text-decoration:underline; text-decoration-color:var(--line2); text-underline-offset:var(--space-1); }
+.oracle-native .oracle-draw-coin-row { padding-top:var(--space-6); gap:var(--space-6); }
+.oracle-native .oracle-draw-close { border-color:transparent; }
