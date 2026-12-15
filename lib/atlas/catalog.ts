@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { apiUrl } from '../apiOrigin';
 import type { PublicCatalogEntry } from '../../utils/catalog';
 
 /**
@@ -19,7 +20,7 @@ let catalogPromise: Promise<PublicCatalogEntry[]> | null = null;
 export function loadPublicCatalog(force = false): Promise<PublicCatalogEntry[]> {
   if (force) catalogPromise = null;
   if (!catalogPromise) {
-    catalogPromise = fetch('/api/atlas/catalog')
+    catalogPromise = fetch(apiUrl('/api/atlas/catalog'))
       .then(async (res) => {
         if (!res.ok) throw new Error(`catalog ${res.status}`);
         const body = await res.json();

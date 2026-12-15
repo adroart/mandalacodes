@@ -18,6 +18,7 @@ import OracleShareSheet from './oracle/OracleShareSheet';
 import YourPositionCallout from './oracle/YourPositionCallout';
 import RelationsStack from './oracle/RelationsStack';
 import RelatedArticles from './oracle/RelatedArticles';
+import ArtworkPath, { CardMoments } from './oracle/ArtworkPath';
 import { LAUNCH_FLAGS } from '../launchFlags';
 import ChannelStatusLine from './oracle/ChannelStatusLine';
 import SaveToCollectionButton from './account/SaveToCollectionButton';
@@ -295,6 +296,7 @@ const UniversalLanguageCard: React.FC = () => {
           </section>
         ) : null}
         <YourPositionCallout gate={card.number} />
+        <CardMoments cardNumber={card.number} currentEntryId={typeof location.state?.journalEntryId === 'string' ? location.state.journalEntryId : undefined} />
         <SaveToCollectionButton
           item={cardCollectionItem(card.number)}
           label="Save this code"
@@ -325,6 +327,7 @@ const UniversalLanguageCard: React.FC = () => {
         hdChannelSlot={<ChannelStatusLine gate={card.human_design.gate} />}
       />
       </ReadingWorkingLayer>
+      <ArtworkPath cardNumber={card.number} cardName={card.card_name} piece={piece ?? null} imageUrl={ulCardImageUrl(card.number, 700)} palette={palette} currentEntryId={typeof location.state?.journalEntryId === 'string' ? location.state.journalEntryId : undefined} />
       <RelatedArticles cardNum={card.number} palette={palette} />
       </>
       } />

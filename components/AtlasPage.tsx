@@ -135,7 +135,9 @@ const AtlasPage: React.FC = () => {
      "your codes" recedes every light that does not carry one of the
      visitor's own codes. Recede, never remove. */
   const [focusSeries, setFocusSeries] = useState<string | null>(null);
-  const [yoursMode, setYoursMode] = useState<boolean>(false);
+  // Birthday sends people here with ?yours=1, so the pieces whose codes sit in
+  // their chart are the ones lit when the globe opens.
+  const [yoursMode, setYoursMode] = useState<boolean>(() => searchParams.get('yours') === '1');
   /* The selected light's live screen position.
      THIS MUST NOT BE REACT STATE. Globe3D projects the light and reports it on
      every animation frame; held in state that re-rendered this whole page at

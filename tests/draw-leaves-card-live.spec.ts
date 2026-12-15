@@ -14,7 +14,7 @@ for (const method of ['coins', 'trigrams'] as const) {
       await dialog.getByRole('button', { name: 'Throw the coins', exact: true }).click();
       await dialog.getByRole('button', { name: /^Skip/ }).click().catch(() => {});
     } else {
-      await dialog.getByRole('tab', { name: 'Choose trigrams' }).click();
+      await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
       await dialog.getByRole('button', { name: 'Fire', exact: true }).click();
       await dialog.getByRole('button', { name: 'Water', exact: true }).click();
     }

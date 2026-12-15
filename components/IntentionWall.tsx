@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { apiUrl } from '../lib/apiOrigin';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { FULL_ARCHIVE } from '../data/mockData';
 import { CARD_BY_NUMBER } from '../data/oracleData';
 import { img } from '../utils/media';
@@ -89,7 +90,7 @@ function when(iso: string): string {
 }
 
 async function fetchWall(pieceId?: string): Promise<PublicVisitorIntention[]> {
-  const res = await fetch(pieceId ? `/api/wall?pieceId=${encodeURIComponent(pieceId)}` : '/api/wall');
+  const res = await fetch(apiUrl(pieceId ? `/api/wall?pieceId=${encodeURIComponent(pieceId)}` : '/api/wall'));
   if (!res.ok) throw new Error(`wall ${res.status}`);
   const body = (await res.json()) as { ok?: boolean; intentions?: PublicVisitorIntention[] };
   return Array.isArray(body.intentions) ? body.intentions : [];
@@ -223,7 +224,10 @@ const IntentionWall: React.FC = () => {
   const art = pieceId ? ARCHIVE_BY_ID.get(pieceId) : undefined;
   const [items, setItems] = useState<PublicVisitorIntention[] | null>(null);
   const [loadError, setLoadError] = useState(false);
-  const [text, setText] = useState('');
+  // Arriving from a reading, the question that was asked waits in the box.
+  // Nothing is sent until the visitor reads it over and sends it themselves.
+  const carried = useLocation().state as { intention?: unknown } | null;
+  const [text, setText] = useState(() => typeof carried?.intention === 'string' ? carried.intention.slice(0, VISITOR_INTENTION_MAX) : '');
   const [sig, setSig] = useState<Signature>(readSignature);
   const setField = (k: keyof Signature) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setSig((prev) => ({ ...prev, [k]: e.target.value }));
@@ -259,7 +263,7 @@ const IntentionWall: React.FC = () => {
     setSending(true);
     setSendError(null);
     try {
-      const res = await fetch('/api/wall', {
+      const res = await fetch(apiUrl('/api/wall'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -7,7 +7,7 @@ test('every lower and upper trigram pair resolves to its canonical hexagram', as
   await page.goto('/universal-language');
   await page.getByRole('button', { name: 'Draw a card', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  await dialog.getByRole('tab', { name: 'Choose trigrams' }).click();
+  await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
   const plain = (name: string) => name.replace(/\s*\(.*\)\s*$/, '').trim();
   for (const card of ALL_CARDS) {
     await dialog.getByRole('button', { name: /1.*Bottom half/ }).click();
@@ -19,14 +19,14 @@ test('every lower and upper trigram pair resolves to its canonical hexagram', as
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Switch to light mode', exact: true }).click();
   await page.getByRole('button', { name: 'Draw a card', exact: true }).click();
-  await dialog.getByRole('tab', { name: 'Choose trigrams' }).click();
+  await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
   await dialog.getByRole('button', { name: 'Fire', exact: true }).click();
   await dialog.getByRole('button', { name: 'Water', exact: true }).click();
   await page.screenshot({ path: `test-results/oracle-draw-light-${test.info().project.name}.png` });
   // Method tabs support keyboard navigation without resetting either reading.
-  await dialog.getByRole('tab', { name: 'Choose trigrams' }).focus();
+  await dialog.getByRole('tab', { name: 'Pick trigrams' }).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(dialog.getByRole('tab', { name: 'Cast coins' })).toBeFocused();
+  await expect(dialog.getByRole('tab', { name: 'Throw for me' })).toBeFocused();
   await page.keyboard.press('ArrowLeft');
   await expect(dialog.getByText('Hexagram 63', { exact: true })).toBeVisible();
 });
