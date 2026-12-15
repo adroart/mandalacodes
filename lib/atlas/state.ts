@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { PublicAtlasState } from '../../types';
 import { CITIES_BY_ID, formatPlaceLabel } from '../../data/cities';
 import { FULL_ARCHIVE } from '../../data/mockData';
+import { sanitizePieceLights } from './pieceLight';
 import { ulCardNumber } from '../../utils/universalLanguage';
 
 /* Shared atlas-state loader. The Atlas page and the card page's "On the
@@ -60,7 +61,7 @@ export function loadAtlasState(force = false): Promise<PublicAtlasState> {
         // A canonical SUCCESS with zero pieces is the truth, not a gap to
         // fill: the registry is real and nothing has been claimed yet. It
         // passes through untouched and every surface says so plainly.
-        return state;
+        return sanitizePieceLights(state);
       });
   }
   return atlasStatePromise;

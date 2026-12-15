@@ -252,6 +252,10 @@ export interface PublicAtlasState {
      *  No dream on the map = this is absent everywhere. Additive & optional:
      *  older readers ignore it. */
     signedBy?: PublicSignature;
+    /** The light inside this piece, when it has one and its holder has not
+     *  hidden it: the look's name and up to six colours. Validated by
+     *  lib/atlas/pieceLight; absent is the common case. */
+    light?: { name: string; colors: string[]; updatedAt: number };
   }>;
   cities: CityCentroid[];
   /** Per-piece chain-tip hashes, keyed `pieceId:editionNumber ?? 0` → the

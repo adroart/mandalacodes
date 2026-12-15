@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AccountLayout from './AccountLayout';
 import { useAccount } from '../../lib/account/useAccount';
+import { loadAtlasState, findPublicPiece } from '../../lib/atlas/state';
+import { parsePieceLight, type PieceLight } from '../../lib/atlas/pieceLight';
+import PieceLightLine from '../atlas/PieceLightLine';
 
 interface HeldPiece {
   id: string;
@@ -21,6 +24,29 @@ const AccountPiecesInner: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const loadedUser = useRef<string | null>(null);
+  const [lights, setLights] = useState<Record<string, PieceLight>>({});
+
+  /* The light comes from the public Atlas feed, matched by artwork and
+     edition. Any failure simply means no light line. */
+  useEffect(() => {
+    if (!pieces || pieces.length === 0) return undefined;
+    let active = true;
+    loadAtlasState()
+      .then((state) => {
+        if (!active) return;
+        const found: Record<string, PieceLight> = {};
+        for (const p of pieces) {
+          const edition = p.editionNumber != null && p.editionNumber > 0 ? p.editionNumber : undefined;
+          const light = parsePieceLight(findPublicPiece(state, p.pieceId, edition)?.light);
+          if (light) found[p.id] = light;
+        }
+        setLights(found);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [pieces]);
 
   useEffect(() => {
     let active = true;
@@ -111,6 +137,11 @@ const AccountPiecesInner: React.FC = () => {
                   {piece.intention}
                 </p>
               )}
+
+              {(() => {
+                const light = lights[piece.id];
+                return light ? <PieceLightLine light={light} className="mt-4" /> : null;
+              })()}
 
               {piece.cardNumber != null && (
                 <Link

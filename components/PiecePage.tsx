@@ -1,3 +1,4 @@
+import PieceLightLine from './atlas/PieceLightLine';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { FULL_ARCHIVE } from '../data/mockData';
@@ -716,6 +717,8 @@ const PhysicalPiecePage: React.FC = () => {
               {story}
             </p>
           )}
+
+          {piece.light && <PieceLightLine light={piece.light} className="mb-10" />}
 
           {(content?.materials || content?.provenance) && (
             <div className="space-y-5 mb-10">
