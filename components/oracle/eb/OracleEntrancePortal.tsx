@@ -120,12 +120,18 @@ export function OracleEntrancePortal({
           <p className="oracle-entrance-portal__title">{cardName}</p>
           <div className="oracle-entrance-portal__ring">
             {entranceRing}
+            {/* The card's hexagram sits at the exact centre, the hinge between
+                the gifts above and the challenges below (Adrian, 2026-12-12). */}
             <div className="oracle-entrance-portal__center">
-              {entranceCenter}
-              <ul>
-                {gifts.map((keyword) => <li key={keyword}>{keyword}</li>)}
+              <ul className="oracle-entrance-portal__gifts">
+                {gifts.map((keyword, index) => (
+                  <li key={keyword} style={{ '--keynote-step': gifts.length - 1 - index } as React.CSSProperties}>{keyword}</li>
+                ))}
+              </ul>
+              <div className="oracle-entrance-portal__hinge">{entranceCenter}</div>
+              <ul className="oracle-entrance-portal__challenges">
                 {challenges.map((keyword, index) => (
-                  <li key={keyword} data-keynote="challenge" data-keynote-first={index === 0 ? '' : undefined}>{keyword}</li>
+                  <li key={keyword} data-keynote="challenge" style={{ '--keynote-step': index } as React.CSSProperties}>{keyword}</li>
                 ))}
               </ul>
             </div>

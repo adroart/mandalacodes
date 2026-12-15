@@ -10,5 +10,8 @@ import './oracle-profile.css';
 import './oracle-reading.css';
 import OracleApp from './OracleApp';
 import { installNativeSharing } from './sharing';
+import { installPinchPeek } from '../lib/pinchPeek';
+
+installPinchPeek();
 installNativeSharing();
 createRoot(document.getElementById('root')!).render(<BrowserRouter><OracleApp /></BrowserRouter>);

@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from './fixtures';
 
-/* A deck tile's art sits on its back face, under the hexagram, so the
+/* A deck tile's art used to sit on its back face, under the hexagram, so the
    browser's lazy loading fetched it anyway: 37 plates, 1.8 MB, to show none
    (measured on the live deck 2026-10-21). The deck asks for a card's art only
-   once that card is flipped. */
-test('the deck downloads no card art until a card is flipped', async ({ page }) => {
+   once that card is tapped. */
+test('the deck downloads no card art until a card is tapped', async ({ page }) => {
   const artRequests: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('/media/image/')) artRequests.push(request.url());
@@ -19,14 +19,15 @@ test('the deck downloads no card art until a card is flipped', async ({ page }) 
 
   await tile.click();
   await expect.poll(() => artRequests.some((url) => url.includes('/media/image/22_'))).toBe(true);
-  expect(artRequests.every((url) => url.includes('/media/image/22_'))).toBe(true);
+  expect(artRequests.filter((url) => !url.includes('/media/image/22_'))).toEqual([]);
 });
 
-/* The art starts downloading only on the flip, so for a moment the back of the
-   tile has nothing to show. It used to sit empty and then the art popped in,
-   which read as a fault. It now holds the card's own hexagram, colours swapped,
-   breathing, until the art arrives and draws over it. */
-test('a flipped tile waits on its own hexagram, colours swapped, then shows its art the moment it arrives', async ({ page }, testInfo) => {
+/* One tap opens a card (Adrian, 2026-12-11: two taps on a phone was one too
+   many). On the way the tile lifts to the middle of the screen and turns to
+   its art. The art only starts downloading on the tap, so until it lands the
+   lifted card shows its own hexagram, colours swapped, breathing; the art
+   then fades in over it, and the card's entrance follows. */
+test('one tap lifts the card, turns it to its art and opens the reading', async ({ page }, testInfo) => {
   const plate = readFileSync(new URL('../public/android-chrome-512x512.png', import.meta.url));
   let release!: () => void;
   const arrived = new Promise<void>((resolve) => { release = resolve; });
@@ -38,49 +39,38 @@ test('a flipped tile waits on its own hexagram, colours swapped, then shows its 
   await page.goto('/universal-language');
   const tile = page.getByRole('button', { name: /^Card 22: Treasure of the Way/ });
   await tile.scrollIntoViewIfNeeded();
-  await tile.screenshot({ path: testInfo.outputPath('0-front.png') });
   await tile.click();
-  const art = tile.locator('img');
-  const lines = () => art.evaluate((img) => getComputedStyle(img.parentElement!, '::before').animationName);
 
-  await page.waitForTimeout(900);
-  expect(await lines()).toBe('oe-art-wait');
-  // The art itself is never held invisible: if anything stalls, it still shows.
-  expect(await art.evaluate((img) => getComputedStyle(img).opacity)).toBe('1');
-  await tile.screenshot({ path: testInfo.outputPath('1-waiting.png') });
+  const lifted = page.locator('.oe-reveal');
+  await expect(lifted).toHaveCount(1);
+  await page.waitForTimeout(500);
+  expect(await lifted.locator('.oe-reveal-back').evaluate((el) => getComputedStyle(el, '::before').animationName)).toBe('oe-art-wait');
+  await page.screenshot({ path: testInfo.outputPath('1-waiting.png') });
 
   release();
-  await expect(art).toHaveAttribute('data-oe-loaded', '');
-  await page.waitForTimeout(200);
-  await tile.screenshot({ path: testInfo.outputPath('2-fading.png') });
-  await expect.poll(() => art.evaluate((img) => getComputedStyle(img).opacity)).toBe('1');
-  await tile.screenshot({ path: testInfo.outputPath('3-shown.png') });
+  await expect(lifted.locator('img')).toHaveClass(/is-in/);
+  await page.screenshot({ path: testInfo.outputPath('2-art.png') });
+
+  await expect(page).toHaveURL(/\/universal-language\/22$/);
+  await expect(page.locator('.oracle-entrance-portal')).toBeVisible();
+  // The lifted card fades over the entrance and is gone.
+  await expect(lifted).toHaveCount(0);
 });
 
-/* Today and this year carry their word under the card, in the same spot a
-   flipped card shows Back and Read; the two used to print over each other. */
-test("a flipped card's Back and Read never sit on its Today label", async ({ page }) => {
+/* Someone who asks for less motion goes straight to the card. */
+test('with reduced motion a tap opens the card at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/universal-language');
-  await expect(page.locator('[data-oe="ichgrid"] [data-oe-num]').first()).toBeVisible();
-  const today = await page.locator('[data-oe="ichgrid"] [data-oe-num]').evaluateAll((cells) =>
-    cells.find((c) => getComputedStyle(c, '::after').content.includes('Today'))?.getAttribute('data-oe-num'));
-  expect(today).toBeTruthy();
-  const card = page.locator(`[data-oe="ichgrid"] [data-oe-num="${today}"]`);
-  const label = () => card.evaluate((c) => getComputedStyle(c, '::after').opacity);
-
-  expect(await label()).toBe('1');
-  await card.locator('> button').click();
-  await expect(card.getByRole('button', { name: 'Back' })).toBeVisible();
-  await expect.poll(label).toBe('0');
-  await card.getByRole('button', { name: 'Back' }).click();
-  await expect.poll(label).toBe('1');
+  await page.getByRole('button', { name: /^Card 22: Treasure of the Way/ }).click();
+  await expect(page).toHaveURL(/\/universal-language\/22$/);
+  await expect(page.locator('.oe-reveal')).toHaveCount(0);
 });
 
-/* An unflipped tile's art slot held 'data:,', which is no image at all. iOS
-   Safari draws that as a broken image, a blue question mark, and kept drawing
-   it over the waiting hexagram until the real art arrived. The slot now holds
-   a real transparent image, and a plate that fails is hidden, never broken. */
-test('a tile waiting on its art never holds a broken image', async ({ page }) => {
+/* An unopened tile's art slot held 'data:,', which is no image at all. iOS
+   Safari draws that as a broken image, a blue question mark. The slot now
+   holds a real transparent image, and a plate that fails to arrive never
+   stops the card from opening. */
+test('a tile never holds a broken image, and a missing plate still opens the card', async ({ page }) => {
   await page.route(/\/media\/image\/22_/, (route) => route.fulfill({ status: 404, body: '' }));
   await page.goto('/universal-language');
   const tile = page.getByRole('button', { name: /^Card 22: Treasure of the Way/ });
@@ -89,7 +79,6 @@ test('a tile waiting on its art never holds a broken image', async ({ page }) =>
   expect(await art.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 
   await tile.click();
-  await expect(art).toHaveAttribute('data-oe-failed', '');
-  expect(await art.evaluate((img) => getComputedStyle(img).visibility)).toBe('hidden');
-  expect(await art.evaluate((img) => getComputedStyle(img.parentElement!, '::before').animationName)).toBe('oe-art-wait');
+  await expect(page.locator('.oe-reveal img')).not.toHaveClass(/is-in/);
+  await expect(page).toHaveURL(/\/universal-language\/22$/);
 });

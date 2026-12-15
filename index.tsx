@@ -13,9 +13,11 @@ import './src/index.css';
 import App from './App';
 import { installChunkRecovery } from './src/lib/chunkRecovery';
 import { installMediaRetry } from './src/lib/mediaRetry';
+import { installPinchPeek } from './src/lib/pinchPeek';
 
 installChunkRecovery();
 installMediaRetry();
+installPinchPeek();
 
 const statusEl = document.getElementById('loader-status');
 if (statusEl) statusEl.innerText = "Loading Modules...";

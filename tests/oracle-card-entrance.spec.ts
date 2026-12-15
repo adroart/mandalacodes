@@ -200,7 +200,6 @@ test('opening from the deck plays once and browser Back returns quietly', async 
   await page.goto('/universal-language');
   const card = page.locator('[data-oe-num="22"]');
   await card.getByRole('button', { name: /Card 22:/ }).click();
-  await card.getByRole('button', { name: 'Read' }).click();
   await expect(entrance(page)).toBeVisible();
 
   await entrance(page).click();

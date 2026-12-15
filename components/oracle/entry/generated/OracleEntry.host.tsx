@@ -18,6 +18,7 @@
 import React from 'react';
 import { OracleEntryMarkup } from './OracleEntry.generated';
 import { ensureDcHexagramElement } from './dc-hexagram-element';
+import { revealTile } from '../tileReveal';
 
 /* Register the <dc-import> custom element at MODULE LOAD, before React ever
    renders the grid. If registration is deferred to componentDidMount, every
@@ -296,7 +297,13 @@ export class OracleEntryHost extends React.Component<HostProps, any> {
         aria: 'Card ' + c.n + ': ' + c.name,
         ariaTile: 'Card ' + c.n + ': ' + c.name + (yours ? '. Your ' + codeLabel : ''),
         ariaArt: 'Card ' + c.n + ': ' + c.name + (yours ? '. One of your codes.' : ''),
-        onTile: flipped ? () => this.openReading(c) : () => this.flip(c.n),
+        // One tap opens the card: the tile lifts, turns to its art and opens
+        // into the reading (tileReveal.ts). There is no second tap.
+        onTile: (event: React.MouseEvent<HTMLElement>) => {
+          const tile = event.currentTarget;
+          if (!m) { this.openReading(c); return; }
+          revealTile(tile, m.cardImg(c, 640), c.name, () => this.openReading(c));
+        },
         onBack: () => this.flipBack(c.n),
         onRead: () => this.openReading(c),
       };
