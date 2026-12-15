@@ -1,0 +1,190 @@
+{
+  "recordedFrom": {
+    "source": "Art site functions/api/atlas.js buildPublicAtlasState, run unmodified against a SQLite built from the art site migrations 001 to 054 (revision 6c759ca) with synthetic rows, 2026-12-15. Triggers dropped so rows could be inserted directly.",
+    "scenario": {
+      "UL-001": "registered, city shared, name shared, public light",
+      "UL-002": "registered, city shared, name NOT shared, hidden light",
+      "UL-003": "registered, city withheld, public light",
+      "UL-004": "registered, city shared, holder's light hidden",
+      "UL-005": "passed to a new holder; the old holder's city consent row remains and must not apply; hidden light",
+      "UL-006": "catalogue work no keeper has registered"
+    },
+    "privateValuesInThatDatabase": [
+      "SECRETNAME_DO_NOT_LEAK",
+      "PRIVATE_INTENTION_TEXT",
+      "PRECISE_ADDRESS_12_MAIN_ST",
+      "-8.123456",
+      "115.654321",
+      "Hidden Ember",
+      "Holder Hidden Light",
+      "Transferred Hidden Light"
+    ]
+  },
+  "response": {
+    "ok": true,
+    "state": {
+      "generatedAt": "2026-12-15T00:00:00.000Z",
+      "schemaVersion": 3,
+      "lights": [
+        {
+          "artworkId": "UL-001",
+          "title": "UL-001",
+          "series": "Universal Language",
+          "year": null,
+          "identity": [
+            {
+              "publicCode": "AR-AAAAAAA2",
+              "editionLabel": "Original",
+              "status": "registered",
+              "ordinal": 1,
+              "city": {
+                "id": "denpasar-id",
+                "label": "Denpasar, Indonesia",
+                "country": "Indonesia",
+                "lat": -8.65,
+                "lng": 115.2167
+              },
+              "placedBy": "Public Person",
+              "light": {
+                "name": "Public Ember",
+                "colors": [
+                  "#ff0000"
+                ],
+                "updatedAt": 1765000000000
+              },
+              "brightness": 1,
+              "markerSize": 1
+            }
+          ]
+        },
+        {
+          "artworkId": "UL-002",
+          "title": "UL-002",
+          "series": "Universal Language",
+          "year": null,
+          "identity": [
+            {
+              "publicCode": "AR-BBBBBBB2",
+              "editionLabel": "Original",
+              "status": "registered",
+              "ordinal": 2,
+              "city": {
+                "id": "austin-us",
+                "label": "Austin, Texas, United States",
+                "country": "United States",
+                "lat": 30.2672,
+                "lng": -97.7431
+              },
+              "brightness": 1,
+              "markerSize": 1
+            }
+          ]
+        },
+        {
+          "artworkId": "UL-003",
+          "title": "UL-003",
+          "series": "Universal Language",
+          "year": null,
+          "identity": [
+            {
+              "publicCode": "AR-CCCCCCC2",
+              "editionLabel": "Original",
+              "status": "private",
+              "ordinal": 3,
+              "city": null,
+              "light": {
+                "name": "Private City Light",
+                "colors": [
+                  "#0000ff"
+                ],
+                "updatedAt": 1765000000000
+              },
+              "brightness": 1,
+              "markerSize": 1
+            }
+          ]
+        },
+        {
+          "artworkId": "UL-004",
+          "title": "UL-004",
+          "series": "Universal Language",
+          "year": null,
+          "identity": [
+            {
+              "publicCode": "AR-DDDDDDD2",
+              "editionLabel": "Original",
+              "status": "registered",
+              "ordinal": 4,
+              "city": {
+                "id": "denpasar-id",
+                "label": "Denpasar, Indonesia",
+                "country": "Indonesia",
+                "lat": -8.65,
+                "lng": 115.2167
+              },
+              "brightness": 1,
+              "markerSize": 1
+            }
+          ]
+        },
+        {
+          "artworkId": "UL-005",
+          "title": "UL-005",
+          "series": "Universal Language",
+          "year": null,
+          "identity": [
+            {
+              "publicCode": "AR-EEEEEEE2",
+              "editionLabel": "Original",
+              "status": "private",
+              "ordinal": 5,
+              "city": null,
+              "brightness": 1,
+              "markerSize": 1
+            }
+          ]
+        },
+        {
+          "artworkId": "UL-006",
+          "title": "UL-006",
+          "series": "Universal Language",
+          "year": null,
+          "identity": [
+            {
+              "publicCode": null,
+              "editionLabel": null,
+              "status": "unregistered",
+              "ordinal": null,
+              "city": null,
+              "brightness": 0.24,
+              "markerSize": 1
+            }
+          ]
+        }
+      ],
+      "facets": {
+        "series": [
+          "Universal Language"
+        ],
+        "years": [],
+        "places": [
+          {
+            "id": "austin-us",
+            "label": "Austin, Texas, United States"
+          },
+          {
+            "id": "denpasar-id",
+            "label": "Denpasar, Indonesia"
+          }
+        ]
+      },
+      "chainTips": {
+        "UL-001:0:native": "a23346fe67aa461df7fabe606f288b3c630956bef164f856c1e0c60469da19ae",
+        "UL-002:0:native": "be4713a3359d45da5666d634136106ad3df0bcf9244ca7e41424dad2b34efba3",
+        "UL-003:0:native": "1d9aa04e7ebfa32836dcd9db918f3bdf593f738822554c5c2a940aed7105b736",
+        "UL-004:0:native": "09b07e62faadd3f92fdadb7288efeb5c80d72973e29cb73e4c7d6ba2b6d332e4",
+        "UL-005:0:native": "b7e8d381f261fdfdac5a266296eac0ec2fd7514e587104d13c2af12def976971"
+      }
+    }
+  }
+}

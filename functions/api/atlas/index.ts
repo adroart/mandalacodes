@@ -14,6 +14,7 @@ import {
   type CanonicalAtlasEnv,
 } from './_canonical';
 import { adaptCollectorFieldState } from './_collectorField';
+import { sanitizePieceLights } from '../../../lib/atlas/pieceLight';
 
 interface AtlasReadContext {
   request: Request;
@@ -33,7 +34,14 @@ async function proxyCanonicalAtlas(
       body = null;
     }
     if (body?.ok === true) {
-      const adapted = adaptCollectorFieldState(body.state);
+      const state = body.state as { pieces?: unknown; cities?: unknown } | null | undefined;
+      /* A state already in PublicAtlasState shape is passed on, but a light on
+       * it is never trusted: a malformed one is dropped, as the collector-field
+       * path and readCanonicalAtlasState already do. */
+      const adapted =
+        state && Array.isArray(state.pieces) && Array.isArray(state.cities)
+          ? sanitizePieceLights(state)
+          : adaptCollectorFieldState(body.state);
       if (adapted) {
         const headers = { 'Cache-Control': 'no-store' };
         if (context.request.method === 'HEAD') {
