@@ -1,5 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import PieceLightLine from './PieceLightLine';
+import type { PieceLight } from '../../lib/atlas/pieceLight';
 
 export interface SelectedPiece {
   pieceId: string;
@@ -14,6 +16,7 @@ export interface SelectedPiece {
   cardNumber?: number;    // Universal Language code 1–64, when the piece carries one
   claimOrdinal?: number;  // Founding Lights ordinal (1 = first light) when claimed
   coverImage?: string;    // Media object ID of the artwork itself
+  light?: PieceLight;     // The light inside the piece, when public
 }
 
 export interface KinEntry {
@@ -142,6 +145,8 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
           {piece.status === 'placed' && piece.cityLabel && piece.placedBy && ` · placed by ${piece.placedBy}`}
         </p>
       </div>
+
+      {piece.light && <PieceLightLine light={piece.light} className="border-t border-line pt-5 mt-5" />}
 
       {typeof piece.claimOrdinal === 'number' && (
         <div className="border-t border-line pt-5 mt-5">

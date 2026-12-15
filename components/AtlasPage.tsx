@@ -900,6 +900,7 @@ const AtlasPage: React.FC = () => {
       cardNumber: cardNumberFor(match.pieceId),
       claimOrdinal: match.claimOrdinal,
       coverImage: coverImageFor(match.pieceId),
+      light: match.light,
     };
   }, [selectedKey, seriesFiltered]);
 

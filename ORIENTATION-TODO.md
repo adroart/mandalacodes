@@ -8,6 +8,8 @@ Atlas placement and identity work is closed with the dated evidence below. Publi
 
 **Every work on the map, 2026-12-02.** Adrian: a piece is on the map the moment it is created, owned or not, and works at the art studio in Bali begin there together. The Atlas now carries every work in the canonical feed that no keeper has registered as an ember at the studio (island-level `bali-id`, flag `atStudio`), on the globe, the wall and the registry. It reads only the art site's public feed; registration stays closed and no keeper choice is created. Not yet proven on a deployment.
 
+**Light on a piece, 2026-12-15.** The Atlas feed's optional `light` (name, up to six colours) now rides through the adapter, validated, and shows as a quiet Light line on the side panel, the piece page and Your pieces. A malformed or hidden light is simply absent. Not yet proven against a deployment or a real feed entry; Your pieces cannot read `piece_lights` directly because `keeper_pieces` carries no public code.
+
 ## Direction and ownership
 
 Read [North Star](../home-repo/NORTH-STAR.md), [Mandala outcome](PRODUCT.md), and [art-site outcome](../Adrian-Website/PRODUCT.md).

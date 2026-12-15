@@ -1,4 +1,5 @@
 import type { CityCentroid, PublicAtlasState } from '../../../types';
+import { parsePieceLight } from '../../../lib/atlas/pieceLight';
 import { CITIES_BY_ID, STUDIO_CITY_ID } from '../../../data/cities';
 
 /* Adrian-Website's canonical /api/atlas speaks the collector-field shape
@@ -29,6 +30,7 @@ interface CollectorFieldIdentity {
   status?: unknown;
   ordinal?: unknown;
   city?: CollectorFieldCity | null;
+  light?: unknown;
 }
 
 interface CollectorFieldLight {
@@ -108,7 +110,9 @@ export function adaptCollectorFieldState(state: unknown): PublicAtlasState | nul
     const identities = Array.isArray(light.identity) ? light.identity : [];
     const series = typeof light.series === 'string' ? light.series : undefined;
     for (const raw of identities) {
+      if (!raw || typeof raw !== 'object') continue;
       const identity = raw as CollectorFieldIdentity;
+      const pieceLight = parsePieceLight(identity.light);
       const editionNumber = editionNumberFromLabel(identity.editionLabel);
       const publicCode =
         typeof identity.publicCode === 'string' && /^AR-[A-Z0-9-]+$/.test(identity.publicCode)
@@ -133,6 +137,7 @@ export function adaptCollectorFieldState(state: unknown): PublicAtlasState | nul
           cityId: studio.id,
           status: 'unawakened',
           atStudio: true,
+          ...(pieceLight ? { light: pieceLight } : {}),
           kind: kindFor(series),
           pieceType: series === 'Universal Language' ? 'mandala' : 'other',
         });
@@ -158,6 +163,7 @@ export function adaptCollectorFieldState(state: unknown): PublicAtlasState | nul
         status: centroid ? 'placed' : 'seeking',
         pieceType: series === 'Universal Language' ? 'mandala' : 'other',
         ...(ordinal !== undefined ? { claimOrdinal: ordinal } : {}),
+        ...(pieceLight ? { light: pieceLight } : {}),
       });
       const tipKey = `${light.artworkId}:${editionNumber ?? 0}`;
       /* Two edition-less identities of one artwork both key to `:0`. First
