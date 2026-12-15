@@ -320,3 +320,19 @@ test('the reading leads to the artwork, its piece page, its wall and the Atlas, 
   await expect(page.getByRole('button', { name: 'Back', exact: true })).toHaveCount(0);
   await expect(page.getByText('This part of Mandala Codes opens on the website.')).toHaveCount(0);
 });
+
+test('a card opens Explore at its own place in each system, and the address keeps it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/universal-language/12');
+  await page.getByRole('navigation', { name: 'This card in the three systems' }).getByRole('link', { name: 'Gene Keys' }).click();
+  await expect(page).toHaveURL(/\/the-systems\?card=12#genekeys$/);
+  const place = page.locator('[data-card-place="genekeys"]');
+  await expect(place).toContainText('Petals of Freedom sits here as Gene Key 12.');
+  await expect(page.locator('[data-card-place="iching"]')).toContainText('Hexagram 12');
+  await page.reload();
+  await expect(place).toBeVisible();
+  await place.getByRole('link', { name: 'Petals of Freedom' }).click();
+  await expect(page).toHaveURL(/\/universal-language\/12$/);
+  await page.goto('/the-systems');
+  await expect(page.locator('[data-card-place]')).toHaveCount(0);
+});

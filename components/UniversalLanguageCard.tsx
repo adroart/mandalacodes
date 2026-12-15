@@ -18,7 +18,7 @@ import OracleShareSheet from './oracle/OracleShareSheet';
 import YourPositionCallout from './oracle/YourPositionCallout';
 import RelationsStack from './oracle/RelationsStack';
 import RelatedArticles from './oracle/RelatedArticles';
-import ArtworkPath, { CardMoments } from './oracle/ArtworkPath';
+import ArtworkPath, { CardInSystems, CardMoments } from './oracle/ArtworkPath';
 import { LAUNCH_FLAGS } from '../launchFlags';
 import ChannelStatusLine from './oracle/ChannelStatusLine';
 import SaveToCollectionButton from './account/SaveToCollectionButton';
@@ -328,6 +328,7 @@ const UniversalLanguageCard: React.FC = () => {
       />
       </ReadingWorkingLayer>
       <ArtworkPath cardNumber={card.number} cardName={card.card_name} piece={piece ?? null} imageUrl={ulCardImageUrl(card.number, 700)} palette={palette} currentEntryId={typeof location.state?.journalEntryId === 'string' ? location.state.journalEntryId : undefined} />
+      <CardInSystems cardNumber={card.number} palette={palette} />
       <RelatedArticles cardNum={card.number} palette={palette} />
       </>
       } />
