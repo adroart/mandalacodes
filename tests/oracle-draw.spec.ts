@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test('selects the lower trigram first, previews the card, and opens it', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  await dialog.getByRole('tab', { name: 'Choose trigrams' }).click();
+  await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
   await expect(dialog.getByRole('heading', { name: 'Choose the bottom half' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Fire', exact: true }).click();
   await expect(dialog.getByRole('heading', { name: 'Now choose the top half' })).toBeVisible();
@@ -32,7 +32,7 @@ test('selects the lower trigram first, previews the card, and opens it', async (
 
 test('allows editing either trigram and restores focus on close', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  await dialog.getByRole('tab', { name: 'Choose trigrams' }).click();
+  await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
   await dialog.getByRole('button', { name: 'Heaven', exact: true }).click();
   await dialog.getByRole('button', { name: 'Heaven', exact: true }).click();
   await expect(dialog.getByText('Hexagram 1', { exact: true })).toBeVisible();
@@ -48,8 +48,8 @@ for (const moving of [false, true]) {
   test(`coin cast ${moving ? 'keeps changing lines when opened' : 'explains a cast with no changing lines'}`, async ({ page }) => {
     await page.evaluate((moves) => { let toss = 0; Math.random = () => moves ? 0 : (++toss % 3 === 0 ? 0.9 : 0.1); }, moving);
     const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-    await expect(dialog.getByRole('tab').first()).toHaveText('Cast coins');
-    await expect(dialog.getByRole('tab', { name: 'Cast coins' })).toHaveAttribute('aria-selected', 'true');
+    await expect(dialog.getByRole('tab').first()).toHaveText('Throw for me');
+    await expect(dialog.getByRole('tab', { name: 'Throw for me' })).toHaveAttribute('aria-selected', 'true');
     await dialog.getByRole('button', { name: 'Throw the coins', exact: true }).click();
     await expect(dialog.getByText(`Hexagram ${moving ? 2 : 1}`, { exact: true })).toBeVisible();
     await expect(dialog.getByText('Currently at', { exact: true })).toBeVisible();
@@ -81,8 +81,8 @@ test('coins animate once and are replaced by the result', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Skip to card', exact: true }).click();
   await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible();
   await expect(coins).toHaveCount(0);
-  await dialog.getByRole('tab', { name: 'Choose trigrams' }).click();
-  await dialog.getByRole('tab', { name: 'Cast coins' }).click();
+  await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
+  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
   await expect(coins).toHaveCount(0);
 });
 
@@ -129,7 +129,7 @@ test('the cast plays once with explicit Open buttons and no replay', async ({ pa
 
 test('trigram preview edits either half without losing the other', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  await dialog.getByRole('tab', { name: 'Choose trigrams' }).click();
+  await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
   await dialog.getByRole('button', { name: 'Fire', exact: true }).click();
   await expect(dialog.getByRole('status')).toContainText('Choose the upper trigram');
   await dialog.getByRole('button', { name: 'Water', exact: true }).click();
@@ -140,7 +140,7 @@ test('trigram preview edits either half without losing the other', async ({ page
 
 test('trigram selection keeps its frame and joins both halves with uniform spacing', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  await dialog.getByRole('tab', { name: 'Choose trigrams' }).click();
+  await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
   const before = await dialog.boundingBox();
   const glyphBefore = await dialog.getByLabel('Combined hexagram', { exact: true }).boundingBox();
   await dialog.getByRole('button', { name: 'Fire', exact: true }).click();
@@ -163,7 +163,7 @@ test('trigram selection keeps its frame and joins both halves with uniform spaci
 test('all eight trigrams and the result fit together without scrolling on a phone', async ({ page }) => {
   test.skip(page.viewportSize()!.width > 600, 'Phone composition');
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  await dialog.getByRole('tab', { name: 'Choose trigrams' }).click();
+  await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
   const checkFit = async () => {
     const bounds = await dialog.boundingBox();
     const choices = dialog.getByRole('group', { name: /trigram choices/ });
@@ -203,19 +203,19 @@ test('dialog keeps the same size across both methods and the cast result', async
   await page.evaluate(() => { Math.random = () => 0; });
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
   const original = await dialog.boundingBox();
-  await dialog.getByRole('tab', { name: 'Choose trigrams' }).click();
+  await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
   expect(await dialog.boundingBox()).toEqual(original);
   await dialog.getByRole('button', { name: 'Fire', exact: true }).click();
   await dialog.getByRole('button', { name: 'Fire', exact: true }).click();
   expect(await dialog.boundingBox()).toEqual(original);
-  await dialog.getByRole('tab', { name: 'Cast coins' }).click();
+  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
   expect(await dialog.boundingBox()).toEqual(original);
   await dialog.getByRole('button', { name: 'Throw the coins', exact: true }).click();
   await expect(dialog.getByRole('figure', { name: 'Your throw' })).toBeVisible();
   expect(await dialog.boundingBox()).toEqual(original);
-  await dialog.getByRole('tab', { name: 'Choose trigrams' }).click();
+  await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
   expect(await dialog.boundingBox()).toEqual(original);
-  await dialog.getByRole('tab', { name: 'Cast coins' }).click();
+  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
   expect(await dialog.boundingBox()).toEqual(original);
   await page.screenshot({ path: `test-results/oracle-draw-steady-${test.info().project.name}.png` });
 });
@@ -245,7 +245,7 @@ test('on a notched phone the tabs and close button clear the status bar', async 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom, left: 0, right: 0 } });
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  for (const control of [dialog.getByRole('tab', { name: 'Cast coins' }), dialog.getByRole('tab', { name: 'Choose trigrams' }), dialog.getByRole('button', { name: 'Close draw a card' })]) {
+  for (const control of [dialog.getByRole('tab', { name: 'Throw for me' }), dialog.getByRole('tab', { name: 'Pick trigrams' }), dialog.getByRole('button', { name: 'Close draw a card' })]) {
     expect((await control.boundingBox())!.y).toBeGreaterThanOrEqual(top);
   }
   const body = await dialog.locator('.oracle-draw-body').boundingBox();
@@ -253,21 +253,31 @@ test('on a notched phone the tabs and close button clear the status bar', async 
   await page.screenshot({ path: `test-results/oracle-draw-safe-area-${test.info().project.name}.png` });
 });
 
-/* People who throw real coins enter each throw with one tap (Adrian,
-   2026-12-11). Heads count 3 and tails 2, the first throw is the bottom line,
-   and the sixth tap brings up the same result as a cast on screen. */
-test('own coins: six taps build the card from the bottom and open it with its changing lines', async ({ page }) => {
+/* People who throw real coins say what landed, coin by coin (Adrian,
+   2026-12-15): tap each coin to heads or tails, then set the line. Heads count
+   3 and tails 2, the first throw is the bottom line, and the sixth line brings
+   up the same result as a cast on screen. */
+test('own coins: six throws build the card from the bottom and open it with its changing lines', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  await dialog.getByRole('button', { name: 'I have my own coins' }).click();
+  await dialog.getByRole('tab', { name: 'My own coins' }).click();
   await expect(dialog.getByRole('heading', { name: 'Your own coins' })).toBeVisible();
-  await expect(dialog.getByText('Throw 1 of 6.')).toBeVisible();
+  const enter = async (heads: number) => {
+    for (let coin = 1; coin <= 3; coin++) {
+      const button = dialog.getByRole('button', { name: new RegExp(`^Coin ${coin}:`) });
+      await button.click();
+      if (coin > heads) await button.click();
+    }
+    await dialog.getByRole('button', { name: /^Set line/ }).click();
+  };
+  // The line cannot be set until every coin has been turned.
+  await expect(dialog.getByRole('button', { name: 'Set line 1' })).toBeDisabled();
+  await enter(2);
+  await expect(dialog.getByRole('button', { name: 'Set line 2' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Undo last line' }).click();
+  await expect(dialog.getByRole('button', { name: 'Set line 1' })).toBeVisible();
   // Line 1 to 6: 8, 9, 7, 7, 8, 7. Yin, moving yang, yang, yang, yin, yang:
   // Wind below Fire is 50; line 2 changes, giving Mountain below Fire, 56.
-  const throws = ['2 heads, 1 tail', '3 heads', '1 head, 2 tails', '1 head, 2 tails', '2 heads, 1 tail', '1 head, 2 tails'];
-  await dialog.getByRole('button', { name: /^2 heads, 1 tail/ }).click();
-  await dialog.getByRole('button', { name: 'Undo last throw' }).click();
-  await expect(dialog.getByText('Throw 1 of 6.')).toBeVisible();
-  for (const label of throws) await dialog.getByRole('button', { name: new RegExp(`^${label}`) }).click();
+  for (const heads of [2, 3, 1, 1, 2, 1]) await enter(heads);
   await expect(dialog.getByText('Hexagram 50', { exact: true })).toBeVisible();
   await expect(dialog.getByText('Hexagram 56', { exact: true })).toBeVisible();
   await expect(dialog.getByText('Line 2 is changing.')).toBeVisible();
@@ -275,9 +285,11 @@ test('own coins: six taps build the card from the bottom and open it with its ch
   await expect(page).toHaveURL(/\/universal-language\/50$/);
 });
 
-test('own coins: the way back lets the site throw instead', async ({ page }) => {
+test('own coins: the three ways sit side by side and keep their own place', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  await dialog.getByRole('button', { name: 'I have my own coins' }).click();
-  await dialog.getByRole('button', { name: 'Let the site throw instead' }).click();
+  await expect(dialog.getByRole('tab')).toHaveText(['Throw for me', 'My own coins', 'Pick trigrams']);
+  await dialog.getByRole('tab', { name: 'My own coins' }).click();
+  await dialog.getByRole('button', { name: /^Coin 1:/ }).click();
+  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
   await expect(dialog.getByRole('button', { name: 'Throw the coins' })).toBeVisible();
 });

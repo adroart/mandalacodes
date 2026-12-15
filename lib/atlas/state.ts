@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { apiUrl } from '../apiOrigin';
 import type { PublicAtlasState } from '../../types';
 import { CITIES_BY_ID, formatPlaceLabel } from '../../data/cities';
 import { FULL_ARCHIVE } from '../../data/mockData';
@@ -47,7 +48,7 @@ export function loadAtlasState(force = false): Promise<PublicAtlasState> {
 
   if (force) atlasStatePromise = null;
   if (!atlasStatePromise) {
-    atlasStatePromise = fetch('/api/atlas')
+    atlasStatePromise = fetch(apiUrl('/api/atlas'))
       .then(async (res) => {
         if (!res.ok) throw new Error(`atlas ${res.status}`);
         const body = (await res.json()) as { ok?: unknown; state?: unknown };

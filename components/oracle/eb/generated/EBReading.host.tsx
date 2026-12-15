@@ -657,15 +657,24 @@ export class EBReadingHost extends React.Component<HostProps, any> {
     const YR = 400, Y = 550;
     const pt = (d: number) => `${Y + d} ${Y}`;
     const sCurve = `M ${pt(-YR)} A ${YR / 2} ${YR / 2} 0 0 1 ${Y} ${Y} A ${YR / 2} ${YR / 2} 0 0 0 ${pt(YR)}`;
-    const lightHalf = `M ${pt(-YR)} A ${YR} ${YR} 0 0 1 ${pt(YR)} A ${YR / 2} ${YR / 2} 0 0 1 ${Y} ${Y} A ${YR / 2} ${YR / 2} 0 0 0 ${pt(-YR)} Z`;
+    // The light half carries its eye as a true hole (even-odd), so the eye
+    // shows exactly the same dark as the dark half instead of a lighter disc
+    // (Adrian, 2026-12-15: "the hole, the dark should be the color of the dark").
+    const EYE = YR / 10;
+    const eye = `M ${Y + YR / 2 + EYE} ${Y} A ${EYE} ${EYE} 0 1 0 ${Y + YR / 2 - EYE} ${Y} A ${EYE} ${EYE} 0 1 0 ${Y + YR / 2 + EYE} ${Y} Z`;
+    const lightHalf = `M ${pt(-YR)} A ${YR} ${YR} 0 0 1 ${pt(YR)} A ${YR / 2} ${YR / 2} 0 0 1 ${Y} ${Y} A ${YR / 2} ${YR / 2} 0 0 0 ${pt(-YR)} Z ${eye}`;
     const yinYang = React.createElement('g', { 'data-yinyang': '' },
-      React.createElement('path', { d: lightHalf, className: 'oracle-entrance-yinyang-light' }),
+      React.createElement('path', { d: lightHalf, fillRule: 'evenodd', className: 'oracle-entrance-yinyang-light' }),
       React.createElement('path', { d: sCurve, className: 'oracle-entrance-yinyang-line' }),
-      React.createElement('circle', { cx: Y + YR / 2, cy: Y, r: YR / 10, className: 'oracle-entrance-yinyang-line' }),
-      React.createElement('circle', { cx: Y - YR / 2, cy: Y, r: YR / 10, className: 'oracle-entrance-yinyang-light' }));
-    return React.createElement('svg', { className: 'oracle-entrance-ring', viewBox: '0 0 1100 1100', 'aria-hidden': true, style: { position: 'absolute', inset: 0, width: '100%', height: '100%', animation: motionOn ? 'ulRingBloom 1400ms cubic-bezier(.16,1,.3,1) both' : 'none' } },
-      React.createElement('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: 'var(--l-rule)', strokeWidth: 1 }),
-      React.createElement('g', { style: { transformOrigin: '550px 550px', animation: motionOn ? 'ulRingSpin 120s linear infinite' : 'none' } },
+      React.createElement('circle', { cx: Y + YR / 2, cy: Y, r: EYE, className: 'oracle-entrance-yinyang-line' }),
+      React.createElement('circle', { cx: Y - YR / 2, cy: Y, r: EYE, className: 'oracle-entrance-yinyang-light' }));
+    // The whole picture turns as one layer: the spin sits on an HTML box around
+    // the drawing, not on a group inside it. Safari paints a turning SVG group
+    // on its own schedule, and the faint yin yang fell behind the ring there
+    // (Adrian, 2026-12-15: it should turn at the same speed as the ring).
+    return React.createElement('div', { 'data-entrance-spin': '', 'aria-hidden': true, style: { position: 'absolute', inset: 0, animation: motionOn ? 'ulRingSpin 120s linear infinite' : 'none' } },
+      React.createElement('svg', { className: 'oracle-entrance-ring', viewBox: '0 0 1100 1100', 'aria-hidden': true, style: { position: 'absolute', inset: 0, width: '100%', height: '100%', animation: motionOn ? 'ulRingBloom 1400ms cubic-bezier(.16,1,.3,1) both' : 'none' } },
+        React.createElement('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: 'var(--l-rule)', strokeWidth: 1 }),
         yinYang,
         React.createElement('g', { transform: `rotate(${offset} 550 550)` }, items)));
   }

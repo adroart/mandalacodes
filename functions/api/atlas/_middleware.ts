@@ -47,7 +47,13 @@ export async function onRequest(
 ): Promise<Response> {
   const method = context.request.method.toUpperCase();
   if ((method === 'GET' || method === 'HEAD') && isSurvivingPublicRead(context.request)) {
-    return context.next();
+    // The public record is readable from anywhere, the Oracle phone app
+    // included: it is bundled onto the phone and reads the Atlas across
+    // origins. No cookie or credential travels with these reads.
+    const response = await context.next();
+    const open = new Response(response.body, response);
+    open.headers.set('Access-Control-Allow-Origin', '*');
+    return open;
   }
 
   const destination = destinationFor(context);

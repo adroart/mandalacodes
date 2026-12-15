@@ -41,26 +41,36 @@ function facesFor(value: CoinValue): number[] {
   return faces;
 }
 
+/* Three equal ways to reach a card: the site throws, you throw your own coins
+   and say what landed, or you choose the two halves yourself. */
+const METHODS = ['coins', 'hand', 'trigrams'] as const;
+type Method = typeof METHODS[number];
+const METHOD_LABEL: Record<Method, string> = { coins: 'Throw for me', hand: 'My own coins', trigrams: 'Pick trigrams' };
+// Each name sits on two lines so three fit beside the close button on a phone.
+const METHOD_LINES: Record<Method, [string, string]> = { coins: ['Throw', 'for me'], hand: ['My own', 'coins'], trigrams: ['Pick', 'trigrams'] };
+
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function OracleDrawDialog({ theme, onClose, onOpen, introduction, onInteraction }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef(typeof document !== 'undefined' && document.activeElement instanceof HTMLElement ? document.activeElement : null);
-  const [mode, setMode] = useState<'trigrams' | 'coins'>('coins');
+  const [mode, setMode] = useState<Method>('coins');
   const [lower, setLower] = useState<Trigram | null>(null);
   const [upper, setUpper] = useState<Trigram | null>(null);
   const [step, setStep] = useState<'lower' | 'upper'>('lower');
   const [picks, setPicks] = useState(0);
   const [cast, setCast] = useState<CastResult | null>(null);
-  // Coins thrown by hand: the totals entered so far, bottom line first. Null
-  // while the site throws the coins itself.
-  const [hand, setHand] = useState<CoinValue[] | null>(null);
+  // Coins thrown by hand: the totals entered so far, bottom line first, and
+  // the card they make once all six are in.
+  const [hand, setHand] = useState<CoinValue[]>([]);
+  const [handCast, setHandCast] = useState<CastResult | null>(null);
+  const shown = mode === 'hand' ? handCast : mode === 'coins' ? cast : null;
   const play = usePlayer();
 
   useDialogFocus(panel, true, onClose);
   useEffect(() => {
-    if (cast) panel.current?.querySelector<HTMLElement>('.oracle-draw-cast-result')?.focus();
-  }, [cast]);
+    if (cast || handCast) panel.current?.querySelector<HTMLElement>('.oracle-draw-cast-result')?.focus();
+  }, [cast, handCast]);
   useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -90,18 +100,18 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
     play.start(result, () => setCast(result));
   };
   const enterThrow = (value: CoinValue) => {
-    if (!hand || cast) return;
+    if (handCast || hand.length >= 6) return;
     onInteraction?.();
     const next = [...hand, value];
     setHand(next);
-    if (next.length === 6) window.setTimeout(() => setCast(castFromValues(next)), reducedMotion() ? 0 : 650);
+    if (next.length === 6) window.setTimeout(() => setHandCast(castFromValues(next)), reducedMotion() ? 0 : 650);
   };
   const skip = () => { const result = play.stop(); if (result) setCast(result); };
 
-  const card = mode === 'coins'
-    ? cast && CARD_BY_NUMBER.get(cast.primaryNumber)
+  const card = mode !== 'trigrams'
+    ? shown && CARD_BY_NUMBER.get(shown.primaryNumber)
     : lower && upper && ALL_CARDS.find(card => card.iching.lower_trigram.symbol === lower.symbol && card.iching.upper_trigram.symbol === upper.symbol);
-  const changed = mode === 'coins' && cast?.changedNumber ? CARD_BY_NUMBER.get(cast.changedNumber) : null;
+  const changed = shown?.changedNumber ? CARD_BY_NUMBER.get(shown.changedNumber) : null;
   const pick = useCallback((trigram: Trigram) => {
     onInteraction?.();
     setPicks(count => count + 1);
@@ -110,8 +120,8 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
   }, [step, onInteraction]);
 
   const status = play.busy ? play.status
-    : mode === 'coins' && hand && !cast ? (hand.length ? `Line ${hand.length}: ${hand[hand.length - 1]}, ${LINE_SENTENCE[hand[hand.length - 1]]}. ${hand.length < 6 ? `Throw ${hand.length + 1} of 6.` : ''}` : 'Throw your three coins, then choose what landed.')
-    : mode === 'coins' && cast && card ? `Currently at Hexagram ${card.number}, ${card.card_name}.${changed ? ` Moving to Hexagram ${changed.number}, ${changed.card_name}.` : ' Begin with this card as it stands.'}`
+    : mode === 'hand' && !handCast ? (hand.length ? `Line ${hand.length}: ${hand[hand.length - 1]}, ${LINE_SENTENCE[hand[hand.length - 1]]}. ${hand.length < 6 ? `Throw ${hand.length + 1} of 6.` : ''}` : 'Throw your three coins, then tap each coin to show how it landed.')
+    : shown && card ? `Currently at Hexagram ${card.number}, ${card.card_name}.${changed ? ` Moving to Hexagram ${changed.number}, ${changed.card_name}.` : ' Begin with this card as it stands.'}`
     : mode === 'trigrams' && lower ? `Lower trigram: ${lower.name}. ${upper ? `Upper trigram: ${upper.name}. Your hexagram is ready.` : 'Choose the upper trigram.'}` : '';
 
   // Rendered on the body, outside the page: the page fades in on every visit, and a dialog
@@ -123,23 +133,24 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
         {/* A span, not a div: the home page styles every header > div. */}
         <span className="oracle-draw-tabs" role="tablist" aria-label="Drawing method">
           <span className="oracle-draw-tab-marker" aria-hidden="true" data-at={mode} />
-          {(['coins', 'trigrams'] as const).map((method, index) => <button key={method} id={`draw-tab-${method}`} role="tab" type="button" aria-selected={mode === method} aria-controls="draw-method" tabIndex={mode === method ? 0 : -1} onClick={() => setMode(method)} onKeyDown={event => {
+          {METHODS.map((method, index) => <button key={method} id={`draw-tab-${method}`} role="tab" type="button" aria-label={METHOD_LABEL[method]} aria-selected={mode === method} aria-controls="draw-method" tabIndex={mode === method ? 0 : -1} disabled={play.busy && mode !== method} onClick={() => setMode(method)} onKeyDown={event => {
             if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
               event.preventDefault();
-              const next = event.key === 'Home' ? 'coins' : event.key === 'End' ? 'trigrams' : index === 0 ? 'trigrams' : 'coins';
+              if (play.busy) return;
+              const next = event.key === 'Home' ? METHODS[0] : event.key === 'End' ? METHODS[METHODS.length - 1] : METHODS[(index + (event.key === 'ArrowRight' ? 1 : METHODS.length - 1)) % METHODS.length];
               setMode(next);
               document.getElementById(`draw-tab-${next}`)?.focus();
             }
-          }}>{method === 'trigrams' ? 'Choose trigrams' : 'Cast coins'}</button>)}
+          }}><span>{METHOD_LINES[method][0]}</span> <span>{METHOD_LINES[method][1]}</span></button>)}
         </span>
         <button className="oracle-draw-close" type="button" aria-label="Close draw a card" onClick={onClose}><span aria-hidden="true" /><span aria-hidden="true" /></button>
       </header>
       {introduction}
       <p className="oracle-draw-sr" role="status" aria-live="polite" aria-atomic="true">{status}</p>
       <div id="draw-method" role="tabpanel" aria-labelledby={`draw-tab-${mode}`} className="oracle-draw-body">
-        {mode === 'coins' && !cast && !hand && <CoinStage play={play} onThrow={throwCoins} onSkip={skip} onOwnCoins={() => { onInteraction?.(); setHand([]); }} />}
-        {mode === 'coins' && !cast && hand && <HandStage values={hand} onEnter={enterThrow} onUndo={() => setHand(values => values && values.length ? values.slice(0, -1) : null)} />}
-        {mode === 'coins' && cast && card && <DrawCastResult card={card} changed={changed || null} cast={cast} onOpen={onOpen} />}
+        {mode === 'coins' && !cast && <CoinStage play={play} onThrow={throwCoins} onSkip={skip} />}
+        {mode === 'hand' && !handCast && <HandStage values={hand} onTap={onInteraction} onEnter={enterThrow} onUndo={() => setHand(values => values.slice(0, -1))} />}
+        {shown && card && <DrawCastResult card={card} changed={changed || null} cast={shown} onOpen={onOpen} />}
         {mode === 'trigrams' && <TrigramRing lower={lower} upper={upper} step={step} picks={picks} card={card || null} onPick={pick} onEdit={setStep} onOpen={onOpen} />}
       </div>
     </div>
@@ -190,7 +201,7 @@ function usePlayer() {
 }
 type Player = ReturnType<typeof usePlayer>;
 
-function CoinStage({ play, onThrow, onSkip, onOwnCoins }: { play: Player; onThrow: () => void; onSkip: () => void; onOwnCoins: () => void }) {
+function CoinStage({ play, onThrow, onSkip }: { play: Player; onThrow: () => void; onSkip: () => void }) {
   const { result, faces, throwNumber: t, phase, busy, leaving, paused } = play;
   const current = result && t ? result.lines[t - 1] : null;
   const target = current && phase < 4 ? t - 1 : t < 6 ? t : -1;
@@ -244,26 +255,31 @@ function CoinStage({ play, onThrow, onSkip, onOwnCoins }: { play: Player; onThro
         <button type="button" className="oracle-draw-secondary is-quiet" onClick={onSkip}>Skip to card</button>
       </> : <button type="button" className="oracle-draw-primary" disabled={busy} onClick={onThrow}>Throw the coins</button>}
     </div>
-    {!busy && <button type="button" className="oracle-draw-secondary oracle-draw-own-start" onClick={onOwnCoins}>I have my own coins</button>}
   </section>;
 }
 
-/* The four ways three coins can land, from most heads to fewest. Heads count
-   3 and tails 2, so the count of heads alone gives the line. */
-const LANDINGS: { heads: number; value: CoinValue; label: string }[] = [
-  { heads: 3, value: 9, label: '3 heads' },
-  { heads: 2, value: 8, label: '2 heads, 1 tail' },
-  { heads: 1, value: 7, label: '1 head, 2 tails' },
-  { heads: 0, value: 6, label: '3 tails' },
-];
-
-/* For coins thrown by hand: one tap per throw, and the card builds from the bottom. */
-function HandStage({ values, onEnter, onUndo }: { values: CoinValue[]; onEnter: (value: CoinValue) => void; onUndo: () => void }) {
+/* For coins thrown by hand: tap each coin to show how it landed, then set the
+   line. Heads count 3 and tails 2, so three coins give 6, 7, 8 or 9. The card
+   builds from the bottom, one line per throw. */
+function HandStage({ values, onTap, onEnter, onUndo }: { values: CoinValue[]; onTap?: () => void; onEnter: (value: CoinValue) => void; onUndo: () => void }) {
+  // Each coin as it lies on the table: null until tapped, then heads or tails.
+  const [coins, setCoins] = useState<(boolean | null)[]>([null, null, null]);
   const done = values.length === 6;
   const headsFor = (value: CoinValue) => value - 6;
+  const ready = coins.every(coin => coin !== null);
+  const total = ready ? (coins.reduce((sum, heads) => sum + (heads ? 3 : 2), 0) as CoinValue) : null;
+  const turn = (index: number) => { onTap?.(); setCoins(now => now.map((heads, k) => k === index ? !heads : heads)); };
+  const set = () => { if (total === null) return; onEnter(total); setCoins([null, null, null]); };
   return <section className="oracle-draw-coins-stage oracle-draw-hand">
     <h3>Your own coins</h3>
-    <p className="oracle-draw-intro">Throw three coins and tap how they landed. Do it six times. Your card builds from the bottom up.</p>
+    <p className="oracle-draw-intro">Throw three coins. Tap each coin here until it matches yours, then set the line. Six throws build your card from the bottom up.</p>
+    <div className="oracle-draw-coin-row oracle-draw-hand-coins" role="group" aria-label={`Throw ${Math.min(values.length + 1, 6)} of 6: how did your coins land?`}>
+      {coins.map((heads, k) => <span key={k} className="oracle-draw-coin-slot">
+        <button type="button" className={`oracle-draw-coin ${heads === null ? 'is-unset' : heads ? 'is-heads' : 'is-tails'}`} disabled={done} aria-label={`Coin ${k + 1}: ${heads === null ? 'not set' : heads ? 'heads' : 'tails'}`} onClick={() => turn(k)}><span><span /></span></button>
+        <span className="oracle-draw-coin-face">{heads === null ? 'Tap' : heads ? 'Heads, 3' : 'Tails, 2'}</span>
+      </span>)}
+    </div>
+    <p className="oracle-draw-rule" aria-live="polite">{done ? 'Your card is ready' : total === null ? 'Heads count 3, tails count 2.' : `${total}: ${LINE_SENTENCE[total]}.`}</p>
     <div className="oracle-draw-build" aria-label="Your six lines, line 1 at the bottom">
       {[5, 4, 3, 2, 1, 0].map(index => {
         const value = values[index];
@@ -279,15 +295,10 @@ function HandStage({ values, onEnter, onUndo }: { values: CoinValue[]; onEnter: 
         </div>;
       })}
     </div>
-    <p className="oracle-draw-hand-ask" aria-live="polite">{done ? 'Your card is ready' : <>Throw {values.length + 1} of 6. <span>How did they land?</span></>}</p>
-    <div className="oracle-draw-landings" role="group" aria-label={`Throw ${Math.min(values.length + 1, 6)} of 6: how did your coins land?`}>
-      {LANDINGS.map(({ heads, value, label }) => <button key={value} type="button" disabled={done} onClick={() => onEnter(value)} aria-label={`${label}, ${LINE_NAME[value].toLowerCase()}`}>
-        <span className="oracle-draw-landing-coins" aria-hidden="true">{[0, 1, 2].map(k => <span key={k} className={k < heads ? 'is-heads' : ''} />)}</span>
-        <span className="oracle-draw-landing-label">{label}</span>
-      </button>)}
+    <div className="oracle-draw-actions">
+      <button type="button" className="oracle-draw-secondary is-quiet" disabled={!values.length || done} onClick={onUndo}>Undo last line</button>
+      <button type="button" className="oracle-draw-primary" disabled={total === null || done} onClick={set}>Set line {Math.min(values.length + 1, 6)}</button>
     </div>
-    <p className="oracle-draw-rule">Heads count 3, tails count 2.</p>
-    <button type="button" className="oracle-draw-own" disabled={done} onClick={onUndo}>{values.length ? 'Undo last throw' : 'Let the site throw instead'}</button>
   </section>;
 }
 

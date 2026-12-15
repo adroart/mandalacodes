@@ -59,7 +59,7 @@ test('trigram choices form a circle and preserve lower/upper selection on the ph
   await page.goto('/');
   await page.getByRole('button', { name: 'Draw a card', exact: true }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  await dialog.getByRole('tab', { name: 'Choose trigrams' }).click();
+  await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
   const choices = dialog.getByRole('group', { name: /trigram choices/ });
   const geometry = await choices.evaluate(element => {
     const ring = element.getBoundingClientRect();
@@ -195,13 +195,13 @@ for (const size of [{width:375,height:667},{width:430,height:932},{width:932,hei
       await nav.getByRole('button',{name:'Draw a card'}).click();
       const dialog = page.getByRole('dialog',{name:'Draw a card'});
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByRole('tab',{name:'Cast coins'})).toHaveCSS('opacity','1');
+      await expect(dialog.getByRole('tab',{name:'Throw for me'})).toHaveCSS('opacity','1');
       await expect(dialog.getByRole('tablist')).toHaveCSS('opacity','1');
       const box = await dialog.boundingBox();
       expect(box!.x).toBeGreaterThanOrEqual(0); expect(box!.y).toBeGreaterThanOrEqual(0);
       expect(box!.width).toBeLessThanOrEqual(size.width); expect(box!.height).toBeLessThanOrEqual(size.height);
       if (size.width <= 600) { expect(box!.width).toBe(size.width); expect(box!.height).toBe(size.height); }
-      await dialog.getByRole('tab',{name:'Choose trigrams'}).click();
+      await dialog.getByRole('tab',{name:'Pick trigrams'}).click();
       const circle = dialog.getByRole('group',{name:/trigram choices/});
       const ring = await circle.boundingBox();
       expect(Math.abs(ring!.width-ring!.height)).toBeLessThan(1);
@@ -289,4 +289,34 @@ test('draw uses the shared web coin sequence with pause and skip', async ({page}
   await page.getByRole('button', {name:'Resume',exact:true}).click();
   await page.getByRole('button', {name:'Skip to card',exact:true}).click();
   await expect(page.getByRole('button', {name:/^Open card \d+$/}).first()).toBeVisible();
+});
+
+/* The oracle leads to the art (Adrian, 2026-12-15). Under the reading the card
+   shows the artwork it is and three steps: see it on the art site, find its
+   light on the Atlas, place an intention. The piece, its wall and the Atlas
+   open inside the app, the Atlas has its own place in the bar, and Back
+   returns to exactly where the person was. */
+test('the reading leads to the artwork, its piece page, its wall and the Atlas, and Back returns', async ({ page }) => {
+  await page.route('**/api/atlas', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, state: { generatedAt: '2026-12-15T00:00:00.000Z', schemaVersion: 2, cities: [{ id: 'bali-id', city: 'Bali', country: 'Indonesia', countryCode: 'ID', lat: -8.4095, lng: 115.1889 }], pieces: [{ pieceId: 'UL-127', series: 'Universal Language', cityId: 'bali-id', status: 'unawakened', pieceType: 'mandala', kind: 'sixty-four' }] } }) }));
+  await page.route('**/api/wall**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, intentions: [] }) }));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/universal-language/12');
+  const path = page.getByRole('region', { name: 'This card is a real piece of art' });
+  await expect(path).toBeVisible();
+  await expect(path.getByRole('link', { name: /See the artwork/ })).toHaveAttribute('href', /^https:\/\/adrianrasmussen\.com\/creations\/UL-127/);
+  await path.getByRole('link', { name: /Find its light on the Atlas/ }).click();
+  await expect(page).toHaveURL(/\/piece\/UL-127$/);
+  await expect(page.getByRole('heading', { name: /Petals of Freedom/ }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/\/universal-language\/12$/);
+  await path.getByRole('link', { name: /Place your intention/ }).click();
+  await expect(page).toHaveURL(/\/wall\/UL-127$/);
+  await expect(page.getByText('Leave your intention in this piece')).toBeVisible();
+  const bar = page.getByRole('navigation', { name: 'Oracle' });
+  await expect(bar.getByRole('link')).toHaveText(['Index', 'Birthday', 'Explore', 'Atlas']);
+  await bar.getByRole('link', { name: 'Atlas' }).click();
+  await expect(page).toHaveURL(/\/atlas$/);
+  await expect(bar.getByRole('link', { name: 'Atlas' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toHaveCount(0);
+  await expect(page.getByText('This part of Mandala Codes opens on the website.')).toHaveCount(0);
 });

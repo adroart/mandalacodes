@@ -1,4 +1,5 @@
 import PieceLightLine from './atlas/PieceLightLine';
+import { apiUrl } from '../lib/apiOrigin';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { FULL_ARCHIVE } from '../data/mockData';
@@ -141,7 +142,7 @@ function yearOf(iso?: string): string | undefined {
 async function loadPieceContent(pieceId: string): Promise<PieceContent | null> {
   try {
     const res = await fetch(
-      `/api/atlas/piece-content?pieceId=${encodeURIComponent(pieceId)}`,
+      apiUrl(`/api/atlas/piece-content?pieceId=${encodeURIComponent(pieceId)}`),
     );
     if (!res.ok) return null;
     const data = await res.json();

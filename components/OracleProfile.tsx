@@ -117,6 +117,12 @@ const OracleProfile: React.FC = () => {
             >
               {profile!.inputs.place.label} · on the Atlas →
             </Link>
+            <Link
+              to="/atlas?yours=1"
+              style={{ display: 'block', marginTop: 'var(--space-1)', color: 'var(--color-bronze-600)', textDecoration: 'none' }}
+            >
+              Your codes as artworks on the Atlas →
+            </Link>
           </div>
         )}
         <p
