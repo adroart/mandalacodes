@@ -30,7 +30,9 @@ CREATE TABLE keeper_pieces (
   current_display_location TEXT,
   registered_at TEXT,
   claimed_at TEXT,
-  released_at TEXT
+  released_at TEXT,
+  public_code TEXT,
+  plate_status TEXT NOT NULL DEFAULT 'legacy'
 );
 CREATE TABLE keeper_intentions (
   id TEXT PRIMARY KEY,
@@ -130,8 +132,8 @@ describe('GET /api/account/pieces', () => {
     database
       .prepare(
         `INSERT INTO keeper_intentions
-           (id, piece_id, edition_number, kind, body, confirmed_at, created_at)
-         VALUES ('int-1', 'UL-100', 0, 'motivation', 'To hold steady through the year.',
+           (id, piece_id, edition_number, author_user_id, kind, body, confirmed_at, created_at)
+         VALUES ('int-1', 'UL-100', 0, 'user-A', 'motivation', 'To hold steady through the year.',
                  '2026-06-01T00:00:00.000Z', '2026-06-01T00:00:00.000Z')`,
       )
       .run();

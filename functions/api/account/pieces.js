@@ -55,6 +55,7 @@ export async function onRequestGet(context) {
         `SELECT id, piece_id, edition_number, current_display_location, claimed_at
            FROM keeper_pieces
           WHERE keeper_user_id = ?1 AND released_at IS NULL
+            AND plate_status IN ('legacy', 'generated', 'active')
           ORDER BY claimed_at DESC`,
       )
       .bind(auth.userId)
@@ -79,16 +80,20 @@ export async function onRequestGet(context) {
   // narrowed to just this steward's pieces with a row-value IN list (plain
   // SQLite, supported by D1). "Latest per group" is picked in JS below
   // rather than in SQL — simplest thing that works for a steward's small
-  // piece count, no window-function dependency.
+  // piece count, no window-function dependency. Only intentions this steward
+  // wrote: a piece that passed to them keeps the previous keeper's private
+  // words out of their view (the art site's keeper/intention.js filters on
+  // author_user_id the same way).
   let intentionByPiece = new Map();
   try {
     const pairs = pieceRows.map(() => '(?,?)').join(',');
-    const params = pieceRows.flatMap((r) => [r.piece_id, r.edition_number]);
+    const params = [auth.userId, ...pieceRows.flatMap((r) => [r.piece_id, r.edition_number])];
     const rows = await env.DB
       .prepare(
         `SELECT piece_id, edition_number, kind, body, created_at
            FROM keeper_intentions
           WHERE confirmed_at IS NOT NULL AND erased_at IS NULL
+            AND author_user_id = ?
             AND (piece_id, edition_number) IN (${pairs})
           ORDER BY created_at DESC`,
       )
@@ -114,6 +119,7 @@ export async function onRequestGet(context) {
            FROM keeper_pieces kp
            JOIN piece_lights pl ON pl.public_code = kp.public_code
           WHERE kp.keeper_user_id = ?1 AND kp.released_at IS NULL
+            AND kp.plate_status IN ('legacy', 'generated', 'active')
             AND pl.hidden_at IS NOT NULL`,
       )
       .bind(auth.userId)

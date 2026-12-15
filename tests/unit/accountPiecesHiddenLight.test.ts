@@ -27,7 +27,8 @@ CREATE TABLE keeper_pieces (
   registered_at TEXT,
   claimed_at TEXT,
   released_at TEXT,
-  public_code TEXT
+  public_code TEXT,
+  plate_status TEXT NOT NULL DEFAULT 'legacy'
 );
 CREATE TABLE keeper_intentions (
   id TEXT PRIMARY KEY,
