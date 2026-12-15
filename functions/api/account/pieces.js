@@ -22,6 +22,7 @@
 import { FULL_ARCHIVE } from '../../../data/mockData';
 import { img } from '../../../utils/media';
 import { requireUser } from '../_lib/auth.js';
+import { parsePieceLight } from '../../../lib/atlas/pieceLight';
 
 /** True when a D1 error means the shared migrations haven't landed yet. */
 function isMissingTableError(err) {
@@ -101,6 +102,37 @@ export async function onRequestGet(context) {
     return json({ ok: false, error: 'pieces_unavailable' }, isMissingTableError(err) ? 503 : 500);
   }
 
+  // The holder's own light, only where they keep it off the public record.
+  // Joined on public_code and restricted to this steward, so nobody can read
+  // another person's hidden light. Read only; the hide switch lives on the art
+  // site. A missing table or column (older shared schema) simply shows nothing.
+  const hiddenLightByPiece = new Map();
+  try {
+    const rows = await env.DB
+      .prepare(
+        `SELECT kp.id AS id, pl.look_name AS look_name, pl.colors AS colors, pl.updated_at AS updated_at
+           FROM keeper_pieces kp
+           JOIN piece_lights pl ON pl.public_code = kp.public_code
+          WHERE kp.keeper_user_id = ?1 AND kp.released_at IS NULL
+            AND pl.hidden_at IS NOT NULL`,
+      )
+      .bind(auth.userId)
+      .all();
+    for (const row of rows.results ?? []) {
+      let colors = [];
+      try {
+        const parsed = JSON.parse(row.colors);
+        if (Array.isArray(parsed)) colors = parsed;
+      } catch {
+        colors = [];
+      }
+      const light = parsePieceLight({ name: row.look_name, colors, updatedAt: row.updated_at });
+      if (light) hiddenLightByPiece.set(row.id, light);
+    }
+  } catch {
+    // Table or column missing, or any read failure: no extra light.
+  }
+
   const pieces = pieceRows.map((row) => {
     const artwork = artworkFor(row.piece_id);
     const key = `${row.piece_id}:${row.edition_number}`;
@@ -115,6 +147,7 @@ export async function onRequestGet(context) {
       restsIn: row.current_display_location || null,
       intention: intention ? intention.body : null,
       claimedAt: row.claimed_at,
+      ...(hiddenLightByPiece.has(row.id) ? { hiddenLight: hiddenLightByPiece.get(row.id) } : {}),
     };
   });
 
