@@ -118,3 +118,15 @@ export function CardMoments({ cardNumber, currentEntryId }: { cardNumber: number
     </p>
   );
 }
+
+/* The card's own place in each of the three systems. Explore opens at that
+   system and says where this card sits in it. One quiet line under the artwork. */
+export function CardInSystems({ cardNumber, palette }: { cardNumber: number; palette: 'daybook' | 'nightfall' }) {
+  const systems = [['iching', 'I Ching'], ['genekeys', 'Gene Keys'], ['humandesign', 'Human Design']] as const;
+  return (
+    <nav className="eb-reading card-systems" data-palette={palette} aria-label="This card in the three systems">
+      <span>This card in</span>
+      {systems.map(([id, label]) => <Link key={id} to={`/the-systems?card=${cardNumber}#${id}`}>{label}</Link>)}
+    </nav>
+  );
+}

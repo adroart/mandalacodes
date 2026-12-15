@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { CARD_BY_NUMBER } from '../data/oracleData';
 
 const SECTIONS = [
   {
@@ -27,6 +28,22 @@ const SECTIONS = [
 
 const OracleSystems: React.FC = () => {
   const { hash } = useLocation();
+  /* Arriving from a card (?card=12), each system says where that card sits in
+     it, in the card's own data: its hexagram, its key, its gate. The address
+     carries it, so Back, Forward and a reload keep the place. */
+  const [params] = useSearchParams();
+  const fromCard = CARD_BY_NUMBER.get(Number(params.get('card')));
+  const plain = (name: string) => name.replace(/\s*\(.*\)\s*$/, '').trim();
+  const placeIn: Record<string, string> = fromCard ? {
+    iching: `Hexagram ${fromCard.number}, ${fromCard.iching.hexagram_name}. ${plain(fromCard.iching.upper_trigram.name)} over ${plain(fromCard.iching.lower_trigram.name)}.`,
+    genekeys: `Gene Key ${fromCard.number}. ${[fromCard.gene_keys.shadow, fromCard.gene_keys.gift, fromCard.gene_keys.siddhi].filter(Boolean).join(', ')}.`,
+    humandesign: `Gate ${fromCard.human_design.gate}${fromCard.human_design.keyword ? `, ${fromCard.human_design.keyword}` : ''}.`,
+  } : {};
+  const place = (id: string) => fromCard && placeIn[id] ? (
+    <p data-card-place={id} className="mb-6 border-l-2 border-bronze-500 pl-4 font-reading text-body text-ink-soft">
+      <Link to={`/universal-language/${fromCard.number}`} className="text-link">{fromCard.card_name}</Link> sits here as {placeIn[id]}
+    </p>
+  ) : null;
 
   useEffect(() => {
     if (!hash) {
@@ -69,6 +86,7 @@ const OracleSystems: React.FC = () => {
 
         {/* ── I Ching ───────────────────────────────────────────────────── */}
         <section id="iching" className="pt-16 sm:pt-20 scroll-mt-20">
+          {place('iching')}
           <p className="font-label text-[10px] uppercase tracking-[0.3em] text-accent mb-4">
             One · I Ching
           </p>
@@ -107,6 +125,7 @@ const OracleSystems: React.FC = () => {
 
         {/* ── Gene Keys ─────────────────────────────────────────────────── */}
         <section id="genekeys" className="pt-20 sm:pt-24 scroll-mt-20">
+          {place('genekeys')}
           <p className="font-label text-[10px] uppercase tracking-[0.3em] text-accent mb-4">
             Two · Gene Keys
           </p>
@@ -155,6 +174,7 @@ const OracleSystems: React.FC = () => {
 
         {/* ── Human Design ──────────────────────────────────────────────── */}
         <section id="humandesign" className="pt-20 sm:pt-24 scroll-mt-20">
+          {place('humandesign')}
           <p className="font-label text-[10px] uppercase tracking-[0.3em] text-accent mb-4">
             Three · Human Design
           </p>

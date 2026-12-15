@@ -38,6 +38,7 @@ import { img } from '../utils/media';
 import { FULL_ARCHIVE } from '../data/mockData';
 import { CITIES_BY_ID, STUDIO_CITY_ID } from '../data/cities';
 import { loadAtlasState } from '../lib/atlas/state';
+import { todaysEnergy } from '../lib/astrology/today';
 import { useProfile } from '../lib/profile/context';
 import { useCollections } from '../lib/collections/context';
 import { buildKinshipIndex, MAX_KINSHIP_ARCS } from '../utils/kinship';
@@ -884,6 +885,13 @@ const AtlasPage: React.FC = () => {
     }
   };
 
+  /* The piece behind today's card, when the record holds it. Its light is
+     one tap away: choosing it selects that light on the globe above. */
+  const todaysPiece = useMemo(() => {
+    const gate = todaysEnergy().gate;
+    return enriched.find((p) => cardNumberFor(p.pieceId) === gate) ?? null;
+  }, [enriched]);
+
   /* Selected piece — falls back to null if the current selection got filtered out. */
   const selectedPiece: SelectedPiece | null = useMemo(() => {
     if (!selectedKey) return null;
@@ -1693,6 +1701,18 @@ const AtlasPage: React.FC = () => {
                 rail (faint when resting, lit when chosen), a divider binds them
                 into one switch, and the size gap between label and options is
                 closed enough that they read as parts of the same control. */}
+            {todaysPiece && (
+              <button
+                type="button"
+                data-todays-piece
+                onClick={() => selectPieceOnGlobe(todaysPiece.pieceId, todaysPiece.editionNumber)}
+                className="mb-8 flex w-full flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line pt-8 text-left"
+              >
+                <span className="font-label text-label uppercase tracking-[0.22em] text-accent">Today&rsquo;s card</span>
+                <span className="font-display text-card-title text-ink">{todaysPiece.title.replace(/\s*-\s*\d+$/, '')}</span>
+                <span className="font-reading text-caption text-ink-muted">See its light on the globe <span aria-hidden="true">↑</span></span>
+              </button>
+            )}
             <div className="mb-8 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-line pt-10">
               <span className="shrink-0 font-label text-[10px] uppercase tracking-[0.22em] text-ink-faint">
                 read it as
