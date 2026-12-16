@@ -79,6 +79,8 @@ center, max-w-md):
 exist in numbered editions, so "original" over-claims. "Made by hand" is
 the true superlative.)
 
+> Superseded 16 December 2026 by art site ruling P13 (canon/rulings.md): every edition piece is an original, painted separately by hand. Adrian: "editions are original. Each one is painted separate and they're painted by hand." Never word an edition so it reads as a print.
+
 **Invitation band** (seeking pieces only).
 Before: "This piece is ready for someone to become its keeper and infuse it
 with their dream. Begin →"
