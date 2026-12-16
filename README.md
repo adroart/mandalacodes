@@ -10,6 +10,8 @@ The Universal Language oracle — a reading deck of 64 mandalas connecting the I
 - Authored source of truth for all 64 cards: `oracle/cards/01.md` through `64.md`
 - Deterministic hosted artifacts: `data/oracle-corpus.json` and `data/oracle-search-index.json`
 
+For where each folder and file belongs, see [`docs/STRUCTURE.md`](docs/STRUCTURE.md).
+
 ## Run locally
 
 ```bash

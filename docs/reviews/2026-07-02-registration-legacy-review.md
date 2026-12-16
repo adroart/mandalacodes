@@ -46,7 +46,7 @@ credentials.
 | Finding | Where | Disposition |
 |---|---|---|
 | TODO.md marked M0 to M5 "pending merge"; the work is merged to main (squash via PR #42, later PRs build on it) | `TODO.md` | Fixed: status lines corrected to merged, ops pending |
-| HANDOFF.md said PR #54 unmerged; it merged (`2d935b8`) | `HANDOFF.md` | Fixed |
+| HANDOFF.md said PR #54 unmerged; it merged (`2d935b8`) | `todo/handoff/ATLAS-REDESIGN-2026-07-19.md` | Fixed |
 | Test counts frozen at 157/159; reality 177 across 10 files | `MORNING-AFTER.md`, plan | Fixed |
 | No record of which MORNING-AFTER ops steps are done (migration, secrets, mirror, backup, light #1) | `MORNING-AFTER.md` | Fixed: status-ledger checklist added |
 | Build-record commit hashes in the plan no longer resolve (history squashed) | `living-art-legacy.md` | Noted in the 2026-07-02 amendment |
