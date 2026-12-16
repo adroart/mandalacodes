@@ -70,28 +70,8 @@
   .oe-root [data-oe="cardnum"]{font-size:clamp(12px,1.45vw,17px) !important}
 }
 
-/* "Your codes" glow: cards whose number matches the visitor's saved birth
-   profile get a soft bronze halo + a thin accent ring, marking them as theirs.
-   Static (no pulse), legible in both themes via the --glow / --accent tokens.
-   The halo lives on the OUTER tile wrapper (not the 3D-transformed flip face),
-   so it stays visible whether the I Ching card is showing its hexagram or its
-   art. The Artwork tile is flat, so its ring sits on the button itself. */
-/* Your I Ching cards glow GENTLY from behind — a soft bloom, no hard ring.
-   The hexagram reads as lit from within its own field, not boxed by a border. */
-.oe-root [data-oe="ichgrid"] [data-oe-yours="1"] > button {
-  border-radius: 11px;
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--oe-family, var(--accent, #8a744e)) 38%, transparent),
-    0 0 22px 2px color-mix(in oklab, var(--oe-family, var(--accent, #8a744e)) 30%, transparent),
-    0 0 44px 10px color-mix(in oklab, var(--oe-family, var(--accent, #8a744e)) 18%, transparent);
-}
-/* And the hexagram glyph ITSELF carries a slight outer glow — the lines look
-   lit, not just the tile behind them. drop-shadow follows the bars' shape. */
-.oe-root [data-oe="ichgrid"] [data-oe-yours="1"] dc-import {
-  filter:
-    drop-shadow(0 0 3px color-mix(in oklab, var(--oe-family, var(--accent, #8a744e)) 55%, transparent))
-    drop-shadow(0 0 8px color-mix(in oklab, var(--oe-family, var(--accent, #8a744e)) 35%, transparent));
-}
+/* The Artwork view marks your cards with a ring. The deck itself is drawn at
+   the end of this file ("The deck as one plate"). */
 .oe-root [data-oe="artgrid"] button[data-oe-yours="1"] {
   box-shadow:
     inset 0 0 0 2px var(--accent, #8a744e),
@@ -266,25 +246,18 @@
   .oe-root [data-oe="railrow"]{ max-width:none !important; margin:0 !important }
   .oe-root > [data-theme] > div > [data-oe="field"]{
     grid-column:2; grid-row:1 / span 2; padding:40px 48px 0;
-    border-left:1px solid var(--line,#e3ddd1);
   }
+  /* The divider belongs to the column, which runs the page's full height;
+     the field beside it is pinned and only as tall as the plate. */
+  .oe-root > [data-theme] > header, .oe-root [data-oe="rail"]{ border-right:1px solid var(--line,#e3ddd1); }
   .oe-root > [data-theme] > div > [data-oe="field"] > p{ margin-inline:auto !important; text-align:center }
   .oe-root > [data-theme] > footer{ grid-column:1 / -1; grid-row:3; margin-top:0 !important }
-  .oe-root [data-oe="ichgrid"]{ padding-top:8px !important }
 }
 
 /* Today and this year, lit in the deck (rules written by OracleEntryPage). */
 .oe-root [data-theme="dark"]{ --dayInk:#e2c07f; --yearInk:#c2a26a }
 .oe-root [data-theme="light"]{ --dayInk:#8a5f1c; --yearInk:#7a5a22 }
 .oe-root [data-oe="birthsub"]{ text-wrap:balance }
-
-/* The deck at the width of its field: glyphs sized to read as one ancient
-   set, not as tiles. */
-@media (min-width:1100px){
-  .oe-root [data-oe="ichgrid"]{ row-gap:10px !important }
-  .oe-root [data-oe="ichgrid"] button > span > span:first-child > span:first-child{ width:40% !important }
-  .oe-root [data-oe="cardnum"]{ font-size:14px !important }
-}
 
 /* A flipped tile's art arrives a moment after the flip, because it only starts
    downloading then. Until it lands, the back shows the card's own hexagram with
@@ -338,36 +311,153 @@
 .oe-reveal-back img{ position:absolute; inset:0; inline-size:100%; block-size:100%; object-fit:cover; opacity:0; transition:opacity .35s ease; }
 .oe-reveal-back img.is-in{ opacity:1; }
 
-/* The deck as the 64's own geometry (Adrian, 2026-12-12): a perfect grid.
-   Every row is the same height and every column the same width, four wide
-   on a phone and eight wide on a wide screen, with no lines or extra space
-   between blocks ("It should look like a 64 grid"). Your cards say what they are in the number's own
-   place, in their family's ink (Activation, Venus, Pearl, as on the profile
-   chart); Today and This year do the same. Those rules are written by
-   OracleEntryPage. The empty row that held Back and Read is gone. */
+/* The deck as one plate (2026-12-16). The order and the shape are untouched:
+   1 to 64, four wide on a phone and eight wide on a wide screen, every cell
+   the same square (Adrian, 2026-12-12: "It should look like a 64 grid"). What
+   changed is that the cells now touch. One hairline lattice holds all
+   sixty-four, so the deck reads as a single engraved plate and not as glyphs
+   floating in space.
+
+   Each cell has three fixed places, so nothing ever replaces anything else:
+     top left   the card's number, always
+     top right  Today or This year, when the sky is on this card
+     foot       what the card is in your birthday chart (Life's Work, Pearl)
+   A birthday card is a filled cell in its family's ink (Activation green,
+   Venus red, Pearl blue, as on the chart); Life's Work, the first card of the
+   chart, is filled solid. Today and This year are gold rings, never fills, so
+   the sky now and the sky at your birth cannot be mistaken for each other.
+   Which cell gets what is written by OracleEntryPage as custom properties
+   (--oe-family, --oe-role, --oe-when); everything drawn from them is here. */
 .oe-root [data-theme="dark"]{ --seq-activation:var(--seq-activation-night); --seq-venus:var(--seq-venus-night); --seq-pearl:var(--seq-pearl-night) }
 .oe-root [data-theme="light"]{ --seq-activation:var(--seq-activation-day); --seq-venus:var(--seq-venus-day); --seq-pearl:var(--seq-pearl-day) }
 .oe-root [data-oe="ichgrid"]{
-  --oe-glyph:clamp(2.5rem,12vw,3.5rem);
-  --oe-row-gap:var(--space-5);
-  --oe-word:calc(var(--text-label) * .8); --oe-word-track:.08em;
-  row-gap:var(--oe-row-gap) !important; column-gap:0 !important;
+  --oe-rule:color-mix(in oklab,var(--ink3) 30%,var(--bg));
+  --oe-glyph:40%;
+  --oe-pad:clamp(.3rem,6cqi,.6rem);
+  gap:1px !important; padding:0 !important; border:1px solid var(--oe-rule); margin-block:var(--space-5) var(--space-2);
+  background:var(--oe-rule);
 }
+.oe-root [data-oe="ichgrid"] [data-oe-num]{
+  container-type:inline-size; aspect-ratio:1; overflow:hidden;
+  background:var(--oe-cell,var(--bg));
+  box-shadow:inset 0 0 0 var(--oe-ring-w,0) var(--oe-ring,transparent);
+  transition:background-color .25s ease;
+}
+.oe-root [data-oe="ichgrid"] [data-oe-num] > button{ transition:opacity .25s ease; }
 .oe-root [data-oe="ichgrid"] [data-oe-num] > span:not(:has(button)){ display:none !important; }
 .oe-root [data-oe="ichgrid"] [data-oe="codelabel"]{ display:none; }
-.oe-root [data-oe="ichgrid"] [data-oe-num] > button > span{ aspect-ratio:auto !important; }
-.oe-root [data-oe="ichgrid"] [data-oe-num] > button > span > span:first-child{
-  position:relative !important; inset:auto !important; gap:var(--space-1) !important; padding-block:var(--space-1);
+.oe-root [data-oe="ichgrid"] [data-oe-num] > button{ position:absolute !important; inset:0 !important; display:block !important; }
+.oe-root [data-oe="ichgrid"] [data-oe-num] > button > span{ aspect-ratio:auto !important; block-size:100%; }
+.oe-root [data-oe="ichgrid"] [data-oe-num] > button > span > span:first-child > span:first-child{ width:var(--oe-glyph) !important; transition:transform .25s ease; }
+/* The number: small, in the corner, never replaced. */
+.oe-root [data-oe="ichgrid"] [data-oe="cardnum"]{
+  position:absolute; top:var(--oe-pad); left:var(--oe-pad);
+  font-size:clamp(calc(var(--text-label) * .83),11cqi,var(--type-meta-size)) !important; letter-spacing:.04em !important; line-height:var(--text-button--line-height) !important;
+  font-variant-numeric:tabular-nums; opacity:.8;
 }
-.oe-root [data-oe="ichgrid"] [data-oe-num] > button > span > span:first-child > span:first-child{ width:var(--oe-glyph) !important; }
-/* The number's place holds one line, whether a number or a word. */
-.oe-root [data-oe="ichgrid"] [data-oe="cardnum"]{ display:flex !important; align-items:center; justify-content:center; block-size:1rem; white-space:nowrap; }
-/* Desktop: eight wide. */
-@media (min-width:980px){
-  .oe-root [data-oe="ichgrid"]{
-    --oe-glyph:clamp(2.5rem,3.6vw,3.75rem);
-    --oe-word:var(--text-label); --oe-word-track:.14em;
-  }
+/* The two words a cell can carry. They sit on the cell, not in the button,
+   so the lifted copy of a tapped tile leaves them behind with the plate. */
+.oe-root [data-oe="ichgrid"] [data-oe-num]::before,
+.oe-root [data-oe="ichgrid"] [data-oe-num]::after{
+  position:absolute; z-index:1; pointer-events:none; white-space:nowrap;
+  font-family:var(--font-ui); font-weight:700; text-transform:uppercase; line-height:var(--text-button--line-height);
+  font-size:clamp(calc(var(--text-label) * .67),10.4cqi,var(--text-label)); letter-spacing:.05em;
+}
+.oe-root [data-oe="ichgrid"] [data-oe-num]::before{
+  content:var(--oe-when,none); top:var(--oe-pad); right:var(--oe-pad);
+  font-size:clamp(calc(var(--text-label) * .58),9.2cqi,var(--text-label)); letter-spacing:.03em;
+  color:var(--oe-when-ink,var(--dayInk));
+}
+.oe-root [data-oe="ichgrid"] [data-oe-num]::after{
+  content:var(--oe-role,none); left:0; right:0; bottom:calc(var(--oe-pad) * 1.15); text-align:center;
+  color:var(--oe-on,var(--oe-family,var(--accent)));
+}
+/* A birthday card: a filled cell, a crisp glyph in the family's ink. */
+.oe-root [data-oe="ichgrid"] [data-oe-yours="1"]{
+  --ink3:var(--oe-family,var(--accent));
+  --oe-cell:color-mix(in oklab,var(--oe-family,var(--accent)) 18%,var(--bg));
+  --oe-ring:color-mix(in oklab,var(--oe-family,var(--accent)) 62%,transparent); --oe-ring-w:1px;
+}
+/* A cell with a foot word lifts its glyph a little, so the two sit as a pair. */
+.oe-root [data-oe="ichgrid"] [data-oe-yours="1"] > button > span > span:first-child > span:first-child{ translate:0 -8%; }
+.oe-root [data-oe="ichgrid"] [data-oe-num]:hover,
+.oe-root [data-oe="ichgrid"] [data-oe-num]:has(button:focus-visible){ --oe-cell:var(--surface); }
+.oe-root [data-oe="ichgrid"] [data-oe-yours="1"]:hover,
+.oe-root [data-oe="ichgrid"] [data-oe-yours="1"]:has(button:focus-visible){
+  --oe-cell:color-mix(in oklab,var(--oe-family,var(--accent)) 26%,var(--bg));
+}
+.oe-root [data-oe="ichgrid"] [data-oe-num]:hover > button > span > span:first-child > span:first-child{ transform:scale(1.06); }
+.oe-root [data-oe="ichgrid"] [data-oe-num] > button:focus-visible{ outline-offset:-3px !important; border-radius:0; }
+@media (prefers-reduced-motion: reduce){
+  .oe-root [data-oe="ichgrid"] [data-oe-num],
+  .oe-root [data-oe="ichgrid"] [data-oe-num] > button > span > span:first-child > span:first-child{ transition:none; }
+}
+
+/* The birthday guide in the column: the same cards as the plate, by name.
+   Three short groups in the plate's own inks, so the colour explains itself
+   where it is read, with no key laid over the grid. */
+.oe-root [data-oe="birthguide"]{ --oe-family:var(--accent); }
+.oe-root [data-oe="birthguide"] h2{
+  margin:0; font-family:var(--font-display); font-weight:500; font-size:var(--text-card-title); line-height:var(--text-card-title--line-height); color:var(--ink);
+}
+.oe-root [data-oe="birthlead"]{
+  margin:var(--space-2) 0 0; font-family:var(--font-reading); font-size:var(--type-supporting-size); line-height:var(--type-3-leading); color:var(--ink2); text-wrap:pretty;
+}
+.oe-root [data-oe="birthfamily"]{ margin-top:var(--space-4); padding-top:var(--space-3); border-top:1px solid var(--line2); }
+.oe-root [data-oe="birthfamily"] h3{
+  display:flex; align-items:baseline; gap:var(--space-2); margin:0 0 var(--space-1);
+  font-family:var(--font-reading); font-weight:400; font-size:var(--text-base); line-height:var(--type-1-leading); color:var(--ink);
+}
+.oe-root [data-oe="birthfamily"] h3::before{
+  content:''; flex:none; align-self:center; inline-size:.625rem; block-size:.625rem;
+  background:color-mix(in oklab,var(--oe-family) 22%,var(--bg)); box-shadow:inset 0 0 0 1px var(--oe-family);
+}
+.oe-root [data-oe="birthfamily"] h3 > span{
+  margin-left:auto; font-family:var(--font-ui); font-size:var(--text-label); font-weight:700;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--oe-family);
+}
+.oe-root [data-oe="birthrows"]{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--space-3); }
+.oe-root [data-oe="birthrow"]{
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:var(--space-2);
+  min-block-size:2.75rem; padding:var(--space-1) var(--space-2); margin-inline:calc(var(--space-2) * -1);
+  color:var(--ink); text-decoration:none; border-radius:var(--radius-control);
+  transition:background-color .2s ease;
+}
+.oe-root [data-oe="birthrow"] svg{ color:var(--oe-family); }
+.oe-root [data-oe="birthrow"] > span{ display:flex; flex-direction:column; min-inline-size:0; }
+.oe-root [data-oe="birthrole"]{
+  font-family:var(--font-ui); font-size:var(--text-label); font-weight:700; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--oe-family); white-space:nowrap;
+}
+.oe-root [data-oe="birthrole"] b{ font-weight:700; color:var(--ink3); margin-left:.5em; font-variant-numeric:tabular-nums; }
+.oe-root [data-oe="birthname"]{
+  font-family:var(--font-reading); font-size:var(--text-base); line-height:var(--type-4-leading); color:var(--ink);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.oe-root [data-oe="birthrow"]:hover,
+.oe-root [data-oe="birthrow"][data-oe-active]{ background:color-mix(in oklab,var(--oe-family) 14%,transparent); }
+.oe-root [data-oe="birthlinks"]{
+  display:flex; flex-wrap:wrap; gap:var(--space-1) var(--space-4); margin-top:var(--space-4); padding-top:var(--space-3);
+  border-top:1px solid var(--line2);
+}
+.oe-root [data-oe="birthlinks"] :is(a,button){
+  all:unset; cursor:pointer; min-block-size:var(--control-h); display:inline-flex; align-items:center;
+  font-family:var(--font-ui); font-size:var(--text-label); font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--accent);
+}
+.oe-root [data-oe="birthlinks"] :is(a,button):hover{ color:var(--ink); }
+@media (min-width:1100px){
+  /* One card to a line where the column has the width for whole names, and
+     the plate stays in view beside the list while it is read. */
+  .oe-root [data-oe="birthrows"]{ grid-template-columns:minmax(0,1fr); }
+  .oe-root [data-oe="birthrow"]{ grid-template-columns:auto minmax(0,1fr) auto; min-block-size:2.5rem; }
+  .oe-root [data-oe="birthrow"] > span{ flex-direction:row; align-items:baseline; gap:var(--space-3); }
+  .oe-root [data-oe="birthrole"]{ order:2; margin-left:auto; }
+  .oe-root > [data-theme]:not(.oracle-draw-backdrop){ overflow-x:clip !important; }
+  .oe-root > [data-theme] > div > [data-oe="field"]{ position:sticky; top:var(--nav-height); align-self:start; }
+  /* Eight by eight is a square; it is held to the height of the screen so the
+     whole plate is seen at once. */
+  .oe-root [data-oe="ichgrid"]{ max-inline-size:max(30rem,calc(100svh - var(--nav-height) - 10rem)); margin-inline:auto; }
 }
 
 /* Keyboard focus on every control the home page draws. The generated markup
