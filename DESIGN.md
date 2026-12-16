@@ -8,8 +8,9 @@ colors:
   ink-dark: "#f3ecde"
   ink-light: "#272219"
   action-dark: "#debc7e"
-  action-light: "#a37b38"
+  action-light: "#8a6528"
   action-ink: "#211c16"
+  action-ink-light: "#faf7f0"
   atlas-gold: "#c4aa7c"
 typography:
   page-title:
@@ -132,7 +133,7 @@ A carefully arranged study surface: dark, warm and precise. The oracle object ca
 
 ## Colors
 
-Every page background is set once in MASTER PAGE COLOURS. Text and surfaces use roles: ink, ink-soft, ink-muted, ink-faint, ink-inverse, link, accent, danger; page, page-paper, admin, band, card, panel, line. Warm paper, wood and bronze neutrals, with a nightfall (dark, the default) and a day book (light) palette. One action gold fills every primary control and lines every secondary one. The atlas stage keeps its own gold (`atlas-gold`) by the two-bronze ruling. Sequence colours carry data meaning only.
+Every page background is set once in MASTER PAGE COLOURS. Text and surfaces use roles: ink, ink-soft, ink-muted, ink-faint, ink-inverse, link, accent, danger; page, page-paper, admin, band, card, panel, line. Warm paper, wood and bronze neutrals, with a nightfall (dark, the default) and a day book (light) palette. One action gold fills every primary control and lines every secondary one. In the day book it is the deeper #8a6528 with paper ink, so gold text and buttons pass AA (2026-12-16). The atlas stage keeps its own gold (`atlas-gold`) by the two-bronze ruling. Sequence colours carry data meaning only.
 
 ## Typography
 

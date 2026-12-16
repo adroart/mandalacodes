@@ -125,7 +125,7 @@ const StewardRequests: React.FC<StewardRequestsProps> = ({
 
   return (
     <div className="mb-10 print:hidden">
-      <span className="block font-label text-[11px] uppercase tracking-[0.2em] text-ink-muted font-semibold mb-3">
+      <span className="block font-label text-label uppercase tracking-[0.2em] text-ink-muted font-semibold mb-3">
         Requests
       </span>
       <p className="font-reading text-base text-stone-700 leading-[1.6] mb-4">
@@ -143,7 +143,7 @@ const StewardRequests: React.FC<StewardRequestsProps> = ({
             <p className="font-reading text-sm text-ink mb-1">
               {r.requesterEmail}
             </p>
-            <p className="font-label text-[10px] uppercase tracking-[0.15em] text-wood-400 mb-3">
+            <p className="font-label text-label uppercase tracking-[0.15em] text-wood-400 mb-3">
               {new Date(r.createdAt).toLocaleDateString()}
             </p>
             {r.note && (
@@ -155,7 +155,7 @@ const StewardRequests: React.FC<StewardRequestsProps> = ({
             {confirmingId === r.id ? (
               <div className="space-y-3">
                 <div>
-                  <span className="block font-label text-[11px] uppercase tracking-[0.15em] text-ink-muted font-semibold mb-2">
+                  <span className="block font-label text-label uppercase tracking-[0.15em] text-ink-muted font-semibold mb-2">
                     How did it pass to them?
                   </span>
                   <div className="flex gap-2">

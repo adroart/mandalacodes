@@ -469,7 +469,7 @@ const TheLedger: React.FC<Props> = ({ codeEntries, kindSections, onSelectOnGlobe
               {/* The count only where it says something: never for ghosts, and
                   not for a section whose single row is already the answer. */}
               {!s.ghost && s.rows.length > 1 && (
-                <p className="font-label text-[11px] uppercase tracking-[0.16em] text-ink-faint mb-4">
+                <p className="font-label text-label uppercase tracking-[0.16em] text-ink-faint mb-4">
                   {s.rows.length} pieces
                 </p>
               )}

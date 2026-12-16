@@ -110,7 +110,7 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
       aria-label={`Selected piece, ${piece.title}`}
       className="bg-band border border-line p-6 sm:p-8"
     >
-      <p className="font-label text-[11px] uppercase tracking-[0.25em] text-link mb-3">
+      <p className="font-label text-label uppercase tracking-[0.25em] text-link mb-3">
         {piece.category ?? 'Selected piece'}
       </p>
       <h3 className="font-display text-2xl sm:text-3xl text-ink font-medium leading-tight mb-3">
@@ -133,7 +133,7 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
       )}
 
       <div className="border-t border-line pt-5">
-        <p className="font-label text-[11px] uppercase tracking-[0.18em] text-ink-muted mb-1">
+        <p className="font-label text-label uppercase tracking-[0.18em] text-ink-muted mb-1">
           Where it rests
         </p>
         <p
@@ -150,7 +150,7 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
 
       {typeof piece.claimOrdinal === 'number' && (
         <div className="border-t border-line pt-5 mt-5">
-          <p className="font-label text-[11px] uppercase tracking-[0.18em] text-ink-muted mb-1">
+          <p className="font-label text-label uppercase tracking-[0.18em] text-ink-muted mb-1">
             Founding light
           </p>
           <p className="font-reading text-lg text-ink leading-snug">
@@ -167,7 +167,7 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
           to={`/piece/${piece.pieceId}${
             typeof piece.editionNumber === 'number' ? `/${piece.editionNumber}` : ''
           }`}
-          className="font-label text-[11px] uppercase tracking-[0.2em] font-semibold text-link hover:text-accent transition-colors"
+          className="font-label text-label uppercase tracking-[0.2em] font-semibold text-link hover:text-accent transition-colors"
         >
           Open this piece's book →
         </Link>
@@ -177,7 +177,7 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
           one of the 64 codes; the reading lives on the card page. */}
       {typeof piece.cardNumber === 'number' && (
         <div className="border-t border-line pt-5 mt-5">
-          <p className="font-label text-[11px] uppercase tracking-[0.18em] text-ink-muted mb-1">
+          <p className="font-label text-label uppercase tracking-[0.18em] text-ink-muted mb-1">
             The code it carries
           </p>
           <Link
@@ -192,7 +192,7 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
 
       {holderChart && (
         <div className="border-t border-line pt-5 mt-5">
-          <p className="font-label text-[11px] uppercase tracking-[0.18em] text-ink-muted mb-1">
+          <p className="font-label text-label uppercase tracking-[0.18em] text-ink-muted mb-1">
             Held by a chart of
           </p>
           <p className="font-reading text-lg text-ink leading-snug">
@@ -203,7 +203,7 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
 
       {kin && kin.length > 0 && (
         <div className="border-t border-line pt-5 mt-5">
-          <p className="font-label text-[11px] uppercase tracking-[0.18em] text-ink-muted mb-2">
+          <p className="font-label text-label uppercase tracking-[0.18em] text-ink-muted mb-2">
             Kin
           </p>
           <ul className="space-y-1.5">

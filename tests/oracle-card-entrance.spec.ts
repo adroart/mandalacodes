@@ -191,12 +191,7 @@ test('a normal iPhone card link does not show the QR Safari handoff', async ({ p
 });
 
 test('opening from the deck plays once and browser Back returns quietly', async ({ page }) => {
-  // Destination is a local route fixture; this journey never visits production.
-  const artworkUrl = 'https://adrianrasmussen.com/creations/UL-119?from=mandalacodes&card=22';
-  await page.route(artworkUrl, route => route.fulfill({
-    status: 200, contentType: 'text/html',
-    body: '<!doctype html><title>Artwork design</title><h1>Treasure of the Way, artwork design</h1>',
-  }));
+  // The piece tab stays on the site: it opens the card's own piece page.
   await page.goto('/universal-language');
   const card = page.locator('[data-oe-num="22"]');
   await card.getByRole('button', { name: /Card 22:/ }).click();
@@ -204,8 +199,8 @@ test('opening from the deck plays once and browser Back returns quietly', async 
 
   await entrance(page).click();
   await page.locator('[data-bar-tab="piece"]').click();
-  await expect(page).toHaveURL(artworkUrl);
-  await expect(page.getByRole('heading', { name: 'Treasure of the Way, artwork design' })).toBeVisible();
+  await expect(page).toHaveURL(/\/piece\/UL-119$/);
+  await expect(page.getByRole('link', { name: 'View the sculpture and inquire' })).toHaveAttribute('href', 'https://adrianrasmussen.com/creations/UL-119?from=mandalacodes&card=22');
   await page.goBack();
 
   await expect(page).toHaveURL(new RegExp(`${CARD}$`));

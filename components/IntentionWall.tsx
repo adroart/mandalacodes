@@ -308,7 +308,9 @@ const IntentionWall: React.FC = () => {
         ? count === 0
           ? 'Waiting for its first intention'
           : `${count === 200 ? '200+' : count} ${count === 1 ? 'intention' : 'intentions'} held in this piece`
-        : `${count === 200 ? '200+' : count} ${count === 1 ? 'intention' : 'intentions'} left so far`;
+        : count === 0
+          ? ''
+          : `${count === 200 ? '200+' : count} ${count === 1 ? 'intention' : 'intentions'} left so far`;
 
   return (
     <div className="min-h-screen bg-band text-ink overflow-x-hidden">
@@ -445,9 +447,15 @@ const IntentionWall: React.FC = () => {
               The wall is out of reach for a moment. Please try again shortly.
             </p>
           ) : items.length === 0 ? (
-            <p className="font-reading text-body text-ink-muted text-center">
-              {pieceId ? 'Nothing here yet. Yours can be the first.' : 'Nothing here yet.'}
-            </p>
+            pieceId ? (
+              <p className="font-reading text-body text-ink-muted text-center">Nothing here yet. Yours can be the first.</p>
+            ) : (
+              /* The all-pieces wall has no form of its own: point to where an intention is left. */
+              <div className="text-center">
+                <p className="font-reading text-body text-ink-muted">No intentions yet. Each one is left inside a piece.</p>
+                <Link to="/atlas" className="btn btn-secondary mt-5">Choose a piece on the Atlas</Link>
+              </div>
+            )
           ) : (
             <WallList items={items} showPiece={!pieceId} freshId={sentId} />
           )}

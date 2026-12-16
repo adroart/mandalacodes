@@ -1,5 +1,5 @@
 import { Artwork } from '../types';
-import { CARD_BY_NUMBER } from '../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../data/oracleIndex';
 import { FULL_ARCHIVE } from '../data/mockData';
 import { img } from './media';
 
