@@ -463,7 +463,7 @@ test('keeps the reading action bar fixed at the bottom', async ({ page }) => {
   await expect(footer.locator('[data-bar-tab="deck"]')).toContainText('The 64');
   for (const [tab, href] of [
     ['family', '/family'],
-    ['forme', '/profile'],
+    ['forme', '/profile?from=22'],
     ['deck', '/universal-language'],
     ['piece', '/piece/UL-119'],
     ['share', '#share'],

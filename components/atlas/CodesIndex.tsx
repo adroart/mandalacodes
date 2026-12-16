@@ -232,7 +232,7 @@ const CodesIndex: React.FC<Props> = ({
                     </span>
                     <span className="flex-1 min-w-0">
                       <span className="flex items-baseline gap-2">
-                        <span className="font-label text-[11px] tabular-nums text-ink-faint tracking-[0.15em]">
+                        <span className="font-label text-label tabular-nums text-ink-faint tracking-[0.15em]">
                           {String(row.number).padStart(2, '0')}
                         </span>
                         <span
@@ -246,7 +246,7 @@ const CodesIndex: React.FC<Props> = ({
                         </span>
                       </span>
                       <span
-                        className={`block font-label text-[11px] uppercase tracking-[0.15em] mt-0.5 ${
+                        className={`block font-label text-label uppercase tracking-[0.15em] mt-0.5 ${
                           row.pieces.length === 0 ? 'text-wood-400' : 'text-ink-muted'
                         }`}
                       >

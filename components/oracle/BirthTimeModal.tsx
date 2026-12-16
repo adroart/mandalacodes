@@ -80,7 +80,7 @@ const BirthTimeModal: React.FC<{
   );
   const brand = (
     <p className="oracle-birth-brand" style={{
-      fontFamily: 'var(--font-ui)', fontSize: 10, fontWeight: 700,
+      fontFamily: 'var(--font-ui)', fontSize: 'var(--text-label)', fontWeight: 700,
       letterSpacing: '0.24em', textTransform: 'uppercase', color: C.bronze, margin: '0 0 10px',
     }}>
       Mandala Codes

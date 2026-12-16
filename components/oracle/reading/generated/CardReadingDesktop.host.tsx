@@ -349,7 +349,9 @@ export class CardReadingDesktopHost extends React.Component<HostProps> {
     }
     // gentle section reveal as each enters view
     let io2: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== 'undefined') {
+    // Reduced motion: every section is simply there, nothing waits to slide in.
+    const still = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!still && typeof IntersectionObserver !== 'undefined') {
       io2 = new IntersectionObserver((es) => {
         es.forEach((e: any) => {
           if (!e.isIntersecting) return;

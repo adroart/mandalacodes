@@ -37,7 +37,7 @@ const LedgerPieceRow: React.FC<Props> = ({ row, onSelectOnGlobe }) => {
         <p className="font-reading text-base leading-snug text-wood-400">
           {row.title}
         </p>
-        <p className="mt-0.5 font-label text-[11px] uppercase tracking-[0.14em] text-wood-400/80">
+        <p className="mt-0.5 font-label text-label uppercase tracking-[0.14em] text-wood-400/80">
           {LEDGER_PLACEHOLDER_STATUS}
         </p>
       </li>
@@ -54,7 +54,7 @@ const LedgerPieceRow: React.FC<Props> = ({ row, onSelectOnGlobe }) => {
         {/* Its code, when the row is read outside the code index and would
             otherwise lose which of the sixty-four it belongs to. */}
         {typeof row.cardNumber === 'number' && (
-          <span className="mr-2 font-label text-[11px] tabular-nums tracking-[0.15em] text-ink-faint">
+          <span className="mr-2 font-label text-label tabular-nums tracking-[0.15em] text-ink-faint">
             {String(row.cardNumber).padStart(2, '0')}
           </span>
         )}
@@ -62,7 +62,7 @@ const LedgerPieceRow: React.FC<Props> = ({ row, onSelectOnGlobe }) => {
         <span aria-hidden className="mx-2 text-wood-400">
           ·
         </span>
-        <span className="font-label text-[11px] uppercase tracking-[0.14em] text-ink-muted">
+        <span className="font-label text-label uppercase tracking-[0.14em] text-ink-muted">
           {ledgerStatusLine(row)}
         </span>
       </p>

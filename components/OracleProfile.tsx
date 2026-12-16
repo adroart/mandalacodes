@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { LAUNCH_FLAGS } from '../launchFlags';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useProfile } from '../lib/profile/context';
 import ProfileForm from './oracle/ProfileForm';
 import ProfileGraph from './oracle/ProfileGraph';
@@ -46,9 +46,17 @@ const OracleProfile: React.FC = () => {
   });
 
   const showForm = editing || !profile;
+  // Arriving from a card's "For me" keeps the way back to that card in view.
+  const [search] = useSearchParams();
+  const fromParam = Number(search.get('from'));
+  const fromCard = Number.isInteger(fromParam) && fromParam >= 1 && fromParam <= 64 ? fromParam : null;
 
   return (
-    <main className="min-h-screen pb-24 px-6 mx-auto pt-[calc(var(--nav-height)+3rem)] sm:pt-[calc(var(--nav-height)+4rem)]" style={{ maxWidth: '1560px' }}>
+    // The form is one column, so the page centres to the column until there is a chart to spread out.
+    <div className="min-h-screen pb-24 px-[var(--page-gutter)] mx-auto pt-[calc(var(--nav-height)+3rem)] sm:pt-[calc(var(--nav-height)+4rem)]" style={{ maxWidth: showForm ? '760px' : '1560px' }}>
+      {fromCard && (
+        <Link to={`/universal-language/${fromCard}`} className="btn btn-quiet -ml-1 mb-6">← Back to card {fromCard}</Link>
+      )}
       <header className="mb-10">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 24 }}>
           <h1
@@ -68,7 +76,7 @@ const OracleProfile: React.FC = () => {
                 onClick={shareProfile}
                 style={{
                   fontFamily: 'var(--font-ui)',
-                  fontSize: 10,
+                  fontSize: 'var(--text-label)',
                   letterSpacing: '0.22em',
                   textTransform: 'uppercase',
                   color: shareState === 'copied' ? 'var(--color-wood-600)' : 'var(--color-bronze-600)',
@@ -86,7 +94,7 @@ const OracleProfile: React.FC = () => {
                 onClick={() => setEditing(true)}
                 style={{
                   fontFamily: 'var(--font-ui)',
-                  fontSize: 10,
+                  fontSize: 'var(--text-label)',
                   letterSpacing: '0.22em',
                   textTransform: 'uppercase',
                   color: 'var(--color-bronze-600)',
@@ -113,7 +121,7 @@ const OracleProfile: React.FC = () => {
             {profile!.inputs.date} at {profile!.inputs.time} ·{' '}
             <Link
               to="/atlas?piece=__birth-place__"
-              style={{ color: 'var(--color-bronze-600)', textDecoration: 'none' }}
+              style={{ color: 'var(--color-bronze-600)', textDecoration: 'underline', textUnderlineOffset: 3 }}
             >
               {profile!.inputs.place.label} · on the Atlas →
             </Link>
@@ -141,7 +149,7 @@ const OracleProfile: React.FC = () => {
             href="https://genekeys.com/"
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: 'var(--color-bronze-600)', textDecoration: 'none', whiteSpace: 'nowrap' }}
+            style={{ color: 'var(--color-bronze-600)', textDecoration: 'underline', textUnderlineOffset: 3, whiteSpace: 'nowrap' }}
           >
             Explore the Gene Keys system to learn more →
           </a>
@@ -179,7 +187,7 @@ const OracleProfile: React.FC = () => {
         <p
           style={{
             fontFamily: 'var(--font-brand)',
-            fontSize: 10,
+            fontSize: 'var(--text-label)',
             letterSpacing: '0.32em',
             textTransform: 'uppercase',
             color: 'var(--color-bronze-600)',
@@ -200,7 +208,7 @@ const OracleProfile: React.FC = () => {
           paddingTop: 24,
           borderTop: '1px solid color-mix(in oklab, var(--color-wood-600) 12%, transparent)',
           fontFamily: 'var(--font-reading)',
-          fontSize: 11,
+          fontSize: 'var(--text-label)',
           color: 'var(--color-wood-600)',
           letterSpacing: '0.04em',
           lineHeight: 1.6,
@@ -219,14 +227,14 @@ const OracleProfile: React.FC = () => {
             href="https://www.geonames.org"
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: 'var(--color-bronze-600)', textDecoration: 'none' }}
+            style={{ color: 'var(--color-bronze-600)', textDecoration: 'underline', textUnderlineOffset: 3 }}
           >
             GeoNames
           </a>
           , licensed under CC BY 4.0.
         </p>
       </footer>
-    </main>
+    </div>
   );
 };
 

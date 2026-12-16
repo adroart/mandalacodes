@@ -287,7 +287,7 @@ const WallTile: React.FC<{
           </span>
           <span className="relative flex-1 min-h-0 w-full border-t border-white/10 px-3 flex flex-col justify-center text-center">
             <span className={`block font-display text-[#f0e8d8] leading-snug truncate ${far ? 'text-[13px]' : 'text-[15px]'}`}>{card.title}</span>
-            <span className="block font-label text-[9px] uppercase tracking-[0.16em] text-[#c8b084] truncate">{ledgerStatusLine(card)}</span>
+            <span className="block font-label text-label uppercase tracking-[0.16em] leading-snug text-[#c8b084] text-balance">{ledgerStatusLine(card)}</span>
           </span>
           <Sheen strong />
         </button>
@@ -318,7 +318,7 @@ const FlipButton: React.FC<{
     tabIndex={away ? -1 : 0}
     aria-label={label}
     className={`group/flip relative shrink-0 font-label uppercase tracking-[0.18em] leading-none pb-1 transition-colors ${
-      far ? 'text-[8px]' : 'text-[9px]'
+      far ? 'text-[8px]' : 'text-label'
     } ${
       dark
         ? 'text-[#c8b084]/85 hover:text-[#f0e2c2]'
@@ -423,13 +423,13 @@ const WallRecord: React.FC<{
   /* The caption bar's link voice: true underlined links, no arrows, quiet
      until the hand arrives. Close sits a shade dimmer than the rest. */
   const linkClass =
-    'font-label text-[11px] lowercase tracking-[0.08em] underline underline-offset-[5px] decoration-[0.5px] decoration-bronze-500/40 text-link hover:text-accent hover:decoration-bronze-600 transition-colors';
+    'font-label text-label lowercase tracking-[0.08em] underline underline-offset-[5px] decoration-[0.5px] decoration-bronze-500/40 text-link hover:text-accent hover:decoration-bronze-600 transition-colors';
   const closeClass =
-    'font-label text-[11px] lowercase tracking-[0.08em] underline underline-offset-[5px] decoration-[0.5px] decoration-wood-400/40 text-ink-faint hover:text-ink-soft hover:decoration-wood-600 transition-colors';
+    'font-label text-label lowercase tracking-[0.08em] underline underline-offset-[5px] decoration-[0.5px] decoration-wood-400/40 text-ink-faint hover:text-ink-soft hover:decoration-wood-600 transition-colors';
   const linkClassDark =
-    'font-label text-[11px] lowercase tracking-[0.08em] underline underline-offset-[5px] decoration-[0.5px] decoration-[#c8b084]/40 text-[#c8b084] hover:text-[#e8d9b0] hover:decoration-[#e8d9b0] transition-colors';
+    'font-label text-label lowercase tracking-[0.08em] underline underline-offset-[5px] decoration-[0.5px] decoration-[#c8b084]/40 text-[#c8b084] hover:text-[#e8d9b0] hover:decoration-[#e8d9b0] transition-colors';
   const closeClassDark =
-    'font-label text-[11px] lowercase tracking-[0.08em] underline underline-offset-[5px] decoration-[0.5px] decoration-[#8a7a5c]/40 text-[#8a7a5c] hover:text-[#c8b084] hover:decoration-[#c8b084] transition-colors';
+    'font-label text-label lowercase tracking-[0.08em] underline underline-offset-[5px] decoration-[0.5px] decoration-[#8a7a5c]/40 text-[#8a7a5c] hover:text-[#c8b084] hover:decoration-[#c8b084] transition-colors';
 
   return (
     <li
@@ -470,7 +470,7 @@ const WallRecord: React.FC<{
                 <span className="block font-display text-[18px] text-ink truncate">
                   {card.title}
                 </span>
-                <span className="block font-label text-[10px] uppercase tracking-[0.18em] text-accent">
+                <span className="block font-label text-label uppercase tracking-[0.18em] text-accent">
                   {ledgerStatusLine(card)}
                 </span>
               </span>
@@ -493,7 +493,7 @@ const WallRecord: React.FC<{
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-center gap-2">
                   <p className="font-display text-2xl text-ink-soft">{card.title}</p>
-                  <p className="font-label text-[11px] uppercase tracking-[0.16em] text-ink-faint">
+                  <p className="font-label text-label uppercase tracking-[0.16em] text-ink-faint">
                     {card.norm === 'seeking'
                       ? 'seeking ground'
                       : 'waiting for a dream'}
@@ -542,7 +542,7 @@ const WallRecord: React.FC<{
                   {card.title}
                 </span>
                 {details && (
-                  <span className="block font-label text-[10px] uppercase tracking-[0.18em] text-[#c8b084] truncate">
+                  <span className="block font-label text-label uppercase tracking-[0.16em] leading-snug text-[#c8b084] text-balance">
                     {details}
                   </span>
                 )}
@@ -827,7 +827,7 @@ const TheWall: React.FC<Props> = ({ cards, onSelectOnGlobe }) => {
             aria-label="How close you stand to the wall"
             className="flex items-center gap-2.5 ml-auto"
           >
-            <span className="font-label text-[10px] uppercase tracking-[0.2em] text-ink-faint">
+            <span className="font-label text-label uppercase tracking-[0.2em] text-ink-faint">
               stand
             </span>
             {(['near', 'mid', 'far'] as const).map((d) => (

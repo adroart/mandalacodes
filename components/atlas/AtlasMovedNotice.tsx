@@ -70,7 +70,7 @@ const AtlasMovedNotice: React.FC<AtlasMovedNoticeProps> = ({
       <a
         href={boundary.destination}
         rel="noopener"
-        className={`inline-block mt-5 min-h-[44px] font-label text-[11px] uppercase tracking-[0.18em] font-semibold transition-colors ${t.link}`}
+        className={`inline-block mt-5 min-h-[44px] font-label text-label uppercase tracking-[0.18em] font-semibold transition-colors ${t.link}`}
         style={t.linkStyle}
       >
         {ATLAS_BOUNDARY_LINK_LABEL} &rarr;
