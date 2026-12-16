@@ -374,7 +374,7 @@
    resets its buttons with an inline `all: unset`, so the ring needs !important. */
 .oe-root button:focus-visible,
 .oe-root a:focus-visible{
-  outline:2px solid var(--accent,#8a744e) !important;
+  outline:2px solid var(--accent) !important;
   outline-offset:3px !important;
   border-radius:var(--radius-control);
 }

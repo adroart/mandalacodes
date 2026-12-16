@@ -53,7 +53,7 @@ const OracleProfile: React.FC = () => {
 
   return (
     // The form is one column, so the page centres to the column until there is a chart to spread out.
-    <div className="min-h-screen pb-24 px-[var(--page-gutter)] mx-auto pt-[calc(var(--nav-height)+3rem)] sm:pt-[calc(var(--nav-height)+4rem)]" style={{ maxWidth: showForm ? '760px' : '1560px' }}>
+    <div className="min-h-screen pb-24 px-6 mx-auto pt-[calc(var(--nav-height)+3rem)] sm:pt-[calc(var(--nav-height)+4rem)]" style={{ maxWidth: showForm ? '760px' : '1560px' }}>
       {fromCard && (
         <Link to={`/universal-language/${fromCard}`} className="btn btn-quiet -ml-1 mb-6">← Back to card {fromCard}</Link>
       )}
