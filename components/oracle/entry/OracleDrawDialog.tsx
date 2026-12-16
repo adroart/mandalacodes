@@ -4,6 +4,7 @@ import { ALL_CARDS, CARD_BY_NUMBER, type OracleCard } from '../../../data/oracle
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import { castFree, castFromValues, type CastResult, type CoinValue } from '../../../utils/ichingCasting';
 import { hexagramLineBooleans } from '../HexagramGlyph';
+import { ulCardImageUrl } from '../../../utils/universalLanguage';
 import './OracleDrawDialog.css';
 
 // Names come from the same manuscripts as the deck. The ring follows the old
@@ -326,7 +327,11 @@ function CastFigure({ card, cast, destination = false, label, upperChanges, lowe
   const bits = hexagramLineBooleans(card.iching.upper_trigram.symbol, card.iching.lower_trigram.symbol);
   const start = destination ? 1120 : 0;
   return <figure className="oracle-draw-cast-figure" data-phase={destination ? 'next' : 'current'} aria-label={label}>
-    <h3 className="oracle-draw-rise" style={{ animationDelay: `${start}ms` }}>{card.card_name}</h3>
+    {/* The card arrives as itself: its artwork beside its name. */}
+    <div className="oracle-draw-card-head oracle-draw-rise" style={{ animationDelay: `${start}ms` }}>
+      <img className="oracle-draw-card-art" src={ulCardImageUrl(card.number, 192)} alt="" width={96} height={96} decoding="async" />
+      <h3>{card.card_name}</h3>
+    </div>
     <div className="oracle-draw-figure-body">
       <span className="oracle-draw-cast-glyph" aria-hidden="true">
         {bits.map((yang, index) => {

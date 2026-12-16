@@ -465,7 +465,7 @@ test('keeps the reading action bar fixed at the bottom', async ({ page }) => {
     ['family', '/family'],
     ['forme', '/profile'],
     ['deck', '/universal-language'],
-    ['piece', 'https://adrianrasmussen.com/creations/UL-119?from=mandalacodes&card=22'],
+    ['piece', '/piece/UL-119'],
     ['share', '#share'],
   ] as const) {
     const action = footer.locator(`[data-bar-tab="${tab}"]`);
