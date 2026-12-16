@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ALL_CARDS, CARD_BY_NUMBER, type OracleCard } from '../../../data/oracleData';
+import { INDEX_CARDS as ALL_CARDS, INDEX_BY_NUMBER as CARD_BY_NUMBER, type OracleIndexCard as OracleCard } from '../../../data/oracleIndex';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import { castFree, castFromValues, type CastResult, type CoinValue } from '../../../utils/ichingCasting';
 import { hexagramLineBooleans } from '../HexagramGlyph';

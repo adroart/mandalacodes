@@ -18,7 +18,7 @@
  * present moment is turning into.
  */
 
-import { ALL_CARDS } from '../data/oracleData';
+import { INDEX_CARDS as ALL_CARDS } from '../data/oracleIndex';
 
 /** Trigram line patterns, top-to-bottom. true = yang (solid). */
 const TRIGRAM_LINES: Record<string, readonly [boolean, boolean, boolean]> = {

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { yearsEnergy } from '../../lib/astrology/today';
-import { CARD_BY_NUMBER } from '../../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../../data/oracleIndex';
 import { ulCardImageUrl } from '../../utils/universalLanguage';
 import './ul-energy-panel.css';
 

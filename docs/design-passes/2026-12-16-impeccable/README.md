@@ -16,6 +16,10 @@ Impeccable 4.13.16 (pbakaus/impeccable). Critique of the deck home, the card rea
 | 10 | The intention wall said "0 intentions left so far" with nowhere to go; the 404 had two buttons to the same page | The empty wall explains that intentions live inside a piece and links to the Atlas; the 404 offers the deck and the Atlas | [10](10-wall.jpg), [11](11-404.jpg) |
 | 11 | Two `main` landmarks on home and profile, no h1 on the gateway or the phone Atlas, and the desktop reading slid text in even with reduced motion | One main per page, both headings added, sections shown at once under reduced motion | |
 
+## Batch 2: speed
+
+The home page downloaded every card's full text (the 1 MB oracle data chunk) only to draw the grid and run the draw. A light index (`data/oracle-index.json`, 20 KB: number, name, element, hexagram and trigram names, Gene Key names) is now written beside the corpus by `scripts/build-oracle-corpus.ts`, a unit test keeps it equal to the full data, and the grid, the draw, the today and year panels and the shared hexagram helpers read it. Production build, /universal-language: JavaScript downloaded 3.02 MB before, 2.01 MB after; the full card text now loads only on a card.
+
 ## Detector, before and after
 
 | Scan | Before | After |
@@ -29,5 +33,4 @@ What remains is mostly the deliberate uppercase label above headings (DESIGN.md'
 
 ## Not done in this pass
 
-- The home page still downloads all 64 card texts (about 1 MB) because the grid, the draw and several shared helpers import the full oracle data. Splitting out a small index is the next batch.
 - Two places named "the wall" (the Atlas's artwork grid and the intention wall) is a naming choice for Adrian.
