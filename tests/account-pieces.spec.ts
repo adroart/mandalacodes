@@ -125,7 +125,7 @@ test.describe('/account/pieces', () => {
     await expect(worksLink).toBeVisible();
     await expect(worksLink).toHaveAttribute(
       'href',
-      '/api/auth/handoff?next=%2Fcreations%2Fmultidimensional-art%2Funiversal-language',
+      'https://adrianrasmussen.com/creations/multidimensional-art/universal-language',
     );
 
     await assertFourStandardChecks(page, consoleErrors);
