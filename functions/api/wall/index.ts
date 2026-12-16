@@ -18,12 +18,47 @@ import {
   publicWall,
   type VisitorIntention,
 } from '../../../utils/visitorIntentions';
+import { FULL_ARCHIVE } from '../../../data/mockData';
 import { checkRateLimit, clientIp, tooManyRequests } from '../_lib/rate-limit.js';
 import { isKnownPiece, json, mutateWall, readWall, type WallEnv } from './_store';
 
 interface WallContext {
   request: Request;
   env: WallEnv;
+  waitUntil?: (p: Promise<unknown>) => void;
+}
+
+const ADMIN_URL = 'https://mandalacodes.com/admin/atlas';
+
+/** Tell the owner a new intention arrived. Never throws, never needs the
+ *  visitor's email or IP. Silent when mail is not configured. */
+async function notifyOwner(env: WallEnv, entry: VisitorIntention): Promise<void> {
+  try {
+    if (!env.RESEND_API_KEY) return;
+    const to = (env.WALL_NOTIFY_EMAIL || env.ADMIN_EMAILS || '').split(',')[0]?.trim();
+    if (!to) return;
+    const piece = FULL_ARCHIVE.find((a) => a.id === entry.pieceId)?.title ?? entry.pieceId;
+    const lines = [
+      `Piece: ${piece}`,
+      `Intention: ${entry.text}`,
+      ...(entry.name ? [`Name: ${entry.name}`] : []),
+      `Date: ${entry.createdAt}`,
+      '',
+      `Hide it, if needed: ${ADMIN_URL}`,
+    ];
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: `Mandala Codes <${env.RESEND_FROM_EMAIL || 'noreply@mandalacodes.com'}>`,
+        to: [to],
+        subject: 'New intention on the wall',
+        text: lines.join('\n'),
+      }),
+    });
+  } catch {
+    /* the post must never fail because of mail */
+  }
 }
 
 export async function onRequestGet({ request, env }: WallContext): Promise<Response> {
@@ -36,7 +71,7 @@ export async function onRequestGet({ request, env }: WallContext): Promise<Respo
   return json({ ok: true, intentions: publicWall(all, pieceId) });
 }
 
-export async function onRequestPost({ request, env }: WallContext): Promise<Response> {
+export async function onRequestPost({ request, env, waitUntil }: WallContext): Promise<Response> {
   const bucket = env.ORACLE_PRIVATE;
   if (!bucket) return json({ ok: false, error: 'The wall is resting. Please try later.' }, 503);
 
@@ -107,6 +142,9 @@ export async function onRequestPost({ request, env }: WallContext): Promise<Resp
     result: entry,
   }));
   if (outcome instanceof Response) return outcome;
+  const mail = notifyOwner(env, outcome.result);
+  if (waitUntil) waitUntil(mail);
+  else await mail;
   const { id, createdAt, text, name, instagram } = outcome.result;
   return json(
     {

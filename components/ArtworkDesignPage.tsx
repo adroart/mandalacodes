@@ -23,7 +23,7 @@ export default function ArtworkDesignPage({ art }: { art: Artwork }) {
           <p className="font-label text-label uppercase tracking-[var(--tracking-caps)] text-ink-muted">{art.series} · {art.id}</p>
           <h1 className="font-display text-page-title leading-tight mt-2">{art.title}</h1>
           <p className="font-reading text-body leading-relaxed text-ink-soft mt-4">Made by hand by Adrian Rasmussen. This page shows the artwork design. Each physical piece made from it carries its own public code and Piece Record.</p>
-          <a className="btn btn-primary btn-block mt-6" href={artDesignHref(art.id, art.cardNumber)}>View the sculpture and inquire</a>
+          <a className="btn btn-primary btn-block mt-6" href={artDesignHref(art.id, art.cardNumber)}>See the artwork</a>
           {/* The ways onward from a piece, one line each: its card, its place on
               the globe, and the words people leave in it. */}
           <nav aria-label="This piece" className="mt-6 border-t border-line">

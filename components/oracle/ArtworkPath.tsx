@@ -68,7 +68,7 @@ export default function ArtworkPath({ cardNumber, cardName, piece, imageUrl, pal
           <li>
             <a className="artwork-path__step is-primary" href={artDesignHref(piece.id, cardNumber)} target="_blank" rel="noopener noreferrer">
               <span className="artwork-path__count" aria-hidden="true">1</span>
-              <span className="artwork-path__words"><strong>See the artwork</strong><span>Photographs, sizes and how to make it yours, on adrianrasmussen.com</span></span>
+              <span className="artwork-path__words"><strong>See the artwork</strong><span>Photographs of the piece</span></span>
               <span className="artwork-path__go" aria-hidden="true">↗</span>
             </a>
           </li>

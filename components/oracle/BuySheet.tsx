@@ -4,8 +4,6 @@ import { artDesignHref } from '../../lib/atlas/artSite';
 import type { Artwork } from '../../data/mockData';
 import { ulCardArtFloatsFree } from '../../utils/universalLanguage';
 
-const ART_SITE = 'https://adrianrasmussen.com';
-
 export const BuySheet: React.FC<{
   open: boolean;
   onClose: () => void;
@@ -30,14 +28,13 @@ export const BuySheet: React.FC<{
   if (!open) return null;
 
   const pieceHref = piece ? artDesignHref(piece.id, cardNumber) : null;
-  const inquireHref = `${ART_SITE}/inquire`;
 
   return (
     <div
       className="fixed inset-0 z-[180] flex items-end sm:items-center justify-center"
       role="dialog"
       aria-modal="true"
-      aria-label={`Acquire ${cardName}`}
+      aria-label={cardName}
     >
       <button
         type="button"
@@ -104,10 +101,7 @@ export const BuySheet: React.FC<{
                 <div className="px-5 py-4 flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="font-reading text-[17px] text-ink group-hover:text-link leading-tight">
-                      View the sculpture
-                    </p>
-                    <p className="font-label text-label uppercase tracking-[0.22em] text-ink-faint mt-1.5">
-                      On adrianrasmussen.com · Acquire or commission
+                      See the artwork
                     </p>
                   </div>
                   <span className="font-reading text-[20px] text-bronze-500 group-hover:text-link" aria-hidden="true">↗</span>
@@ -115,17 +109,6 @@ export const BuySheet: React.FC<{
               </a>
             </div>
           )}
-
-          <div className="mt-6 pt-5 border-t border-line-strong/40">
-            <a
-              href={inquireHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-label text-label uppercase tracking-[0.22em] text-accent hover:text-bronze-500 font-semibold transition-colors"
-            >
-              Commission a custom piece ↗
-            </a>
-          </div>
         </div>
       </div>
       <style>{`

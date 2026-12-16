@@ -36,6 +36,9 @@ export interface WallBucket {
 
 export interface WallEnv extends CanonicalAtlasEnv, AuthEnv {
   ORACLE_PRIVATE?: WallBucket;
+  RESEND_API_KEY?: string;
+  RESEND_FROM_EMAIL?: string;
+  WALL_NOTIFY_EMAIL?: string;
 }
 
 export function json(body: unknown, status = 200): Response {
