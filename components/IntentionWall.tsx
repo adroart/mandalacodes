@@ -384,7 +384,7 @@ const IntentionWall: React.FC = () => {
               className="field mt-5 w-full"
             />
             {/* Spam trap: hidden from people, tempting to bots. */}
-            <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
+            <div aria-hidden="true" className="sr-only">
               <input
                 type="text"
                 name="website"
