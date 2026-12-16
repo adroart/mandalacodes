@@ -37,6 +37,7 @@ What remains is mostly the deliberate uppercase label above headings (DESIGN.md'
 
 ## Batch 3: Adrian's notes on the draw (2026-12-16)
 
-- The draw result guides someone who knows nothing, with no jargon, and leaves the art's reveal to the card's opening. A changing throw says it shows two moments: the first card is the situation now, the gold lines are the part already in motion, and as they turn into their opposites they make the second card, where this is heading. Then: "Start with card 1, then read card 2." Each card is labelled Read first / Read next and Where you are now / Where it is heading. A steady throw says there is one card, to read as the answer. ([14](14-draw-changing.jpg), [15](15-draw-steady.jpg))
+- The draw result is short and plain, and leaves the art's reveal to the card's opening. A changing throw: "The gold line is moving. It shows where you are now, and where you're moving to." Two cards side by side, labelled Where you are and Where you're moving to. A steady throw: "No lines are moving. This one card is your answer." ([14](14-draw-changing.jpg), [15](15-draw-steady.jpg))
+- Most people open one card and forget the other, so a card opened from a changing throw shows "From your throw" above its message: both cards, the one you are on marked, the other one tap away. Steady throws and cards opened any other way show nothing. ([16](16-throw-path.jpg))
 - The card's opening ("Tap to begin") stays after a draw. A version that skipped it was rejected: "This is the wow part."
 - "At the studio in Bali" on the wall and the registry is now a pin with "Bali" and an "Available" mark. Screen readers hear "In Bali, available". ([18](18-wall-cards.jpg))

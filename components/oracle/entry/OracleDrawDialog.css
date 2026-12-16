@@ -123,9 +123,6 @@
 .oracle-draw-explain { display:flex; flex-direction:column; align-items:center; text-align:center; }
 .oracle-draw-explain h3 { font-size:clamp(2rem,7.5vw,2.5rem); font-weight:400; line-height:var(--text-page-title--line-height); letter-spacing:.005em; }
 .oracle-draw-explain p { margin:var(--space-4) auto 0; max-width:32ch; font-family:var(--font-reading); font-size:var(--text-base); line-height:var(--text-body--line-height); color:var(--ink2); text-wrap:pretty; }
-.oracle-draw-explain p + p { margin-top:var(--space-3); }
-.oracle-draw-explain .oracle-draw-howto { font-family:var(--font-display); font-size:var(--text-lg); color:var(--accent); }
-.oracle-draw-cast-figure figcaption .oracle-draw-meaning { margin-top:var(--space-2); font-family:var(--font-reading); font-size:var(--text-base); letter-spacing:0; text-transform:none; color:var(--ink2); }
 .oracle-draw-explain strong { font-weight:400; color:var(--accent); }
 .oracle-draw-turn { display:flex; align-items:center; gap:var(--space-3); margin-top:var(--space-4); }
 .oracle-draw-turn .oracle-draw-bar { width:var(--space-7); height:.35rem; }
@@ -135,7 +132,7 @@
 .oracle-draw-cast-result[data-changing=true] .oracle-draw-pair { grid-template-columns:minmax(0,1fr) var(--space-6) minmax(0,1fr); align-items:stretch; gap:var(--space-2); }
 .oracle-draw-cast-figure { display:flex; flex-direction:column; align-items:center; width:100%; min-width:0; margin:0; text-align:center; }
 .oracle-draw-step { display:flex; flex-direction:column; align-items:center; gap:var(--space-2); margin:0; font-size:var(--text-label); letter-spacing:var(--tracking-caps); text-transform:uppercase; color:var(--ink3); }
-.oracle-draw-step em { display:flex; align-items:flex-start; justify-content:center; min-height:2.6em; font-style:normal; letter-spacing:.12em; line-height:var(--text-label--line-height); }
+.oracle-draw-step em { display:flex; align-items:flex-end; justify-content:center; min-height:2.6em; font-style:normal; letter-spacing:.12em; line-height:var(--text-label--line-height); }
 .oracle-draw-step > span { display:inline-grid; place-items:center; width:1.75rem; aspect-ratio:1; border-radius:50%; border:1px solid currentColor; font-family:var(--font-display); font-size:var(--text-base); letter-spacing:0; text-transform:none; font-variant-numeric:tabular-nums; }
 .oracle-draw-cast-figure[data-phase=current] .oracle-draw-step { color:var(--accent); }
 .oracle-draw-cast-glyph { display:flex; flex-direction:column; gap:.55rem; width:min(100%,6.5rem); margin-top:var(--space-5); }
@@ -264,7 +261,6 @@
   .oracle-draw-explain h3 { font-size:var(--text-card-title); }
   .oracle-draw-turn { margin-top:var(--space-2); }
   .oracle-draw-explain p { margin-top:var(--space-2); font-size:var(--text-sm); }
-  .oracle-draw-explain .oracle-draw-howto { font-size:var(--text-base); }
   .oracle-draw-pair { margin-top:var(--space-4); padding-top:var(--space-4); }
   .oracle-draw-step { flex-direction:row; }
   .oracle-draw-step em { min-height:0; }
@@ -274,6 +270,5 @@
   .oracle-draw-cast-figure figcaption { margin-top:var(--space-3); margin-bottom:var(--space-3); }
   .oracle-draw-cast-figure h4 { font-size:var(--text-xl); }
   .oracle-draw-cast-result[data-changing=false] .oracle-draw-cast-figure h4 { font-size:calc(var(--text-xl) * 1.3); }
-  .oracle-draw-cast-figure figcaption .oracle-draw-meaning { margin-top:var(--space-1); font-size:var(--text-sm); }
   .oracle-draw-arrow { margin-top:calc(var(--space-7) + var(--space-3)); }
 }

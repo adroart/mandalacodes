@@ -306,25 +306,20 @@ function HandStage({ values, onTap, onEnter, onUndo }: { values: CoinValue[]; on
 function DrawCastResult({ card, changed, cast, onOpen }: { card: OracleCard; changed: OracleCard | null; cast: CastResult; onOpen: Props['onOpen'] }) {
   const moving = cast.movingPositions;
   const count = moving.length;
-  const which = count === 1 ? `Line ${moving[0]}` : `Lines ${moving.slice(0, -1).join(', ')} and ${moving[count - 1]}`;
   return <section className="oracle-draw-cast-result" aria-label="Your hexagram" tabIndex={-1} data-changing={changed ? 'true' : 'false'}>
     {/* Plain words first: what happened, and what to do with it. */}
     <header className="oracle-draw-explain oracle-draw-rise">
       <h3>{changed ? 'Your card is changing' : 'Your card is steady'}</h3>
       {changed && <LineTurn yang={!!cast.lines[moving[0] - 1]?.yang} />}
-      {changed ? <>
-        <p>Your throw shows two moments. The first card is your situation as it is now. The gold {count === 1 ? 'line is' : 'lines are'} the part already in motion, and as {count === 1 ? 'it turns' : 'they turn'} into {count === 1 ? 'its opposite' : 'their opposites'}, {count === 1 ? 'it makes' : 'they make'} the second card: where this is heading.</p>
-        <p className="oracle-draw-howto">Start with card 1, then read card 2.</p>
-      </> : <>
-        <p>Nothing in your throw is in motion, so there is one card, and it speaks to your situation as it is now.</p>
-        <p className="oracle-draw-howto">Open it and read it as your answer.</p>
-      </>}
+      <p>{changed
+        ? `The gold ${count === 1 ? 'line is' : 'lines are'} moving. ${count === 1 ? 'It shows' : 'They show'} where you are now, and where you’re moving to.`
+        : 'No lines are moving. This one card is your answer.'}</p>
     </header>
     <div className="oracle-draw-pair">
       <CastFigure card={card} cast={cast} step={changed ? 1 : 0} label="Your throw" onOpen={() => onOpen(card.number, cast)} />
       {changed && <>
         <span className="oracle-draw-arrow oracle-draw-rise" style={{ animationDelay: '900ms' }} aria-hidden="true" />
-        <CastFigure card={changed} cast={cast} step={2} destination label="Changes to" onOpen={() => onOpen(changed.number)} />
+        <CastFigure card={changed} cast={cast} step={2} destination label="Changes to" onOpen={() => onOpen(changed.number, cast)} />
       </>}
     </div>
   </section>;
@@ -346,10 +341,9 @@ function LineTurn({ yang }: { yang: boolean }) {
 function CastFigure({ card, cast, destination = false, step, label, onOpen }: { card: OracleCard; cast: CastResult; destination?: boolean; step: 0 | 1 | 2; label: string; onOpen: () => void }) {
   const bits = hexagramLineBooleans(card.iching.upper_trigram.symbol, card.iching.lower_trigram.symbol);
   const start = destination ? 1120 : 120;
-  const role = step === 0 ? 'Your answer' : step === 1 ? 'Read first' : 'Read next';
-  const meaning = step === 2 ? 'Where it is heading' : 'Where you are now';
+  const role = step === 0 ? 'Your answer' : step === 1 ? 'Where you are' : 'Where you’re moving to';
   return <figure className="oracle-draw-cast-figure" data-phase={destination ? 'next' : 'current'} aria-label={label}>
-    <p className="oracle-draw-step oracle-draw-rise" style={{ animationDelay: `${start}ms` }}>{step ? <span>{step}</span> : null}<em>{role}</em></p>
+    <p className="oracle-draw-step oracle-draw-rise" style={{ animationDelay: `${start}ms` }}><em>{role}</em></p>
     <span className="oracle-draw-cast-glyph" aria-hidden="true">
       {bits.map((yang, index) => {
         const line = cast.lines[5 - index];
@@ -362,7 +356,6 @@ function CastFigure({ card, cast, destination = false, step, label, onOpen }: { 
     </span>
     <figcaption className="oracle-draw-rise" style={{ animationDelay: `${start + 300}ms` }}>
       <h4>{card.card_name}</h4>
-      <p className="oracle-draw-meaning">{meaning}</p>
       <p>Card {card.number}</p>
     </figcaption>
     <button type="button" className={`${destination ? 'oracle-draw-secondary' : 'oracle-draw-primary'} oracle-draw-rise`} style={{ animationDelay: `${start + 480}ms` }} aria-label={`Open card ${card.number}`} onClick={onOpen}>Open card {card.number}</button>

@@ -67,6 +67,14 @@ for (const moving of [false, true]) {
       await expect(page.getByRole('button', { name: 'Throw the coins', exact: true })).toHaveCount(0);
       await expect(page.getByText('Your throw', { exact: true })).toBeVisible();
       if (moving) await expect(page.getByText('The lines in motion', { exact: true })).toBeVisible();
+      if (moving) {
+        // The card keeps the other card of the throw in reach, both ways.
+        const path = page.getByRole('navigation', { name: 'Your throw' });
+        await expect(path.getByText('Where you are', { exact: true })).toBeVisible();
+        await path.getByRole('link', { name: /Where you’re moving to/ }).click();
+        await expect(page).toHaveURL(/\/universal-language\/1$/);
+        await expect(page.getByRole('navigation', { name: 'Your throw' }).getByRole('link', { name: /Where you are/ })).toBeVisible();
+      }
     }
   });
 }
@@ -95,8 +103,8 @@ test('the 40 to 54 cast fits as a connected pair on a phone', async ({ page }) =
   await dialog.getByRole('button', { name: 'Throw the coins', exact: true }).click();
   await expect(dialog.getByRole('figure', { name: 'Your throw' }).getByRole('button', { name: 'Open card 40', exact: true })).toBeVisible();
   await expect(dialog.getByRole('figure', { name: 'Changes to' }).getByRole('button', { name: 'Open card 54', exact: true })).toBeVisible();
-  await expect(dialog.getByRole('figure', { name: 'Your throw' })).toContainText('Where you are now');
-  await expect(dialog.getByRole('figure', { name: 'Changes to' })).toContainText('Where it is heading');
+  await expect(dialog.getByRole('figure', { name: 'Your throw' })).toContainText('Where you are');
+  await expect(dialog.getByRole('figure', { name: 'Changes to' })).toContainText('Where you’re moving to');
   await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeInViewport();
   await page.screenshot({ path: `test-results/oracle-draw-paired-${test.info().project.name}.png` });
 });
@@ -280,7 +288,7 @@ test('own coins: six throws build the card from the bottom and open it with its 
   for (const heads of [2, 3, 1, 1, 2, 1]) await enter(heads);
   await expect(dialog.getByRole('figure', { name: 'Your throw' }).getByRole('button', { name: 'Open card 50', exact: true })).toBeVisible();
   await expect(dialog.getByRole('figure', { name: 'Changes to' }).getByRole('button', { name: 'Open card 56', exact: true })).toBeVisible();
-  await expect(dialog.getByText('Start with card 1, then read card 2.', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('The gold line is moving.', { exact: false })).toBeVisible();
   await dialog.getByRole('button', { name: 'Open card 50' }).click();
   await expect(page).toHaveURL(/\/universal-language\/50$/);
 });
