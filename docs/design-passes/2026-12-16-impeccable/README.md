@@ -37,6 +37,6 @@ What remains is mostly the deliberate uppercase label above headings (DESIGN.md'
 
 ## Batch 3: Adrian's notes on the draw (2026-12-16)
 
-- The draw result is the reveal, not the reading (Adrian: "It's not where the things are read. It's bringing people into the reading."). Each card arrives as its artwork with the lines you threw beside it; the changing lines pulse on the first card and turn over on the card it becomes. No reading text is added. ([14](14-draw-reveal.jpg), [15](15-draw-changing.jpg))
+- The draw result explains itself instead of using jargon, and leaves the art's reveal to the card's opening. It says in plain words whether the card is steady or changing, shows one line turning into its opposite, and numbers the two cards in the order to read them: 1, where you are; 2, where it is heading. The changing lines glow gold on both. ([14](14-draw-changing.jpg), [15](15-draw-steady.jpg))
 - The card's opening ("Tap to begin") stays after a draw. A version that skipped it was rejected: "This is the wow part."
 - "At the studio in Bali" on the wall and the registry is now a pin with "Bali" and an "Available" mark. Screen readers hear "In Bali, available". ([18](18-wall-cards.jpg))
