@@ -25,6 +25,7 @@ import { useProfile } from '../../../lib/profile/context';
 import { useAccount } from '../../../lib/account/useAccount';
 import { signOut } from '../../../lib/account/authClient';
 import { POSITION_KEYS, PROFILE_POSITIONS } from '../../../data/profilePositions';
+import type { ProfileSequence } from '../../../lib/astrology/types';
 import { LAUNCH_FLAGS } from '../../../launchFlags';
 import { todaysEnergy, yearsEnergy } from '../../../lib/astrology/today';
 import { OracleEntryHost, type EntryCard, type EntryAdapter } from './generated/OracleEntry.host';
@@ -101,12 +102,9 @@ const Overlay: React.FC<{ onClose: () => void; width: string; children: React.Re
   </div>;
 };
 
-/* A word in a deck tile's number slot: the number goes silent and the word
-   takes its line, so every row keeps the same height. */
-function numberWord(cell: string, word: string, ink: string): string {
-  return `${cell} [data-oe="cardnum"]{font-size:0 !important;letter-spacing:0 !important;color:var(${ink}) !important}
-${cell} [data-oe="cardnum"]::before{content:${JSON.stringify(word)};font-size:var(--oe-word);letter-spacing:var(--oe-word-track);text-transform:uppercase}`;
-}
+/* One deck cell, and a CSS string for a word it carries. */
+const deckCell = (n: number) => `.oe-root [data-oe="ichgrid"] [data-oe-num="${n}"]`;
+const cssWord = (word: string) => JSON.stringify(word);
 
 const OracleEntryPage: React.FC = () => {
   const navigate = useNavigate();
@@ -246,47 +244,51 @@ const OracleEntryPage: React.FC = () => {
     warmOracleForOffline();
   }, []);
 
-  /* Your cards say what they are in the number's own place ("Life's Work",
-     "Pearl"), in their family's ink, so the grid stays a perfect grid and each
-     glow names itself. A card holding two positions shows the first; screen
-     readers hear all of them through the tile's label. */
-  const chartCss = useMemo(() => {
-    if (!LAUNCH_FLAGS.hologeneticProfile || !profile) return '';
-    const seen = new Set<number>();
-    const out: string[] = [];
+  /* Your birthday cards, card by card. A card holding two positions is one
+     cell: its first position names it and "+1" says there is more. Screen
+     readers hear every position through the tile's label. */
+  const birthCells = useMemo(() => {
+    const cells = new Map<number, { sequence: ProfileSequence; labels: string[]; prime: boolean }>();
+    if (!LAUNCH_FLAGS.hologeneticProfile || !profile) return cells;
     for (const pos of PROFILE_POSITIONS) {
       const gate = profile.computed[pos.key]?.gate;
-      if (!gate || seen.has(gate)) continue;
-      seen.add(gate);
-      const cell = `.oe-root [data-oe="ichgrid"] [data-oe-num="${gate}"]`;
-      out.push(`${cell}{--oe-family:var(--seq-${pos.sequence})}`, numberWord(cell, pos.label, `--seq-${pos.sequence}`));
+      if (!gate) continue;
+      const cell = cells.get(gate) ?? { sequence: pos.sequence, labels: [], prime: false };
+      cell.labels.push(pos.label);
+      if (pos.key === 'lifesWork') cell.prime = true;
+      cells.set(gate, cell);
     }
-    return out.join('\n');
+    return cells;
   }, [profile]);
 
-  /* Today and this year are lit where they sit in the deck, with their word
-     in the number's place, so the day's energy is found in the field itself. The numbers
-     change daily, so the rules are written here; the two inks (--dayInk,
-     --yearInk) are theme tokens in OracleEntry.scoped.css. Written after the
-     chart rules, so Today wins when it is also one of your cards. */
-  const dayCss = useMemo(() => {
+  /* What each lit cell carries, as custom properties; OracleEntry.scoped.css
+     draws them. A birthday card keeps the plate's own colour: a brighter
+     glyph and its word at the foot, with only a breath of its family's ink in
+     the word (Adrian, 2026-12-16: strong colours here "look trashy" and lose
+     the site's feeling). Today and This year get a gold ring and their word
+     in the top corner, so a card that is both keeps both (before, "This year"
+     replaced the birthday word outright). */
+  const deckCss = useMemo(() => {
+    const out: string[] = [];
+    for (const [n, cell] of birthCells) {
+      const word = cell.labels[0] + (cell.labels.length > 1 ? ` +${cell.labels.length - 1}` : '');
+      out.push(`${deckCell(n)}{--oe-family:var(--seq-${cell.sequence});--oe-role:${cssWord(word)}${cell.prime ? ';--oe-ring-w:1px' : ''}}`);
+    }
     const today = todaysEnergy().gate;
     const year = yearsEnergy().gate;
-    const rules = (n: number, ink: string, label: string, glow: boolean) => {
-      const cell = `.oe-root [data-oe="ichgrid"] [data-oe-num="${n}"]`;
-      return `${cell}{--ink3:var(${ink})}
-${cell} [data-oe="cardnum"]{color:var(${ink}) !important}
-${glow ? `${cell} dc-import{filter:drop-shadow(0 0 10px color-mix(in oklab,var(${ink}) 45%,transparent))}` : ''}
-${numberWord(cell, label, ink)}`;
+    const sky = (n: number, ink: string, label: string, width: string) => {
+      const yours = birthCells.has(n);
+      return `${deckCell(n)}{--oe-when:${cssWord(label)};--oe-when-ink:var(${ink});--oe-ring:var(${ink});--oe-ring-w:${width}${yours ? '' : `;--ink3:var(${ink})`}}`;
     };
-    return rules(today, '--dayInk', 'Today', true) + (year === today ? '' : `\n${rules(year, '--yearInk', 'This year', false)}`);
-  }, []);
+    out.push(sky(today, '--dayInk', 'Today', '2px'));
+    if (year !== today) out.push(sky(year, '--yearInk', 'This year', '1px'));
+    return out.join('\n');
+  }, [birthCells]);
 
   return (
     <div ref={rootRef} className="oe-root pt-[var(--nav-height)]">
       <style>{HEX_BACK_CSS}</style>
-      <style>{chartCss}</style>
-      <style>{dayCss}</style>
+      <style>{deckCss}</style>
       <OracleEntryHost
         adapter={adapter}
         theme={isDarkMode ? 'dark' : 'light'}

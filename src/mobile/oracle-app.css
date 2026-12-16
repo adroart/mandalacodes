@@ -48,15 +48,13 @@ body { overscroll-behavior-y: none; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=energyband] span[style*="15px"] { white-space:normal !important; font-size:17px !important; line-height:1.15 !important; min-height:40px; display:flex; align-items:center; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=birthbtn] { min-height:48px; padding:12px; border-radius:8px; font-size:13px; letter-spacing:.1em; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=birthsub] { margin-top:7px; font-size:14px; line-height:1.4; }
-.oracle-app-shell[data-app-page=deck] .oe-root [data-oe=ichgrid] { padding-top:16px !important; row-gap:14px !important; animation:none !important; }
-.oracle-app-shell[data-app-page=deck] .oe-root [data-oe=cardnum] { font-size:15px; }
+.oracle-app-shell[data-app-page=deck] .oe-root [data-oe=ichgrid] { animation:none !important; }
 /* Explicit faces avoid WebKit painting the hidden artwork through the 3D back. */
 .oracle-app-shell .oe-root [data-oe=ichgrid] [style*="preserve-3d"] { transform:none !important; }
 .oracle-app-shell .oe-root [data-oe=ichgrid] [style*="preserve-3d"] > span { transform:none !important; }
 .oracle-app-shell .oe-root [data-oe=ichgrid] [style*="preserve-3d"] > span:last-child { visibility:hidden; }
 .oracle-app-shell .oe-root [data-oe=ichgrid] [style*="preserve-3d"][style*="rotateY(180deg)"] > span:first-child { visibility:hidden; }
 .oracle-app-shell .oe-root [data-oe=ichgrid] [style*="preserve-3d"][style*="rotateY(180deg)"] > span:last-child { visibility:visible; }
-.oracle-app-shell[data-app-page=deck] .oe-root [data-oe=ichgrid] button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:8px; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=ichgrid] [data-oe-num] > div { min-height:44px; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=ichgrid] [data-oe-num] > div button { min-height:44px; min-width:44px; }
 .oracle-app-shell[data-app-page=deck] .oe-root > [data-theme] > footer { margin-top:28px !important; padding:20px 18px calc(24px + env(safe-area-inset-bottom)) !important; }

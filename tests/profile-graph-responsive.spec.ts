@@ -64,19 +64,36 @@ test('profile introduction leads with birth details and explains the chart in on
   }
 });
 
-test('desktop profile balances the chart between connected path and detail rails', async ({ page }) => {
+test('desktop profile: the chart and its list are one selection, and a row opens to its reading', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 880, 'desktop layout only');
   await buildProfile(page);
 
-  const work = page.locator('.pg__work');
-  const columns = await work.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' '));
-  expect(columns[0]).toBe(columns[2]);
+  // One list of the eleven, closed by default: nothing to read until asked.
+  const list = page.locator('.pg__list-view');
+  await expect(list.locator('.pg__row')).toHaveCount(11);
+  await expect(list.locator('.pg__row-more')).toHaveCount(0);
 
-  await expect(page.locator('.pg__rail--path')).toBeVisible();
-  await expect(page.locator('.pg__rail--detail')).toBeVisible();
-  await expect(page.locator('.pg__rail--detail').getByRole('button', { name: 'Activation' })).toBeVisible();
+  // A sequence heading says what it is in plain words and lights its spheres.
+  const venus = list.getByRole('button', { name: /Venus Sequence/ });
+  await expect(venus).toContainText('How you love and relate.');
+  await venus.click();
+  await expect(venus).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.locator('.pg__node.in-seq').count()).toBe(4);
 
-  await page.locator('.pg__rail--path').getByRole('button', { name: /Evolution/ }).click();
-  await expect(page.locator('.pg__rail--detail').getByRole('heading', { name: 'Evolution' })).toBeVisible();
-  await expect(page.locator('.pg__rail--detail')).toContainText('The contrast that shapes you');
+  // Choosing a sphere opens that row, with the card and line in words and the
+  // three Gene Keys words labelled.
+  await page.getByRole('button', { name: /^Evolution, gate/ }).click();
+  const row = list.locator('[data-pg-row="evolution"]');
+  await expect(row.locator('.pg__row')).toHaveAttribute('aria-expanded', 'true');
+  await expect(row).toContainText('The contrast that shapes you');
+  await expect(row.locator('.pg__detail-key')).toContainText(/Card \d+, line \d/);
+  await expect(row.locator('.pg__detail-triad dt')).toHaveText(['Shadow', 'Gift', 'Siddhi']);
+  await expect(list.locator('.pg__row-more')).toHaveCount(1);
+
+  // Choosing a row lights its sphere, and a connection moves the selection.
+  await list.locator('[data-pg-row="radiance"] .pg__row').click();
+  await expect(page.locator('.pg__node.is-sel')).toHaveCount(1);
+  await list.locator('[data-pg-row="radiance"] .pg__connections button').first().click();
+  await expect(list.locator('[data-pg-row="radiance"] .pg__row')).toHaveAttribute('aria-expanded', 'false');
+  await expect(list.locator('.pg__row-more')).toHaveCount(1);
 });
