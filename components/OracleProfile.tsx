@@ -62,7 +62,8 @@ const OracleProfile: React.FC = () => {
           <h1
             style={{
               fontFamily: 'var(--font-display)',
-              fontSize: 36,
+              fontSize: 'clamp(1.75rem, 6.5vw, 2.25rem)',
+              lineHeight: 1.1,
               color: 'var(--color-wood-900)',
               margin: 0,
             }}

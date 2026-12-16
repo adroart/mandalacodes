@@ -61,6 +61,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
   // transient highlight (mouse/keyboard). filter = which sequence is focused.
   const [selected, setSelected] = useState<ProfileKey | null>(null);
   const [hovered, setHovered] = useState<ProfileKey | null>(null);
+  const [fromList, setFromList] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -182,9 +183,10 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
 
   // Choosing a sphere opens its row in the list; bring that row into view.
   useEffect(() => {
-    if (!selected || NATIVE) return;
-    wrapRef.current?.querySelector(`[data-pg-row="${selected}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [selected, NATIVE]);
+    if (!selected) return;
+    const target = NATIVE && !fromList ? '.pg__canvas' : `[data-pg-row="${selected}"]`;
+    wrapRef.current?.querySelector(target)?.scrollIntoView({ block: NATIVE && !fromList ? 'start' : 'nearest', behavior: 'smooth' });
+  }, [selected, NATIVE, fromList]);
 
   const pos = (k: ProfileKey) => {
     const m = POSITIONS_BY_KEY[k];
@@ -349,8 +351,8 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
                     onMouseLeave={() => setHovered((c) => (c === meta.key ? null : c))}
                     onFocus={() => setHovered(meta.key)}
                     onBlur={() => setHovered((c) => (c === meta.key ? null : c))}
-                    onClick={guard(() => open(meta.key))}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(meta.key); } }}
+                    onClick={guard(() => { setFromList(false); open(meta.key); })}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFromList(false); open(meta.key); } }}
                   >
                     {NATIVE_BUILD && <circle r={44} fill="transparent" className="pg__hit" />}
                     <circle r={R} className="pg__circle" style={{ stroke: SEQUENCE_INK[seqs[0]] }} />
@@ -360,7 +362,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
                       <circle r={R} className="pg__circle-2" transform="rotate(-90)"
                         strokeDasharray={`${Math.PI * R} ${Math.PI * R}`} style={{ stroke: SEQUENCE_INK[seqs[1]] }} />
                     )}
-                    <text className="pg__gate" fontSize={NATIVE ? 26 : 17} y={NATIVE ? 9 : 6}>{gl.gate}.{gl.line}</text>
+                    <text className="pg__gate" fontSize={NATIVE ? 24 : 17} y={NATIVE ? 8 : 6}>{gl.gate}.{gl.line}</text>
                   </g>
                 </g>
               );
@@ -378,7 +380,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
 
         {/* On a phone the chart fills the screen, so the sphere you tap is
             read in a sheet beside it instead of far below in the list. */}
-        {NATIVE && selected && (
+        {NATIVE && selected && !fromList && (
           <aside className="pg__detail is-open" role="region" aria-label="Selected Birthday position" aria-live="polite">
             <div className="pg__detail-head">
               <div>
@@ -410,7 +412,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
                   const gl = profile[meta.key];
                   if (!gl) return null;
                   const card = CARD_BY_NUMBER.get(gl.gate);
-                  const isOpen = !NATIVE && selected === meta.key;
+                  const isOpen = (!NATIVE || fromList) && selected === meta.key;
                   const on = selected === meta.key || hovered === meta.key;
                   return (
                     <li key={meta.key} className={`pg__item${isOpen ? ' is-open' : ''}${on ? ' is-on' : ''}`} data-pg-row={meta.key}>
@@ -418,7 +420,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
                         type="button"
                         className="pg__row"
                         aria-expanded={isOpen}
-                        onClick={() => open(meta.key)}
+                        onClick={() => { setFromList(true); open(meta.key); }}
                         onMouseEnter={() => setHovered(meta.key)}
                         onMouseLeave={() => setHovered((c) => (c === meta.key ? null : c))}
                       >
@@ -488,13 +490,12 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
         .pg__node.is-sel .pg__gate { fill: var(--color-action-ink); }
         .pg__orb:focus-visible .pg__circle { stroke-width: 3.5; }
         .pg__gate { fill: var(--color-wood-900); font-family: var(--font-display); font-weight: 600; letter-spacing: 0.02em; text-anchor: middle; pointer-events: none; font-variant-numeric: lining-nums tabular-nums; }
-        .pg--phone .pg__gate { font-family: var(--font-ui); letter-spacing: 0; }
         .pg__label-fo { overflow: visible; pointer-events: none; }
         .pg__label { display: flex; height: 100%; justify-content: center; align-items: center; }
         .pg__label.is-left { justify-content: flex-start; }
         .pg__label.is-right { justify-content: flex-end; }
         .pg__name { display: inline-block; font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--color-wood-900); white-space: nowrap; text-shadow: 0 0 3px var(--color-paper-50), 0 0 6px var(--color-paper-50), 0 0 9px var(--color-paper-50); }
-        .pg--phone .pg__name { font-size: 26px; }
+        .pg--phone .pg__name { font-size: 24px; }
         .pg__node.is-sel .pg__name { color: var(--color-bronze-600); }
 
         /* ── the list: three quiet headings, eleven rows, hairlines only ── */
@@ -539,12 +540,20 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
         .pg__detail-name { font-family: var(--font-display); font-size: var(--text-section-heading); font-weight: 500; line-height: var(--type-5-leading); color: var(--color-wood-900); margin: 0; }
         .pg__detail-close { flex: none; min-block-size: var(--control-h); border: 0; background: transparent; cursor: pointer; font-family: var(--font-ui); font-size: var(--text-caption); color: var(--color-wood-700); }
 
-        .pg--phone .pg__detail { position: fixed; z-index: 75; inset: auto 0 0 0; max-block-size: 46dvh; overflow: auto; border-inline: 0; border-bottom: 0; box-shadow: var(--shadow-overlay); }
+        .pg--phone .pg__detail { position: fixed; z-index: 75; inset: auto 0 0 0; max-block-size: 40dvh; overflow: auto; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-4); border-inline: 0; border-bottom: 0; border-top-color: var(--color-bronze-400); }
+        .pg--phone .pg__detail .pg__detail-name { font-size: var(--text-card-title); line-height: var(--type-4-leading); }
+        .pg--phone .pg__detail .pg__detail-role { font-size: var(--text-caption); line-height: var(--type-2-leading); }
+        .pg--phone .pg__canvas { scroll-margin-top: calc(var(--nav-height, 0px) + var(--space-2)); }
 
         @media (max-width: 879px) {
           .pg__connections button, .pg__detail-open { min-block-size: var(--control-h); }
-          .pg__row { grid-template-columns: auto minmax(0, 1fr) auto; }
-          .pg__row-art { display: none; }
+          .pg__connections > div { gap: 0 var(--space-4); }
+          .pg__row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "dot name gate" ". art art"; row-gap: 0; align-content: center; padding-block: var(--space-2); }
+          .pg__row-dot { grid-area: dot; }
+          .pg__row-name { grid-area: name; }
+          .pg__row-gate { grid-area: gate; }
+          .pg__row-art { grid-area: art; }
+          .pg__zoom { justify-content: center; }
         }
 
         @media (min-width: 880px) {
