@@ -54,7 +54,7 @@ const CityListHUD: React.FC<CityListHUDProps> = ({
 
   const Label: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <p
-      className="font-label text-[10px] uppercase tracking-[0.2em] mb-1.5"
+      className="font-label text-label uppercase tracking-[0.2em] mb-1.5"
       style={{ color: 'rgba(196,170,124,0.65)' }}
     >
       {children}
@@ -128,7 +128,7 @@ const CityListHUD: React.FC<CityListHUDProps> = ({
                     {title}
                   </span>
                   <span
-                    className="ml-2 font-label text-[10px] uppercase tracking-[0.18em]"
+                    className="ml-2 font-label text-label uppercase tracking-[0.18em]"
                     style={{ color: 'rgba(196,170,124,0.7)' }}
                   >
                     · {statusWord(m.status)}
@@ -150,7 +150,7 @@ const CityListHUD: React.FC<CityListHUDProps> = ({
       <button
         type="button"
         onClick={onRelease}
-        className="absolute top-2.5 right-2.5 font-label text-[10px] uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors px-2 py-1"
+        className="absolute top-2.5 right-2.5 font-label text-label uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors px-2 py-1"
       >
         return
       </button>

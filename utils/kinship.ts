@@ -10,7 +10,7 @@
  * pinned to the same phi/theta the globe is animating.
  */
 
-import { CARD_BY_NUMBER } from '../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../data/oracleIndex';
 import { ulCardNumber } from './universalLanguage';
 import type { Artwork, CityCentroid, PublicAtlasState } from '../types';
 

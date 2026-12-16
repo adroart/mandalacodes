@@ -30,6 +30,9 @@ export const CAMERA_FAR_DIST = 7.6;
 /** Auto-rotation, radians per second (cobe used 0.005/frame ≈ 0.3/s). */
 export const ROTATION_SPEED = 0.3;
 
+/** How far, in radians, the globe sways either side of a single resting place. */
+const HOME_SWAY = 0.32;
+
 /** Selection tween duration, ms: matches the cobe globe. */
 export const SELECT_ANIM_MS = 800;
 
@@ -186,6 +189,10 @@ export interface Rig {
       so an opening flare fires beside a light on the same beat as its marker.
       Empty until the opening is scheduled; empty in reduced motion. */
   ignition: Map<string, number>;
+  /** While every light rests in one place (the studio, before the first keeper),
+      the idle motion sways around it instead of turning it out of view. */
+  home: { phi: number; theta: number } | null;
+  homeClock: number;
 }
 
 /** Read the visitor's reduced-motion preference. Safe when matchMedia is
@@ -215,6 +222,8 @@ export function createRig(lowTier: boolean): Rig {
     ringHoverTarget: false,
     ringHover: 0,
     ignition: new Map(),
+    home: null,
+    homeClock: 0,
   };
 }
 
@@ -234,6 +243,14 @@ export function stepRig(rig: Rig, deltaSeconds: number): void {
     // back down as it arrives: sin(π·t) is 0 at both ends, peaks midway.
     if (tween.dollyAmp) rig.travelDolly = tween.dollyAmp * Math.sin(Math.PI * t);
     if (t >= 1) rig.tween = null;
+  } else if (rig.home && !rig.paused) {
+    // One place holds every light: sway gently around it and ease back to it
+    // after a drag, so the visitor never faces an empty earth.
+    if (!rig.reducedMotion) rig.homeClock += deltaSeconds;
+    const wantPhi = rig.home.phi + HOME_SWAY * Math.sin(rig.homeClock * 0.22);
+    const k = 1 - Math.exp(-Math.max(0, deltaSeconds) * 1.2);
+    rig.phi += Math.atan2(Math.sin(wantPhi - rig.phi), Math.cos(wantPhi - rig.phi)) * k;
+    rig.theta += (rig.home.theta - rig.theta) * k;
   } else if (!rig.paused && !rig.reducedMotion) {
     // Reduced motion holds the world still: no idle drift.
     rig.phi += ROTATION_SPEED * deltaSeconds;

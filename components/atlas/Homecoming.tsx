@@ -57,7 +57,7 @@ const cityInputOverride =
   '!bg-transparent !border-0 !border-b !border-line-strong !px-0 !text-ink placeholder:!text-wood-400 focus:!outline-none focus:!border-bronze-700 !rounded-none';
 
 const labelClass =
-  'block font-label text-[11px] uppercase tracking-[0.22em] font-semibold mb-3';
+  'block font-label text-label uppercase tracking-[0.22em] font-semibold mb-3';
 
 const Homecoming: React.FC = () => {
   const { isLoaded, isSignedIn, fetchAuthed } = useAccount();
@@ -159,7 +159,7 @@ const Homecoming: React.FC = () => {
             </p>
             <Link
               to="/atlas"
-              className="font-label text-[11px] uppercase tracking-[0.22em] font-semibold text-link transition-colors"
+              className="font-label text-label uppercase tracking-[0.22em] font-semibold text-link transition-colors"
             >
               return to the world
             </Link>

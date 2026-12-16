@@ -5,6 +5,7 @@ import { CARD_BY_NUMBER } from '../data/oracleData';
 import { HexagramSVG, hexagramLineBooleans } from './oracle/HexagramGlyph';
 import { astrologyGlyph, hebrewLetterGlyph, tarotNumeral } from '../utils/relationsDiagram';
 import { getSynthesis, type CardSynthesis } from '../data/synthesisData';
+import ThrowPath from './oracle/reading/ThrowPath';
 import { getParsedCard, mapIching, type MdIchingLine } from '../data/cardMarkdown';
 import { HEXAGRAM_CHINESE } from '../data/hexagramChinese';
 import { ulCardImageUrl, ulCardPublicId } from '../utils/universalLanguage';
@@ -287,6 +288,7 @@ const UniversalLanguageCard: React.FC = () => {
           no chart yet asks the question, a chart with this code in it names
           the placement, a chart without it says nothing. */}
       <div className="eb-reading ul-chart-row" data-palette={palette}>
+        <ThrowPath cardNumber={card.number} cast={location.state?.oracleCast as CastResult | undefined} />
         {synthesis?.summary ? (
           <section className="ul-intro" aria-labelledby="ul-intro-heading">
             <h2 id="ul-intro-heading">Message at a glance</h2>

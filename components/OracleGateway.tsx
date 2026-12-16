@@ -187,16 +187,17 @@ const OracleGateway: React.FC = () => {
             pointerEvents: 'auto',
           }}
         >
-          <p style={{
+          <h1 style={{
             fontFamily: 'var(--font-brand)',
-            fontSize: '11px',
+            fontSize: 'var(--text-label)',
+            fontWeight: 'inherit',
             letterSpacing: '0.32em',
             color: 'var(--color-bronze-600)',
             textTransform: 'uppercase',
-            marginBottom: '28px',
+            margin: '0 0 28px',
           }}>
             Universal Language
-          </p>
+          </h1>
 
           <Link to="/universal-language" className="og-link">Get a Reading</Link>
           <Link to="/profile" className="og-link">Your Birth Chart</Link>

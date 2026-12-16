@@ -93,7 +93,7 @@ const RegistryLine: React.FC<{
     <div className={`py-3 ${COLUMNS}`}>
       {/* phone line one — sigil, then the work */}
       <span className="flex items-baseline gap-3 md:contents">
-        <span className="shrink-0 font-label text-[11px] uppercase tracking-[0.16em] text-ink-faint tabular-nums">
+        <span className="shrink-0 font-label text-label uppercase tracking-[0.16em] text-ink-faint tabular-nums">
           {row.sigil}
         </span>
         <span className="min-w-0 font-reading text-[15px] leading-snug text-ink md:truncate">
@@ -112,7 +112,7 @@ const RegistryLine: React.FC<{
         {/* On the wide table this cell IS the dream column, so it speaks only
             for a dreamless row. On a phone it always rides line two. */}
         <span
-          className={`font-label text-[11px] uppercase tracking-[0.14em] text-ink-faint ${
+          className={`font-label text-label uppercase tracking-[0.14em] text-ink-faint ${
             row.dream ? 'md:hidden' : ''
           }`}
         >
@@ -408,7 +408,7 @@ const TheRegistry: React.FC = () => {
                     reads stacked lines that name themselves. */}
                 <div
                   aria-hidden
-                  className={`hidden border-b border-line-strong/60 pb-2 font-label text-[11px] lowercase tracking-[0.1em] text-ink-faint ${COLUMNS}`}
+                  className={`hidden border-b border-line-strong/60 pb-2 font-label text-label lowercase tracking-[0.1em] text-ink-faint ${COLUMNS}`}
                 >
                   <span>sigil</span>
                   <span>work</span>
@@ -429,7 +429,7 @@ const TheRegistry: React.FC = () => {
             )}
 
             {generatedAt && (
-              <p className="mt-16 font-label text-[11px] uppercase tracking-[0.18em] text-ink-muted">
+              <p className="mt-16 font-label text-label uppercase tracking-[0.18em] text-ink-muted">
                 Last gathered{' '}
                 {new Date(generatedAt).toLocaleDateString(undefined, {
                   year: 'numeric',

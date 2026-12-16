@@ -55,7 +55,7 @@ export const BuySheet: React.FC<{
         </div>
 
         <div className="px-6 sm:px-8 pt-4 pb-6">
-          <p className="font-label text-[10px] uppercase tracking-[0.28em] text-ink-faint">Code {cardNumber}</p>
+          <p className="font-label text-label uppercase tracking-[0.28em] text-ink-faint">Code {cardNumber}</p>
           <h2 className="font-display text-[26px] leading-[1.15] text-ink mt-1">{cardName}</h2>
 
           <div className="mt-5 flex gap-4">
@@ -73,13 +73,13 @@ export const BuySheet: React.FC<{
             <div className="min-w-0 flex-1 space-y-2">
               {piece?.dimensions && (
                 <p className="font-reading text-[13px] text-ink-soft leading-[1.4]">
-                  <span className="font-label text-[10px] uppercase tracking-[0.18em] text-ink-faint">Dimensions</span>
+                  <span className="font-label text-label uppercase tracking-[0.18em] text-ink-faint">Dimensions</span>
                   <br />{piece.dimensions}
                 </p>
               )}
               {piece?.material && (
                 <p className="font-reading text-[13px] text-ink-soft leading-[1.4]">
-                  <span className="font-label text-[10px] uppercase tracking-[0.18em] text-ink-faint">Material</span>
+                  <span className="font-label text-label uppercase tracking-[0.18em] text-ink-faint">Material</span>
                   <br />{piece.material}
                 </p>
               )}
@@ -106,7 +106,7 @@ export const BuySheet: React.FC<{
                     <p className="font-reading text-[17px] text-ink group-hover:text-link leading-tight">
                       View the sculpture
                     </p>
-                    <p className="font-label text-[10px] uppercase tracking-[0.22em] text-ink-faint mt-1.5">
+                    <p className="font-label text-label uppercase tracking-[0.22em] text-ink-faint mt-1.5">
                       On adrianrasmussen.com · Acquire or commission
                     </p>
                   </div>
@@ -121,7 +121,7 @@ export const BuySheet: React.FC<{
               href={inquireHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-label text-[11px] uppercase tracking-[0.22em] text-accent hover:text-bronze-500 font-semibold transition-colors"
+              className="font-label text-label uppercase tracking-[0.22em] text-accent hover:text-bronze-500 font-semibold transition-colors"
             >
               Commission a custom piece ↗
             </a>

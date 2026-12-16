@@ -18,22 +18,22 @@ const NotFound: React.FC = () => {
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                     <Link
-                        to="/"
+                        to="/universal-language"
                         className="btn btn-primary"
                     >
-                        Go Home <ArrowRight size={14} />
+                        Open the deck <ArrowRight size={14} />
                     </Link>
                     <Link
-                        to="/universal-language"
+                        to="/atlas"
                         className="btn btn-secondary"
                     >
-                        Open the Deck
+                        Explore the Atlas
                     </Link>
                     <button
                         onClick={() => navigate(-1)}
                         className="btn btn-quiet"
                     >
-                        Go Back
+                        Go back
                     </button>
                 </div>
             </div>

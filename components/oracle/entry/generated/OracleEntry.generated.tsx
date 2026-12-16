@@ -112,6 +112,39 @@ export const OracleEntryMarkup: React.FC<{ vals: any }> = ({ vals }) => (
   <div style={{ maxWidth: "1180px", margin: "0 auto", padding: "clamp(14px,2vw,24px) 18px 0", display: "flex", flexDirection: "column", gap: "clamp(12px,1.5vw,20px)" } as unknown as React.CSSProperties}>
     <aside data-oe="rail" style={{ width: "100%", minWidth: "0" } as unknown as React.CSSProperties}>
       <div data-oe="railrow" style={{ display: "flex", flexDirection: "column", gap: "10px", maxWidth: "480px", margin: "0 auto" } as unknown as React.CSSProperties}>
+        <div data-oe="actionrow" style={{ display: "flex", gap: "8px", justifyContent: "center" } as unknown as React.CSSProperties}>
+          {(vals.actions ?? []).map((a: any, aIdx: number) => (
+            <React.Fragment key={aIdx}>
+              <button type="button" onClick={a.onClick} aria-label={a.aria} style={{ minWidth: "0", cursor: "pointer", fontFamily: "var(--font-ui)", fontSize: "10.5px", fontWeight: "700", letterSpacing: ".1em", textTransform: "uppercase", lineHeight: "1.2", padding: "12px 28px", borderRadius: "12px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", transition: "background .25s ease,border-color .25s ease,color .25s ease", background: `${a.bg ?? ""}`, border: `${a.border ?? ""}`, color: `${a.fg ?? ""}` } as unknown as React.CSSProperties}>
+              {a.label}
+              </button>
+            </React.Fragment>
+          ))}
+        </div>
+        <div data-oe="energyband" style={{ display: "flex", gap: "8px", width: "100%" } as unknown as React.CSSProperties}>
+          {(vals.energy ?? []).map((e: any, eIdx: number) => (
+            <React.Fragment key={eIdx}>
+              <button type="button" onClick={e.onOpen} aria-label={e.aria} style={{ display: "flex", alignItems: "center", gap: "11px", textAlign: "left", flex: "1 1 0", minWidth: "0", background: "var(--bg2,#fff)", border: "1px solid var(--line,#e3ddd1)", borderRadius: "12px", padding: "11px 13px", cursor: "pointer", transition: "border-color .25s ease,background .25s ease" } as unknown as React.CSSProperties}>
+                <span style={{ flexShrink: "0", width: "26px", height: "30px", display: "flex", alignItems: "center", justifyContent: "center" } as unknown as React.CSSProperties}>
+                  {vals.slots?.Hexagram ?? (<dc-import name="Hexagram" lines={e.lines} color="var(--accent,#8a744e)" hintSize="26px,30px" style={{ width: "100%", height: "100%" } as unknown as React.CSSProperties} />)}
+                </span>
+                <span style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "0" } as unknown as React.CSSProperties}>
+                  <span style={{ display: "flex", alignItems: "baseline", gap: "6px", minWidth: "0" } as unknown as React.CSSProperties}>
+                    <span style={{ fontFamily: "var(--font-ui)", fontSize: "8.5px", fontWeight: "700", letterSpacing: ".16em", textTransform: "uppercase", color: "var(--faint,#a89070)", lineHeight: "1", whiteSpace: "nowrap" } as unknown as React.CSSProperties}>
+                    {e.eyebrow}
+                    </span>
+                    <span style={{ fontFamily: "var(--font-ui)", fontSize: "8.5px", fontWeight: "700", letterSpacing: ".06em", color: "var(--accent,#8a744e)", lineHeight: "1", whiteSpace: "nowrap" } as unknown as React.CSSProperties}>
+                    {e.cardNum}
+                    </span>
+                  </span>
+                  <span style={{ fontFamily: "var(--font-display)", fontSize: "15px", fontWeight: "500", lineHeight: "1", color: "var(--ink,#262321)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } as unknown as React.CSSProperties}>
+                  {e.cardName}
+                  </span>
+                </span>
+              </button>
+            </React.Fragment>
+          ))}
+        </div>
         {(vals.inviteSlot) ? (
           <>
           {vals.inviteSlot}
@@ -147,42 +180,9 @@ export const OracleEntryMarkup: React.FC<{ vals: any }> = ({ vals }) => (
             </div>
           </>
         ) : null}
-        <div data-oe="energyband" style={{ display: "flex", gap: "8px", width: "100%" } as unknown as React.CSSProperties}>
-          {(vals.energy ?? []).map((e: any, eIdx: number) => (
-            <React.Fragment key={eIdx}>
-              <button type="button" onClick={e.onOpen} aria-label={e.aria} style={{ display: "flex", alignItems: "center", gap: "11px", textAlign: "left", flex: "1 1 0", minWidth: "0", background: "var(--bg2,#fff)", border: "1px solid var(--line,#e3ddd1)", borderRadius: "12px", padding: "11px 13px", cursor: "pointer", transition: "border-color .25s ease,background .25s ease" } as unknown as React.CSSProperties}>
-                <span style={{ flexShrink: "0", width: "26px", height: "30px", display: "flex", alignItems: "center", justifyContent: "center" } as unknown as React.CSSProperties}>
-                  {vals.slots?.Hexagram ?? (<dc-import name="Hexagram" lines={e.lines} color="var(--accent,#8a744e)" hintSize="26px,30px" style={{ width: "100%", height: "100%" } as unknown as React.CSSProperties} />)}
-                </span>
-                <span style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "0" } as unknown as React.CSSProperties}>
-                  <span style={{ display: "flex", alignItems: "baseline", gap: "6px", minWidth: "0" } as unknown as React.CSSProperties}>
-                    <span style={{ fontFamily: "var(--font-ui)", fontSize: "8.5px", fontWeight: "700", letterSpacing: ".16em", textTransform: "uppercase", color: "var(--faint,#a89070)", lineHeight: "1", whiteSpace: "nowrap" } as unknown as React.CSSProperties}>
-                    {e.eyebrow}
-                    </span>
-                    <span style={{ fontFamily: "var(--font-ui)", fontSize: "8.5px", fontWeight: "700", letterSpacing: ".06em", color: "var(--accent,#8a744e)", lineHeight: "1", whiteSpace: "nowrap" } as unknown as React.CSSProperties}>
-                    {e.cardNum}
-                    </span>
-                  </span>
-                  <span style={{ fontFamily: "var(--font-display)", fontSize: "15px", fontWeight: "500", lineHeight: "1", color: "var(--ink,#262321)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } as unknown as React.CSSProperties}>
-                  {e.cardName}
-                  </span>
-                </span>
-              </button>
-            </React.Fragment>
-          ))}
-        </div>
-        <div data-oe="actionrow" style={{ display: "flex", gap: "8px", justifyContent: "center" } as unknown as React.CSSProperties}>
-          {(vals.actions ?? []).map((a: any, aIdx: number) => (
-            <React.Fragment key={aIdx}>
-              <button type="button" onClick={a.onClick} aria-label={a.aria} style={{ minWidth: "0", cursor: "pointer", fontFamily: "var(--font-ui)", fontSize: "10.5px", fontWeight: "700", letterSpacing: ".1em", textTransform: "uppercase", lineHeight: "1.2", padding: "12px 28px", borderRadius: "12px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", transition: "background .25s ease,border-color .25s ease,color .25s ease", background: `${a.bg ?? ""}`, border: `${a.border ?? ""}`, color: `${a.fg ?? ""}` } as unknown as React.CSSProperties}>
-              {a.label}
-              </button>
-            </React.Fragment>
-          ))}
-        </div>
       </div>
     </aside>
-    <main style={{ width: "100%", minWidth: "0" } as unknown as React.CSSProperties}>
+    <div data-oe="field" style={{ width: "100%", minWidth: "0" } as unknown as React.CSSProperties}>
       {(vals.isIChing) ? (
         <>
           <div data-oe="ichgrid" style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: "clamp(22px,2.4vw,30px) clamp(8px,1.4vw,14px)", padding: "32px 0 8px" } as unknown as React.CSSProperties}>
@@ -261,7 +261,7 @@ export const OracleEntryMarkup: React.FC<{ vals: any }> = ({ vals }) => (
       <p style={{ fontFamily: "var(--font-reading)", fontSize: "13px", lineHeight: "1.7", color: "var(--ink3,#8a7a5e)", margin: "34px 0 0", maxWidth: "60ch" } as unknown as React.CSSProperties}>
       Each card carries a hexagram from the I Ching, a Gene Key, and a gate from Human Design. Nothing needs to be understood to speak with them.
       </p>
-    </main>
+    </div>
   </div>
   <footer style={{ borderTop: "1px solid var(--line,#e3ddd1)", marginTop: "clamp(40px,6vw,72px)" } as unknown as React.CSSProperties}>
     <div style={{ maxWidth: "1180px", margin: "0 auto", padding: "26px 18px", display: "flex", flexWrap: "wrap", gap: "14px", alignItems: "center", justifyContent: "space-between" } as unknown as React.CSSProperties}>

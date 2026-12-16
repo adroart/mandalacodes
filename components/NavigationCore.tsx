@@ -86,6 +86,7 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
   const wordmarkRef = useRef<HTMLAnchorElement>(null);
   const controlsRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { isDarkMode, toggleDarkMode } = useDarkMode();
 
   // Items actually shown, after the account-availability and signed-in gates.
@@ -267,9 +268,13 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
     document.body.style.overflow = 'hidden';
     const focusableSelector = 'button, [href], input, [tabindex]:not([tabindex="-1"])';
     const handleKeydown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setIsMobileMenuOpen(false); return; }
+      if (e.key === 'Escape') { setIsMobileMenuOpen(false); menuButtonRef.current?.focus(); return; }
       if (e.key !== 'Tab' || !mobileMenuRef.current) return;
-      const focusable = mobileMenuRef.current.querySelectorAll<HTMLElement>(focusableSelector);
+      // The loop holds the close button as well as the items, so Close is always reachable.
+      const focusable = [
+        ...(menuButtonRef.current ? [menuButtonRef.current] : []),
+        ...mobileMenuRef.current.querySelectorAll<HTMLElement>(focusableSelector),
+      ];
       if (focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -285,11 +290,6 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
       document.removeEventListener('keydown', handleKeydown);
     };
   }, [isMobileMenuOpen]);
-
-  const handleNavClick = (path: string) => {
-    navigate(path);
-    setIsMobileMenuOpen(false);
-  };
 
   const open = isMobileMenuOpen;
   // Truly opaque once scrolled or while the mobile sheet is open; translucent
@@ -369,12 +369,12 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
                   <span aria-hidden="true" className="h-3.5 w-px bg-wood-900/15" />
                 )}
                 {item.external ? (
-                  <a href={item.path} className={linkClass} tabIndex={menuFits ? undefined : -1}>
+                  <a href={item.path} className={linkClass} tabIndex={menuFits ? undefined : -1} aria-current={isNavActive(item.path) ? 'page' : undefined}>
                     {item.label}
                     {underline}
                   </a>
                 ) : (
-                  <LinkComponent to={item.path} className={linkClass} tabIndex={menuFits ? undefined : -1}>
+                  <LinkComponent to={item.path} className={linkClass} tabIndex={menuFits ? undefined : -1} aria-current={isNavActive(item.path) ? 'page' : undefined}>
                     {item.label}
                     {underline}
                   </LinkComponent>
@@ -404,6 +404,7 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
         </button>
 
         <button
+          ref={menuButtonRef}
           className={`${menuFits ? 'hidden' : 'flex'} order-5 shrink-0 text-ink hover:opacity-70 transition-opacity -mr-3 min-w-[44px] min-h-[44px] items-center justify-center`}
           onClick={() => setIsMobileMenuOpen(!open)}
           aria-expanded={open}
@@ -427,18 +428,22 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
             const itemClass = `text-caption font-label uppercase tracking-[0.2em] font-semibold transition-colors ${
               isNavActive(item.path) ? 'text-accent' : 'text-wood-800 hover:text-ink'
             }`;
+            const current = isNavActive(item.path) ? 'page' as const : undefined;
+            // Real links, so a long press can open one in a new tab.
             return item.external ? (
-              <a key={item.path} href={item.path} className={itemClass}>
+              <a key={item.path} href={item.path} className={itemClass} aria-current={current}>
                 {item.label}
               </a>
             ) : (
-              <button
+              <LinkComponent
                 key={item.path}
-                onClick={() => handleNavClick(item.path)}
+                to={item.path}
+                onClick={() => setIsMobileMenuOpen(false)}
                 className={itemClass}
+                aria-current={current}
               >
                 {item.label}
-              </button>
+              </LinkComponent>
             );
           })}
         </div>

@@ -60,10 +60,10 @@ const BookLightBand: React.FC<BookLightBandProps> = ({
       {/* Caption over the dark stage strip — atlas gold, legible in both site
           themes (the token is fixed, not theme-remapped). */}
       <div className="absolute inset-x-0 bottom-0 px-4 py-3 flex items-baseline gap-2 flex-wrap">
-        <span className="font-label text-[11px] uppercase tracking-[0.22em] text-atlas-gold font-semibold">
+        <span className="font-label text-label uppercase tracking-[0.22em] text-atlas-gold font-semibold">
           your light
         </span>
-        <span className="font-label text-[11px] uppercase tracking-[0.18em] text-atlas-gold/80">
+        <span className="font-label text-label uppercase tracking-[0.18em] text-atlas-gold/80">
           · placed in {cityName}
           {ordinal != null ? ` · Light ${ordinal}` : ''}
         </span>

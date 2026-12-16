@@ -123,7 +123,7 @@ export const LEDGER_STATE_OPTIONS: ReadonlyArray<{
   { value: 'waiting-someone', label: 'waiting for someone' },
   { value: 'location-unavailable', label: 'public location unavailable' },
   { value: 'waiting-dream', label: 'waiting for a dream' },
-  { value: 'at-studio', label: 'at the studio in Bali' },
+  { value: 'at-studio', label: 'in Bali, available' },
 ];
 
 /** The heading a state reads under when the ledger is grouped by state. Here
@@ -141,7 +141,7 @@ export function ledgerStateLabel(state: Exclude<LedgerStateFilter, 'all'>): stri
     case 'waiting-dream':
       return 'waiting for a dream';
     case 'at-studio':
-      return 'at the studio in Bali';
+      return 'in Bali, available';
   }
 }
 

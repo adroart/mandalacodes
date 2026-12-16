@@ -110,7 +110,7 @@ const RequestStewardship: React.FC<{
           <SignInTrigger>
             <button
               type="button"
-              className="font-label text-[11px] uppercase tracking-[0.18em] font-semibold text-link hover:text-accent transition-colors"
+              className="font-label text-label uppercase tracking-[0.18em] font-semibold text-link hover:text-accent transition-colors"
             >
               Sign in to request stewardship →
             </button>
@@ -128,7 +128,7 @@ const RequestStewardship: React.FC<{
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="font-label text-[11px] uppercase tracking-[0.18em] font-semibold text-link hover:text-accent transition-colors"
+              className="font-label text-label uppercase tracking-[0.18em] font-semibold text-link hover:text-accent transition-colors"
             >
               Request stewardship →
             </button>
@@ -137,7 +137,7 @@ const RequestStewardship: React.FC<{
           <div className="space-y-3">
             <label
               htmlFor="request-note"
-              className="block font-label text-[11px] uppercase tracking-[0.18em] text-ink-muted font-semibold"
+              className="block font-label text-label uppercase tracking-[0.18em] text-ink-muted font-semibold"
             >
               How did it come to you? (optional)
             </label>
@@ -172,7 +172,7 @@ const RequestStewardship: React.FC<{
         Holding a piece we do not know?{' '}
         <Link
           to="/atlas/homecoming"
-          className="font-label text-[11px] uppercase tracking-[0.18em] font-semibold text-link hover:text-accent transition-colors"
+          className="font-label text-label uppercase tracking-[0.18em] font-semibold text-link hover:text-accent transition-colors"
         >
           Bring it home →
         </Link>

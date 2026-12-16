@@ -69,7 +69,7 @@ const ArtworkPlate: React.FC<ArtworkPlateProps> = ({
       <div
         className={`absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center px-4 bg-[#151311] ${className}`}
       >
-        <span className="font-label text-[9px] uppercase tracking-[0.2em] text-bronze-400">
+        <span className="font-label text-label uppercase tracking-[0.2em] text-bronze-400">
           The plate
         </span>
         {fallbackTitle && (
@@ -85,7 +85,7 @@ const ArtworkPlate: React.FC<ArtworkPlateProps> = ({
     <div
       className={`w-full aspect-square flex flex-col items-center justify-center gap-3 text-center px-6 ${className}`}
     >
-      <span className="font-label text-[11px] uppercase tracking-[0.2em] text-ink-muted text-bronze-400">
+      <span className="font-label text-label uppercase tracking-[0.2em] text-ink-muted text-bronze-400">
         The plate
       </span>
       {fallbackTitle && (

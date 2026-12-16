@@ -1,5 +1,5 @@
 import React from 'react';
-import { CARD_BY_NUMBER } from '../../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../../data/oracleIndex';
 
 /* ─── Trigram / hexagram SVG — the one shared renderer ────────────────────
  * Pure vector, no Unicode emoji. Shared by the card page, the deck index,

@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ALL_CARDS, CARD_BY_NUMBER, type OracleCard } from '../../../data/oracleData';
+import { INDEX_CARDS as ALL_CARDS, INDEX_BY_NUMBER as CARD_BY_NUMBER, type OracleIndexCard as OracleCard } from '../../../data/oracleIndex';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import { castFree, castFromValues, type CastResult, type CoinValue } from '../../../utils/ichingCasting';
 import { hexagramLineBooleans } from '../HexagramGlyph';
+import { ulCardImageUrl } from '../../../utils/universalLanguage';
 import './OracleDrawDialog.css';
 
 // Names come from the same manuscripts as the deck. The ring follows the old
@@ -303,49 +304,61 @@ function HandStage({ values, onTap, onEnter, onUndo }: { values: CoinValue[]; on
 }
 
 function DrawCastResult({ card, changed, cast, onOpen }: { card: OracleCard; changed: OracleCard | null; cast: CastResult; onOpen: Props['onOpen'] }) {
-  const upperChanges = changed && card.iching.upper_trigram.symbol !== changed.iching.upper_trigram.symbol;
-  const lowerChanges = changed && card.iching.lower_trigram.symbol !== changed.iching.lower_trigram.symbol;
-  const describe = (side: 'upper' | 'lower') => `${plainTrigram(card.iching[`${side}_trigram`].name)} becomes ${plainTrigram(changed!.iching[`${side}_trigram`].name)} ${side === 'upper' ? 'above' : 'below'}.`;
-  const sameAboveAndBelow = upperChanges && lowerChanges && card.iching.upper_trigram.symbol === card.iching.lower_trigram.symbol && changed!.iching.upper_trigram.symbol === changed!.iching.lower_trigram.symbol;
-  const description = sameAboveAndBelow ? `${plainTrigram(card.iching.upper_trigram.name)} becomes ${plainTrigram(changed!.iching.upper_trigram.name)} above and below.` : changed ? [upperChanges && describe('upper'), lowerChanges && describe('lower')].filter(Boolean).join(' ') : 'No lines are changing, so this card stands on its own.';
   const moving = cast.movingPositions;
-  const movingText = !moving.length ? '' : moving.length === 1 ? `Line ${moving[0]} is changing.` : `Lines ${moving.slice(0, -1).join(', ')} and ${moving[moving.length - 1]} are changing.`;
-  return <section className="oracle-draw-cast-result" aria-label="Your hexagram" tabIndex={-1}>
+  const count = moving.length;
+  return <section className="oracle-draw-cast-result" aria-label="Your hexagram" tabIndex={-1} data-changing={changed ? 'true' : 'false'}>
+    {/* Plain words first: what happened, and what to do with it. */}
+    <header className="oracle-draw-explain oracle-draw-rise">
+      <h3>{changed ? 'Your card is changing' : 'Your card is steady'}</h3>
+      {changed && <LineTurn yang={!!cast.lines[moving[0] - 1]?.yang} />}
+      <p>{changed
+        ? `The gold ${count === 1 ? 'line is' : 'lines are'} moving. ${count === 1 ? 'It shows' : 'They show'} where you are now, and where you’re moving to.`
+        : 'No lines are moving. This one card is your answer.'}</p>
+    </header>
     <div className="oracle-draw-pair">
-      <CastFigure card={card} cast={cast} label="Your throw" upperChanges={!!upperChanges} lowerChanges={!!lowerChanges} onOpen={() => onOpen(card.number, cast)} />
-      {changed ? <>
-        <p className="oracle-draw-changing oracle-draw-rise" style={{ animationDelay: '980ms' }}><span>Changing</span><span><strong>{movingText}</strong> {description}</span></p>
-        <CastFigure card={changed} cast={cast} destination label="Changes to" upperChanges={!!upperChanges} lowerChanges={!!lowerChanges} onOpen={() => onOpen(changed.number)} />
-      </> : <p className="oracle-draw-changing is-still oracle-draw-rise" style={{ animationDelay: '700ms' }}>{description}</p>}
+      <CastFigure card={card} cast={cast} step={changed ? 1 : 0} label="Your throw" onOpen={() => onOpen(card.number, cast)} />
+      {changed && <>
+        <span className="oracle-draw-arrow oracle-draw-rise" style={{ animationDelay: '900ms' }} aria-hidden="true" />
+        <CastFigure card={changed} cast={cast} step={2} destination label="Changes to" onOpen={() => onOpen(changed.number, cast)} />
+      </>}
     </div>
-    <p className="oracle-draw-reading-guide oracle-draw-rise" style={{ animationDelay: changed ? '1800ms' : '860ms' }}>{changed ? 'The gold lines are changing. The first card is where you are now, the second is where it may be heading.' : 'This figure reflects your situation now. Begin with this card and explore what it brings into view.'}</p>
   </section>;
 }
 
-function CastFigure({ card, cast, destination = false, label, upperChanges, lowerChanges, onOpen }: { card: OracleCard; cast: CastResult; destination?: boolean; label: string; upperChanges: boolean; lowerChanges: boolean; onOpen: () => void }) {
+/** A single line turning into its opposite, drawn small beside the words that
+    explain it: broken becomes solid, or solid becomes broken. */
+function LineTurn({ yang }: { yang: boolean }) {
+  return <span className="oracle-draw-turn" aria-hidden="true">
+    <span className={`oracle-draw-bar is-placed is-moving ${yang ? '' : 'is-yin'}`}><span /><span /></span>
+    <span className="oracle-draw-turn-arrow" />
+    <span className={`oracle-draw-bar is-placed is-moving ${yang ? 'is-yin' : ''}`}><span /><span /></span>
+  </span>;
+}
+
+/** One card of the throw: its six lines, its name and what it means for you.
+    On the first card the changing lines pulse; on the card it becomes they
+    turn over, so the change is seen happening. */
+function CastFigure({ card, cast, destination = false, step, label, onOpen }: { card: OracleCard; cast: CastResult; destination?: boolean; step: 0 | 1 | 2; label: string; onOpen: () => void }) {
   const bits = hexagramLineBooleans(card.iching.upper_trigram.symbol, card.iching.lower_trigram.symbol);
-  const start = destination ? 1120 : 0;
+  const start = destination ? 1120 : 120;
+  const role = step === 0 ? 'Your answer' : step === 1 ? 'Where you are' : 'Where you’re moving to';
   return <figure className="oracle-draw-cast-figure" data-phase={destination ? 'next' : 'current'} aria-label={label}>
-    <h3 className="oracle-draw-rise" style={{ animationDelay: `${start}ms` }}>{card.card_name}</h3>
-    <div className="oracle-draw-figure-body">
-      <span className="oracle-draw-cast-glyph" aria-hidden="true">
-        {bits.map((yang, index) => {
-          const line = cast.lines[5 - index];
-          const fromBottom = 5 - index;
-          const delay = destination ? 1220 + fromBottom * 60 : 160 + fromBottom * 90;
-          const kind = line.moving ? (destination ? 'is-morph' : 'is-pulse') : '';
-          return <span key={index} className={`oracle-draw-bar is-placed oracle-draw-draw ${kind} ${line.moving ? 'is-moving' : ''} ${yang ? '' : 'is-yin'} ${destination && line.moving && !line.yang ? 'from-yin' : ''} ${destination && line.moving && line.yang ? 'from-yang' : ''}`}
-            style={{ animationDelay: line.moving ? `${delay}ms, ${delay + (destination ? 520 : 760)}ms` : `${delay}ms` }}><span /><span /></span>;
-        })}
-      </span>
-      <figcaption className="oracle-draw-rise" style={{ animationDelay: `${start + 320}ms` }}>
-        <p className="oracle-draw-position">{destination ? 'Moving to' : 'Currently at'}</p>
-        <p className="oracle-draw-hex-number"><span>Hexagram {card.number}</span><span> of 64</span></p>
-        <p className="oracle-draw-hex-name">{card.iching.hexagram_name}</p>
-        <p className="oracle-draw-elements"><span className={upperChanges ? 'does-change' : undefined}>{plainTrigram(card.iching.upper_trigram.name)}</span> over <span className={lowerChanges ? 'does-change' : undefined}>{plainTrigram(card.iching.lower_trigram.name)}</span></p>
-      </figcaption>
-    </div>
-    <button type="button" className={`${destination ? 'oracle-draw-secondary' : 'oracle-draw-primary'} oracle-draw-rise`} style={{ animationDelay: `${start + (destination ? 500 : 520)}ms` }} aria-label={`Open card ${card.number}`} onClick={onOpen}>Open card {card.number}</button>
+    <p className="oracle-draw-step oracle-draw-rise" style={{ animationDelay: `${start}ms` }}><em>{role}</em></p>
+    <span className="oracle-draw-cast-glyph" aria-hidden="true">
+      {bits.map((yang, index) => {
+        const line = cast.lines[5 - index];
+        const fromBottom = 5 - index;
+        const delay = destination ? 1220 + fromBottom * 60 : 160 + fromBottom * 90;
+        const kind = line.moving ? (destination ? 'is-morph' : 'is-pulse') : '';
+        return <span key={index} className={`oracle-draw-bar is-placed oracle-draw-draw ${kind} ${line.moving ? 'is-moving' : ''} ${yang ? '' : 'is-yin'} ${destination && line.moving && !line.yang ? 'from-yin' : ''} ${destination && line.moving && line.yang ? 'from-yang' : ''}`}
+          style={{ animationDelay: line.moving ? `${delay}ms, ${delay + (destination ? 520 : 760)}ms` : `${delay}ms` }}><span /><span /></span>;
+      })}
+    </span>
+    <figcaption className="oracle-draw-rise" style={{ animationDelay: `${start + 300}ms` }}>
+      <h4>{card.card_name}</h4>
+      <p>Card {card.number}</p>
+    </figcaption>
+    <button type="button" className={`${destination ? 'oracle-draw-secondary' : 'oracle-draw-primary'} oracle-draw-rise`} style={{ animationDelay: `${start + 480}ms` }} aria-label={`Open card ${card.number}`} onClick={onOpen}>Open card {card.number}</button>
   </figure>;
 }
 

@@ -185,7 +185,7 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
   );
   const Label: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <p
-      className="font-label text-[10px] uppercase tracking-[0.24em] mb-2.5"
+      className="font-label text-label uppercase tracking-[0.24em] mb-2.5"
       style={{ color: isOrigin ? 'rgba(156,170,135,0.75)' : BRONZE }}
     >
       {children}
@@ -297,7 +297,7 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
           <div className="flex flex-col gap-2.5">
             <Link
               to={bookHref}
-              className="font-label text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors"
+              className="font-label text-label uppercase tracking-[0.2em] font-semibold transition-colors"
               style={{ color: accent }}
             >
               Open this piece's book →
@@ -306,7 +306,7 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
               <Link
                 to={`/universal-language/${piece.cardNumber}`}
                 state={{ ritual: true }}
-                className="font-label text-[10px] uppercase tracking-[0.2em] font-semibold transition-colors"
+                className="font-label text-label uppercase tracking-[0.2em] font-semibold transition-colors"
                 style={{ color: accent }}
               >
                 Read Code {piece.cardNumber} →
@@ -319,7 +319,7 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
         <button
           type="button"
           onClick={onRelease}
-          className="absolute top-2.5 right-2.5 font-label text-[10px] uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors px-2 py-1"
+          className="absolute top-2.5 right-2.5 font-label text-label uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors px-2 py-1"
         >
           return
         </button>
@@ -340,7 +340,7 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
         <button
           type="button"
           onClick={onRelease}
-          className="absolute right-3 top-3 z-10 min-h-[44px] px-3 font-label text-[11px] uppercase tracking-[0.2em] border border-bronze-400/30 transition-colors hover:border-bronze-300"
+          className="absolute right-3 top-3 z-10 min-h-[44px] px-3 font-label text-label uppercase tracking-[0.2em] border border-bronze-400/30 transition-colors hover:border-bronze-300"
           style={{ color: PARCHMENT, backgroundColor: '#1c1712' }}
         >
           return
@@ -353,7 +353,7 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="block px-[26px] pt-[18px] font-label text-[10px] uppercase tracking-[0.2em] transition-colors hover:text-bronze-300"
+          className="block px-[26px] pt-[18px] font-label text-label uppercase tracking-[0.2em] transition-colors hover:text-bronze-300"
           style={{ color: BRONZE }}
         >
           ← the city

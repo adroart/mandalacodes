@@ -534,19 +534,19 @@ const StewardEdit: React.FC = () => {
             <button
               type="button"
               onClick={handleSignInSwitch}
-              className="text-left font-label text-[11px] uppercase tracking-[0.18em] font-semibold text-link hover:text-accent focus:outline-2 focus:outline-bronze-700 focus:outline-offset-2 transition-colors"
+              className="text-left font-label text-label uppercase tracking-[0.18em] font-semibold text-link hover:text-accent focus:outline-2 focus:outline-bronze-700 focus:outline-offset-2 transition-colors"
             >
               Claim with the email your piece was registered to →
             </button>
             <Link
               to="/atlas"
-              className="font-label text-[11px] uppercase tracking-[0.18em] font-semibold text-link hover:text-accent focus:outline-2 focus:outline-bronze-700 focus:outline-offset-2 transition-colors"
+              className="font-label text-label uppercase tracking-[0.18em] font-semibold text-link hover:text-accent focus:outline-2 focus:outline-bronze-700 focus:outline-offset-2 transition-colors"
             >
               Came to it another way? Request stewardship →
             </Link>
             <Link
               to="/atlas/homecoming"
-              className="font-label text-[11px] uppercase tracking-[0.18em] font-semibold text-link hover:text-accent focus:outline-2 focus:outline-bronze-700 focus:outline-offset-2 transition-colors"
+              className="font-label text-label uppercase tracking-[0.18em] font-semibold text-link hover:text-accent focus:outline-2 focus:outline-bronze-700 focus:outline-offset-2 transition-colors"
             >
               Holding a piece we do not know? Bring it home →
             </Link>
@@ -565,7 +565,7 @@ const StewardEdit: React.FC = () => {
           </p>
           <button
             onClick={() => navigate('/atlas/claim', { replace: true })}
-            className="font-label text-[11px] uppercase tracking-[0.2em] text-accent hover:text-bronze-800 focus:outline-2 focus:outline-bronze-700 focus:outline-offset-2 font-semibold"
+            className="font-label text-label uppercase tracking-[0.2em] text-accent hover:text-bronze-800 focus:outline-2 focus:outline-bronze-700 focus:outline-offset-2 font-semibold"
           >
             Return to claim
           </button>
@@ -599,7 +599,7 @@ const StewardEdit: React.FC = () => {
             form below always edits the selected piece. */}
         {entries.length > 1 && (
           <div className="mb-10">
-            <span className="block font-label text-[11px] uppercase tracking-[0.2em] text-ink-muted font-semibold mb-3">
+            <span className="block font-label text-label uppercase tracking-[0.2em] text-ink-muted font-semibold mb-3">
               Choose a piece
             </span>
             <div className="flex flex-wrap gap-2">
@@ -694,7 +694,7 @@ const StewardEdit: React.FC = () => {
           {/* The founding number. */}
           {publicOrdinal != null && (
             <div className="mt-7">
-              <p className="font-label text-[11px] uppercase tracking-[0.2em] text-accent mb-1">
+              <p className="font-label text-label uppercase tracking-[0.2em] text-accent mb-1">
                 Founding light
               </p>
               <p
@@ -722,7 +722,7 @@ const StewardEdit: React.FC = () => {
         <div className="mb-10">
           <label
             htmlFor="city-search-input"
-            className="block font-label text-[11px] uppercase tracking-[0.2em] text-ink-muted font-semibold mb-3"
+            className="block font-label text-label uppercase tracking-[0.2em] text-ink-muted font-semibold mb-3"
           >
             Place it
           </label>
@@ -751,7 +751,7 @@ const StewardEdit: React.FC = () => {
         {/* ═══ Chapter: Let it shine ═══
             Map presence, then the constellation of keepers beneath it. */}
         <div className="mb-10">
-          <span className="block font-label text-[11px] uppercase tracking-[0.2em] text-ink-muted font-semibold mb-3">
+          <span className="block font-label text-label uppercase tracking-[0.2em] text-ink-muted font-semibold mb-3">
             Let it shine
           </span>
           <Toggle
@@ -788,7 +788,7 @@ const StewardEdit: React.FC = () => {
               dream is public; otherwise a quiet note, since a signature would
               have nowhere to appear. */}
           <div className="mt-8 pt-8 border-t border-line-faint">
-            <span className="block font-label text-[11px] uppercase tracking-[0.2em] text-ink-muted font-semibold mb-2">
+            <span className="block font-label text-label uppercase tracking-[0.2em] text-ink-muted font-semibold mb-2">
               Sign your dream
             </span>
             {dreamIsPublic ? (
@@ -800,7 +800,7 @@ const StewardEdit: React.FC = () => {
                 </p>
                 <div className="space-y-4 mb-5">
                   <label className="block">
-                    <span className="block font-label text-[11px] uppercase tracking-[0.16em] text-ink-faint mb-1.5">
+                    <span className="block font-label text-label uppercase tracking-[0.16em] text-ink-faint mb-1.5">
                       name as it should appear
                     </span>
                     <input
@@ -814,7 +814,7 @@ const StewardEdit: React.FC = () => {
                     />
                   </label>
                   <label className="block">
-                    <span className="block font-label text-[11px] uppercase tracking-[0.16em] text-ink-faint mb-1.5">
+                    <span className="block font-label text-label uppercase tracking-[0.16em] text-ink-faint mb-1.5">
                       one link (https)
                     </span>
                     <input
@@ -847,7 +847,7 @@ const StewardEdit: React.FC = () => {
 
           {/* Chart presence — the constellation of keepers, under Let it shine */}
           <div className="mt-8 pt-8 border-t border-line-faint">
-            <span className="block font-label text-[11px] uppercase tracking-[0.2em] text-ink-muted font-semibold mb-2">
+            <span className="block font-label text-label uppercase tracking-[0.2em] text-ink-muted font-semibold mb-2">
               Join the constellation of keepers
             </span>
             <p className="font-display text-sm text-stone-600 mb-4">
@@ -871,7 +871,7 @@ const StewardEdit: React.FC = () => {
           {savedAt && (
             <span
               key={savedAt}
-              className="font-label text-[11px] uppercase tracking-[0.2em] text-accent font-semibold"
+              className="font-label text-label uppercase tracking-[0.2em] text-accent font-semibold"
               style={{ animation: 'fadeIn 0.2s ease-out' }}
             >
               Saved.

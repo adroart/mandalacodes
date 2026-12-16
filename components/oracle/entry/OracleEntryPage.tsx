@@ -11,7 +11,7 @@ import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react'
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDarkMode } from '../../../DarkModeContext';
-import { ALL_CARDS, CARD_BY_NUMBER, type OracleCard } from '../../../data/oracleData';
+import { INDEX_CARDS as ALL_CARDS, INDEX_BY_NUMBER as CARD_BY_NUMBER, type OracleIndexCard as OracleCard } from '../../../data/oracleIndex';
 import { ulCardImageUrl } from '../../../utils/universalLanguage';
 import {
   elementForCard,
