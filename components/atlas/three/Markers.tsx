@@ -23,9 +23,10 @@ import {
   latLngToVec3,
   useRig,
 } from './rig';
-import { markerEnergy, markerScale } from '../../../utils/gridLight';
+import { gridMarkerSize, markerEnergy } from '../../../utils/gridLight';
+import { orbitOffset } from '../../../utils/cityOrbit';
 
-const CAPACITY = 1024;
+const CAPACITY = 2048;
 const MARKER_LIFT = 1.012;
 const FADE_PER_SECOND = 2.2; // full fade in ~450ms
 
@@ -49,7 +50,9 @@ const VERT = /* glsl */ `
   attribute float aBright;
   attribute float aType;
   attribute float aEmber;
+  attribute vec2 aOffset;
   uniform float uPixelRatio;
+  uniform vec2 uViewport;
   uniform float uTime;
   uniform float uReduceMotion;
   varying vec3 vColor;
@@ -82,11 +85,17 @@ const VERT = /* glsl */ `
     // Your own stewarded piece sits a touch larger than its neighbors.
     float own = 1.0 + aOwned * 0.25;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    // aSize already carries the piece's marker size (its physical size and
-    // catalogue price) and the city count growth. aBright, the caretaker's
+    // aSize carries the piece's marker size (its physical size and catalogue
+    // price) and nothing else: a city never grows for its count. aBright, the caretaker's
     // feeding, never touches the size (Adrian's rulings G1, G2).
-    gl_PointSize = aSize * pulse * sel * flash * own * uPixelRatio * (4.9 / -mv.z);
+    float perspective = uPixelRatio * (4.9 / -mv.z);
+    gl_PointSize = aSize * pulse * sel * flash * own * perspective;
     gl_Position = projectionMatrix * mv;
+    // A city of several pieces: each light orbits the city's one point
+    // (ruling G30). aOffset is in light radii; one radius is a quarter of a
+    // resting placed light, so the orbit keeps its shape at every distance.
+    float radiusPx = 21.0 * 0.25 * perspective;
+    gl_Position.xy += aOffset * radiusPx * 2.0 / uViewport * gl_Position.w;
   }
 `;
 
@@ -225,6 +234,7 @@ export default function Markers({
     geo.setAttribute('aBright', new THREE.BufferAttribute(new Float32Array(CAPACITY), 1));
     geo.setAttribute('aType', new THREE.BufferAttribute(new Float32Array(CAPACITY), 1));
     geo.setAttribute('aEmber', new THREE.BufferAttribute(new Float32Array(CAPACITY), 1));
+    geo.setAttribute('aOffset', new THREE.BufferAttribute(new Float32Array(CAPACITY * 2), 2));
     geo.setDrawRange(0, 0);
     // Points have no real bounds; the cloud hugs the unit sphere.
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), GLOBE_RADIUS * 1.1);
@@ -239,6 +249,7 @@ export default function Markers({
         uniforms: {
           uTime: { value: 0 },
           uPixelRatio: { value: 1 },
+          uViewport: { value: new THREE.Vector2(1, 1) },
           uReduceMotion: { value: 0 },
         },
         transparent: true,
@@ -352,6 +363,7 @@ export default function Markers({
   useFrame(({ gl, clock }, delta) => {
     material.uniforms.uTime.value = clock.elapsedTime;
     material.uniforms.uPixelRatio.value = gl.getPixelRatio();
+    gl.getDrawingBufferSize(material.uniforms.uViewport.value as THREE.Vector2);
     material.uniforms.uReduceMotion.value = rig.reducedMotion ? 1 : 0;
 
     const list = listRef.current;
@@ -367,6 +379,8 @@ export default function Markers({
     const bright = geometry.getAttribute('aBright') as THREE.BufferAttribute;
     const typ = geometry.getAttribute('aType') as THREE.BufferAttribute;
     const ember = geometry.getAttribute('aEmber') as THREE.BufferAttribute;
+    const offset = geometry.getAttribute('aOffset') as THREE.BufferAttribute;
+    const orbitSeconds = rig.reducedMotion ? 0 : clock.elapsedTime;
 
     const now = performance.now();
     const lensActive = !!focusSeries || !!yoursMode;
@@ -395,28 +409,45 @@ export default function Markers({
       if (entry.target === 0 && entry.alpha <= 0.01) continue;
 
       const n = entry.node;
-      const isEmber = n.status === 'unawakened';
       latLngToVec3(n.lat, n.lng, GLOBE_RADIUS * MARKER_LIFT, scratch);
-      pos.setXYZ(write, scratch.x, scratch.y, scratch.z);
-      const c = colorFor(n.status);
-      // Base color stays plain; glow rides aBright below and the ember dims
-      // via alphaScaleFor. Size is the piece's marker size times the city
-      // count growth; a city never brightens with its count.
-      col.setXYZ(write, c.r, c.g, c.b);
-      size.setX(write, sizeFor(n.status) * markerScale(n));
-      alpha.setX(write, entry.alpha * alphaScaleFor(n.status));
-      phase.setX(write, Math.abs(Math.sin(n.lat * 12.9898 + n.lng * 78.233)) % 1);
-      sel.setX(write, n.id === selectedRef.current ? 1 : 0);
-      // Ignition flash: bright at birth, gone in about two seconds. The
-      // sleeping ember never flashes: it glows into being quietly, no bloom
-      // and no shockwave.
-      flash.setX(write, !isEmber && entry.bornAt > 0 && ageS >= 0 ? Math.exp(-ageS * 2.2) : 0);
-      yours.setX(write, yoursMode && n.yours ? 1 : 0);
-      owned.setX(write, n.owned ? 1 : 0);
-      bright.setX(write, markerEnergy(n));
-      typ.setX(write, n.pieceType === 'other' ? 1 : 0);
-      ember.setX(write, isEmber ? 1 : 0);
-      write++;
+      // A city of several pieces draws each piece as its own light on the
+      // orbit around the city's one point; a single piece is its own unit.
+      const units = n.members && n.members.length > 1 ? n.members : [n];
+      const isCity = units.length > 1;
+      const citySelected = n.id === selectedRef.current;
+      for (let k = 0; k < units.length && write < CAPACITY; k++) {
+        const u = units[k];
+        const isEmber = u.status === 'unawakened';
+        pos.setXYZ(write, scratch.x, scratch.y, scratch.z);
+        const [ox, oy] = isCity ? orbitOffset(k, units.length, orbitSeconds) : [0, 0];
+        offset.setXY(write, ox, oy);
+        const c = colorFor(u.status);
+        // Base color stays plain; glow rides aBright below and the ember dims
+        // via alphaScaleFor. Size is the piece's own marker size (G1).
+        col.setXYZ(write, c.r, c.g, c.b);
+        size.setX(write, sizeFor(u.status) * gridMarkerSize(u.markerSize));
+        // Inside a lens a city's own lights answer one by one: the pieces
+        // outside it recede while the matching ones stay lit.
+        let a = entry.alpha;
+        if (isCity && lensActive && entry.target === 1) {
+          const inSeries = !focusSeries || u.series === focusSeries;
+          const inYours = !yoursMode || u.yours === true;
+          if (!(inSeries && inYours)) a = Math.min(a, RECEDE_ALPHA);
+        }
+        alpha.setX(write, a * alphaScaleFor(u.status));
+        phase.setX(write, Math.abs(Math.sin(n.lat * 12.9898 + n.lng * 78.233 + k * 3.1)) % 1);
+        sel.setX(write, citySelected ? (isCity ? 0.6 : 1) : 0);
+        // Ignition flash: bright at birth, gone in about two seconds. The
+        // sleeping ember never flashes: it glows into being quietly, no bloom
+        // and no shockwave.
+        flash.setX(write, !isEmber && entry.bornAt > 0 && ageS >= 0 ? Math.exp(-ageS * 2.2) : 0);
+        yours.setX(write, yoursMode && u.yours ? 1 : 0);
+        owned.setX(write, u.owned ? 1 : 0);
+        bright.setX(write, markerEnergy(u));
+        typ.setX(write, u.pieceType === 'other' ? 1 : 0);
+        ember.setX(write, isEmber ? 1 : 0);
+        write++;
+      }
     }
     // Prune fully exited entries occasionally.
     if (list.some((e) => e.target === 0 && e.alpha <= 0.01)) {
@@ -436,6 +467,7 @@ export default function Markers({
     bright.needsUpdate = true;
     typ.needsUpdate = true;
     ember.needsUpdate = true;
+    offset.needsUpdate = true;
   });
 
   return <points geometry={geometry} material={material} renderOrder={3} />;

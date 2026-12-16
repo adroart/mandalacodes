@@ -65,7 +65,12 @@ export function clusterMarkerSize(members: ReadonlyArray<{ markerSize?: number }
   return largest;
 }
 
-/* City clustering (Phase 2A, Adrian's answer 2): a city marker grows in SIZE
+/* SUPERSEDED on the globe by ruling G30 (16 December 2026): a city's pieces
+   now orbit its one point as their own lights (utils/cityOrbit.ts) and the
+   globe no longer grows a city marker for its count. Kept for the flat map's
+   fallback and older callers.
+
+   City clustering (Phase 2A, Adrian's answer 2): a city marker grows in SIZE
    with the number of pieces resting there, under a soft cap so a twenty piece
    city never dwarfs the globe. Its brightness does not grow with the count
    (rulings G2, G3). Each doubling adds a fixed step; count 1 returns 1. */

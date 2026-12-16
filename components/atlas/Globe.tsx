@@ -87,6 +87,9 @@ export interface GlobeNode {
   /** Every distinct series among the cluster's members (drives the lens: a
       cluster stays lit under a series focus if ANY member is in that series). */
   seriesList?: string[];
+  /** A multi-piece city's own pieces, each drawn as its own light orbiting
+      the city's one point (ruling G30). Absent on a single piece. */
+  members?: GlobeNode[];
 }
 
 export interface GlobeProps {

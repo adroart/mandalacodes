@@ -692,6 +692,9 @@ const AtlasPage: React.FC = () => {
         markerSize: clusterMarkerSize(members),
         count: members.length,
         memberKeys: members.map((m) => m.id),
+        // Every piece keeps its own light, orbiting the city's one point
+        // (ruling G30): drawn in its own size and glow, never merged.
+        members,
       });
     }
     return out;
