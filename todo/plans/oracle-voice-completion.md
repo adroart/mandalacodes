@@ -181,7 +181,7 @@ Rules for every wave:
 - A wave ends on the phone, on one card, before the next begins. Cloud sessions cannot
   build or install the iOS app; that step is Adrian's Mac, using the fresh-signing flow in
   `mobile/README.md`.
-- Model use follows the standing rule in `HANDOFF.md`: design, copy and review at the top
+- Model use follows the standing rule in `todo/handoff/ATLAS-REDESIGN-2026-07-19.md`: design, copy and review at the top
   tier; judgment implementation on Opus; mechanical work on Sonnet.
 
 ### Wave 1: stop the losses (small, parallel, about a day of agent time)
