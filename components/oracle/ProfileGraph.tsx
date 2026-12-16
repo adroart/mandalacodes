@@ -12,8 +12,6 @@ import type {
   ProfileSequence,
 } from '../../lib/astrology/types';
 import { CARD_BY_NUMBER } from '../../data/oracleData';
-import { hexagramLineBooleans } from './HexagramGlyph';
-import { ulCardImageUrl } from '../../utils/universalLanguage';
 
 interface Props {
   profile: HologeneticProfile;
@@ -37,13 +35,6 @@ const SEQUENCE_ABOUT: Record<ProfileSequence, string> = {
   pearl: 'How you prosper and serve.',
 };
 
-/** The short name on each sequence's cell. */
-const SEQUENCE_SHORT: Record<ProfileSequence, string> = {
-  activation: 'Activation',
-  venus: 'Venus',
-  pearl: 'Pearl',
-};
-
 const VIEW = 720;     // square viewBox base
 const NATIVE_BUILD = import.meta.env.VITE_ORACLE_APP === 'true';
 /** Phone widths get the same large, tightly framed chart the Oracle app uses. */
@@ -65,7 +56,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
     return () => mq.removeEventListener('change', sync);
   }, []);
   const NATIVE = NATIVE_BUILD || phone;
-  const R = NATIVE ? 32 : 34;         // orb radius in viewBox units
+  const R = NATIVE ? 32 : 30;         // orb radius in viewBox units
   // selected = the pinned sphere whose card is open (click). hovered = a
   // transient highlight (mouse/keyboard). filter = which sequence is focused.
   const [selected, setSelected] = useState<ProfileKey | null>(null);
@@ -180,7 +171,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelected(null); };
     const onDown = (e: MouseEvent) => {
       const t = e.target as HTMLElement;
-      if (!t.closest('.pg__orb') && !t.closest('.pg__card') && !t.closest('.pg__rail-row') && !t.closest('.pg__detail')) {
+      if (!t.closest('.pg__orb') && !t.closest('.pg__card') && !t.closest('.pg__list-view') && !t.closest('.pg__detail')) {
         setSelected(null);
       }
     };
@@ -188,6 +179,12 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
     document.addEventListener('mousedown', onDown);
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onDown); };
   }, [selected]);
+
+  // Choosing a sphere opens its row in the list; bring that row into view.
+  useEffect(() => {
+    if (!selected || NATIVE) return;
+    wrapRef.current?.querySelector(`[data-pg-row="${selected}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [selected, NATIVE]);
 
   const pos = (k: ProfileKey) => {
     const m = POSITIONS_BY_KEY[k];
@@ -211,57 +208,57 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
 
   const open = (k: ProfileKey) => { setFilter('all'); setSelected((c) => (c === k ? null : k)); };
   const goCard = (k: ProfileKey) => navigate(`/universal-language/${profile[k].gate}`);
-  // A click pins the reading. Hover only previews while nothing is pinned.
-  const detailKey: ProfileKey = selected ?? hovered ?? 'lifesWork';
-  const detailMeta = POSITIONS_BY_KEY[detailKey];
-  const detailGate = profile[detailKey];
-  const detailCard = detailGate ? CARD_BY_NUMBER.get(detailGate.gate) : undefined;
-  const detailIndex = PROFILE_POSITIONS.findIndex((p) => p.key === detailKey);
-  const TOTAL = PROFILE_POSITIONS.length;
-  // Walk the chart in its own order, one sphere at a time.
-  const step = (d: number) => {
-    setFilter('all');
-    setSelected(PROFILE_POSITIONS[(detailIndex + d + TOTAL) % TOTAL].key);
-  };
-
-  // The lines that meet this position, each with the Gene Keys name of its
-  // pathway and which way it runs.
-  const detailLinks = PROFILE_CHANNELS.flatMap((ch) =>
-    ch.from === detailKey ? [{ key: ch.to, pathway: ch.pathway, out: true }]
-      : ch.to === detailKey ? [{ key: ch.from, pathway: ch.pathway, out: false }] : []);
-
   const zoomBy = (f: number) => {
     const r = viewportRef.current?.getBoundingClientRect();
     zoomAt(f, (r?.left ?? 0) + (r?.width ?? 0) / 2, (r?.top ?? 0) + (r?.height ?? 0) / 2);
   };
 
+  // The lines that meet a position, each with the Gene Keys name of its
+  // pathway and which way it runs.
+  const linksOf = (k: ProfileKey) => PROFILE_CHANNELS.flatMap((ch) =>
+    ch.from === k ? [{ key: ch.to, pathway: ch.pathway, out: true }]
+      : ch.to === k ? [{ key: ch.from, pathway: ch.pathway, out: false }] : []);
+
+  // Everything there is to say about one position. Shown in one place only:
+  // inside its opened row, or on a phone in the sheet beside the chart.
+  const reading = (k: ProfileKey) => {
+    const meta = POSITIONS_BY_KEY[k];
+    const gl = profile[k];
+    const card = CARD_BY_NUMBER.get(gl.gate);
+    const links = linksOf(k);
+    return (
+      <>
+        <p className="pg__detail-role">{meta.role}</p>
+        {/* What the number in the sphere means, said once, in words. */}
+        <p className="pg__detail-key">Card {gl.gate}, line {gl.line}{card ? ` · ${card.card_name}` : ''}</p>
+        {card?.gene_keys?.gift && (
+          <dl className="pg__detail-triad">
+            <div><dt>Shadow</dt><dd>{card.gene_keys.shadow}</dd></div>
+            <div><dt>Gift</dt><dd>{card.gene_keys.gift}</dd></div>
+            <div><dt>Siddhi</dt><dd>{card.gene_keys.siddhi}</dd></div>
+          </dl>
+        )}
+        {links.length > 0 && (
+          <div className="pg__connections">
+            <span>Connected with</span>
+            <div>
+              {links.map((link) => (
+                <button key={`${link.key}-${link.pathway}`} type="button" onClick={() => { setFilter('all'); setSelected(link.key); }}>
+                  <b aria-hidden>{link.out ? '→' : '←'}</b>{POSITIONS_BY_KEY[link.key].label}<i>{link.pathway}</i>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <button type="button" className="pg__detail-open" onClick={() => goCard(k)}>Open the card →</button>
+      </>
+    );
+  };
+
   return (
     <div className={`pg${NATIVE ? ' pg--phone' : ''}`} ref={wrapRef}>
-      {/* ── The three sequences, said plainly. Choosing one lights its part
-             of the chart; choosing it again shows the whole chart. ── */}
-      <div className="pg__chapters" role="group" aria-label="The three sequences">
-        {SEQ_ORDER.map((seq) => (
-          <button
-            key={seq}
-            type="button"
-            className={`pg__chapter${filter === seq ? ' is-on' : ''}`}
-            aria-pressed={filter === seq}
-            onClick={() => { setSelected(null); setFilter((f) => (f === seq ? 'all' : seq)); }}
-          >
-            <span className="pg__chapter-name">
-              <i className="pg__chapter-dot" style={{ borderColor: SEQUENCE_INK[seq] }} aria-hidden />
-              {SEQUENCE_SHORT[seq]}
-            </span>
-            <span className="pg__chapter-about">{SEQUENCE_ABOUT[seq]}</span>
-            <span className="pg__chapter-who">
-              {PROFILE_POSITIONS.filter((p) => p.sequence === seq).map((p) => p.label).join(' · ')}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      {/* ── The chart, and the reading of the sphere you are on ── */}
       <div className="pg__work">
+        {/* ── The chart ── */}
         <div className={`pg__canvas${hasFocus ? ' has-focus' : ''}`}>
           <div
             className={`pg__viewport${zoom.s > 1 ? ' is-zoomed' : ''}`}
@@ -275,12 +272,8 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
           <div className="pg__pan" style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.s})` }}>
           <svg viewBox={NATIVE ? '110 8 500 646' : '-30 2 780 656'} className="pg__svg" preserveAspectRatio="xMidYMid meet">
             <defs>
-              <radialGradient id="pg-sphere" cx="38%" cy="30%" r="78%">
-                <stop offset="0%" className="pg__stop-hi" />
-                <stop offset="100%" className="pg__stop-lo" />
-              </radialGradient>
               {SEQ_ORDER.map((seq) => (
-                <marker key={seq} id={`arrow-${seq}`} viewBox="0 0 8.66 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                <marker key={seq} id={`arrow-${seq}`} viewBox="0 0 8.66 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
                   <path d="M0,0 L8.66,5 L0,10 z" style={{ fill: SEQUENCE_INK[seq] }} />
                 </marker>
               ))}
@@ -340,10 +333,6 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
               if (labelSide === 'top')    { ly = p.y - pad - H; align = 'is-center'; }
               if (labelSide === 'bottom') { ly = p.y + pad;     align = 'is-center'; }
 
-              // The card's hexagram, drawn inside the sphere where there is room.
-              const lines = !NATIVE && card ? hexagramLineBooleans(card.iching.upper_trigram.symbol, card.iching.lower_trigram.symbol) : null;
-              const GW = 24, LH = 2.6, GAP = 2.1, GTOP = -22;
-
               return (
                 <g key={meta.key} className={`pg__node${isSel ? ' is-sel' : ''}${inSeq ? ' in-seq' : ''}`}>
                   <foreignObject x={lx} y={ly} width={W} height={H} className="pg__label-fo">
@@ -364,7 +353,6 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(meta.key); } }}
                   >
                     {NATIVE_BUILD && <circle r={44} fill="transparent" className="pg__hit" />}
-                    <circle r={R + 5} className="pg__ring" />
                     <circle r={R} className="pg__circle" style={{ stroke: SEQUENCE_INK[seqs[0]] }} />
                     {/* A position that belongs to two sequences wears both: the
                         right half of its rim takes the second one's tint. */}
@@ -372,20 +360,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
                       <circle r={R} className="pg__circle-2" transform="rotate(-90)"
                         strokeDasharray={`${Math.PI * R} ${Math.PI * R}`} style={{ stroke: SEQUENCE_INK[seqs[1]] }} />
                     )}
-                    {lines && (
-                      <g className="pg__glyph" aria-hidden>
-                        {lines.map((solid, li) => {
-                          const y = GTOP + li * (LH + GAP);
-                          return solid
-                            ? <rect key={li} x={-GW / 2} y={y} width={GW} height={LH} />
-                            : <React.Fragment key={li}>
-                                <rect x={-GW / 2} y={y} width={GW * 0.42} height={LH} />
-                                <rect x={GW / 2 - GW * 0.42} y={y} width={GW * 0.42} height={LH} />
-                              </React.Fragment>;
-                        })}
-                      </g>
-                    )}
-                    <text className="pg__gate" fontSize={NATIVE ? 26 : 11} y={NATIVE ? 9 : 22}>{gl.gate}.{gl.line}</text>
+                    <text className="pg__gate" fontSize={NATIVE ? 26 : 17} y={NATIVE ? 9 : 6}>{gl.gate}.{gl.line}</text>
                   </g>
                 </g>
               );
@@ -394,98 +369,72 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
           </div>{/* .pg__pan */}
           </div>{/* .pg__viewport */}
 
-          <div className="pg__stage-foot">
-            <p className="pg__hint">Choose a sphere to read it. The arrows show how one leads to the next.</p>
-            <div className="pg__zoom" role="group" aria-label="Zoom the chart">
-              <button type="button" className="pg__zoom-btn" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.3)}>−</button>
-              <button type="button" className="pg__zoom-btn" aria-label="Reset zoom" onClick={resetZoom} disabled={zoom.s === 1}>{Math.round(zoom.s * 100)}%</button>
-              <button type="button" className="pg__zoom-btn" aria-label="Zoom in" onClick={() => zoomBy(1.3)}>+</button>
-            </div>
+          <div className="pg__zoom" role="group" aria-label="Zoom the chart">
+            <button type="button" className="pg__zoom-btn" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.3)}>−</button>
+            <button type="button" className="pg__zoom-btn" aria-label="Reset zoom" onClick={resetZoom} disabled={zoom.s === 1}>{Math.round(zoom.s * 100)}%</button>
+            <button type="button" className="pg__zoom-btn" aria-label="Zoom in" onClick={() => zoomBy(1.3)}>+</button>
           </div>
         </div>
 
-        <aside className="pg__rail pg__rail--detail" aria-live="polite">
-          <div className={`pg__detail${NATIVE && selected ? ' is-open' : ''}`} role="region" aria-label="Selected Birthday position">
-            <div className="pg__detail-bar">
-              <span className="pg__detail-seq">
-                <i className="pg__chapter-dot" style={{ borderColor: SEQUENCE_INK[detailMeta.sequence] }} aria-hidden />
-                {SEQUENCE_LABEL[detailMeta.sequence]}
-              </span>
-              <span className="pg__step">
-                <button type="button" className="pg__step-btn" aria-label="Previous position" onClick={() => step(-1)}>←</button>
-                <span className="pg__step-count">{detailIndex + 1} of {TOTAL}</span>
-                <button type="button" className="pg__step-btn" aria-label="Next position" onClick={() => step(1)}>→</button>
-                {NATIVE && selected && <button className="pg__detail-close" aria-label="Close position details" onClick={() => setSelected(null)}>Close ×</button>}
-              </span>
-            </div>
-            <div className="pg__detail-top">
-              {detailCard && (
-                <img className="pg__detail-img" src={ulCardImageUrl(detailGate.gate, 640)} alt="" decoding="async" />
-              )}
-              <div className="pg__detail-title">
-                <h2 className="pg__detail-name">{detailMeta.label}</h2>
-                <p className="pg__detail-role">{detailMeta.role}</p>
+        {/* On a phone the chart fills the screen, so the sphere you tap is
+            read in a sheet beside it instead of far below in the list. */}
+        {NATIVE && selected && (
+          <aside className="pg__detail is-open" role="region" aria-label="Selected Birthday position" aria-live="polite">
+            <div className="pg__detail-head">
+              <div>
+                <div className="pg__detail-seq">{SEQUENCE_LABEL[POSITIONS_BY_KEY[selected].sequence]}</div>
+                <h2 className="pg__detail-name">{POSITIONS_BY_KEY[selected].label}</h2>
               </div>
+              <button type="button" className="pg__detail-close" aria-label="Close position details" onClick={() => setSelected(null)}>Close ×</button>
             </div>
-            <div className="pg__detail-body">
-              {/* What the number in the sphere means, said once, in words. */}
-              <p className="pg__detail-key">
-                <span>Card {detailGate.gate}, line {detailGate.line}</span>
-                {detailCard && <strong className="pg__detail-art">{detailCard.card_name}</strong>}
-              </p>
-              {detailCard?.gene_keys?.gift && (
-                <dl className="pg__detail-triad">
-                  <div><dt>Shadow</dt><dd>{detailCard.gene_keys.shadow}</dd></div>
-                  <div className="is-gift"><dt>Gift</dt><dd>{detailCard.gene_keys.gift}</dd></div>
-                  <div><dt>Siddhi</dt><dd>{detailCard.gene_keys.siddhi}</dd></div>
-                </dl>
-              )}
-              {detailLinks.length > 0 && (
-                <div className="pg__connections">
-                  <span>Connected with</span>
-                  <div>
-                    {detailLinks.map((link) => (
-                      <button key={`${link.key}-${link.pathway}`} onClick={() => { setFilter('all'); setSelected(link.key); }}>
-                        <b aria-hidden>{link.out ? '→' : '←'}</b>{POSITIONS_BY_KEY[link.key].label}<i>{link.pathway}</i>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <button className="pg__detail-open" onClick={() => goCard(detailKey)}>Open the card →</button>
-            </div>
-          </div>
-        </aside>
-      </div>
+            {reading(selected)}
+          </aside>
+        )}
 
-      {/* ── Your eleven cards as the artworks they are, sequence by sequence ── */}
-      <div className="pg__list-view">
-        {SEQ_ORDER.map((seq) => (
-          <section key={seq} className="pg__band">
-            <h2 className="pg__band-label">{SEQUENCE_LABEL[seq]}</h2>
-            <p className="pg__band-about">{SEQUENCE_ABOUT[seq]}</p>
-            <ul className="pg__list">
-              {PROFILE_POSITIONS.filter((p) => p.sequence === seq).map((meta) => {
-                const gl = profile[meta.key];
-                if (!gl) return null;
-                const card = CARD_BY_NUMBER.get(gl.gate);
-                return (
-                  <li key={meta.key}>
-                    <a href={`/universal-language/${gl.gate}`} className="pg__tile">
-                      <img className="pg__tile-img" src={ulCardImageUrl(gl.gate, 640)} alt="" loading="lazy" decoding="async" />
-                      <span className="pg__tile-head">
-                        <span className="pg__tile-name">{meta.label}</span>
-                        <span className="pg__tile-gate">{gl.gate}.{gl.line}</span>
-                      </span>
-                      <span className="pg__tile-art">{card ? card.card_name : `Card ${gl.gate}`}</span>
-                      <span className="pg__tile-role">{meta.role}</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
+        {/* ── The same eleven, as one list. A row opens to its reading; the
+               row and its sphere are one selection. ── */}
+        <div className="pg__list-view">
+          {SEQ_ORDER.map((seq) => (
+            <section key={seq} className="pg__band">
+              <button
+                type="button"
+                className={`pg__band-head${filter === seq ? ' is-on' : ''}`}
+                aria-pressed={filter === seq}
+                onClick={() => { setSelected(null); setFilter((f) => (f === seq ? 'all' : seq)); }}
+              >
+                <span className="pg__band-label">{SEQUENCE_LABEL[seq]}</span>
+                <span className="pg__band-about">{SEQUENCE_ABOUT[seq]}</span>
+              </button>
+              <ul className="pg__list">
+                {PROFILE_POSITIONS.filter((p) => p.sequence === seq).map((meta) => {
+                  const gl = profile[meta.key];
+                  if (!gl) return null;
+                  const card = CARD_BY_NUMBER.get(gl.gate);
+                  const isOpen = !NATIVE && selected === meta.key;
+                  const on = selected === meta.key || hovered === meta.key;
+                  return (
+                    <li key={meta.key} className={`pg__item${isOpen ? ' is-open' : ''}${on ? ' is-on' : ''}`} data-pg-row={meta.key}>
+                      <button
+                        type="button"
+                        className="pg__row"
+                        aria-expanded={isOpen}
+                        onClick={() => open(meta.key)}
+                        onMouseEnter={() => setHovered(meta.key)}
+                        onMouseLeave={() => setHovered((c) => (c === meta.key ? null : c))}
+                      >
+                        <span className="pg__row-dot" style={{ borderColor: SEQUENCE_INK[meta.sequence] }} aria-hidden />
+                        <span className="pg__row-name">{meta.label}</span>
+                        <span className="pg__row-art">{card ? card.card_name : `Card ${gl.gate}`}</span>
+                        <span className="pg__row-gate">{gl.gate}.{gl.line}</span>
+                      </button>
+                      {isOpen && <div className="pg__row-more">{reading(meta.key)}</div>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
 
       <style>{`
@@ -496,147 +445,116 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
           --pg-activation: color-mix(in oklab, var(--seq-activation-day) 58%, var(--color-wood-600));
           --pg-venus: color-mix(in oklab, var(--seq-venus-day) 58%, var(--color-wood-600));
           --pg-pearl: color-mix(in oklab, var(--seq-pearl-day) 58%, var(--color-wood-600));
-          --pg-disc: color-mix(in oklab, var(--color-bronze-400) 10%, var(--color-paper-50));
-          --pg-disc-hi: color-mix(in oklab, var(--color-wood-50) 70%, var(--color-paper-50));
-          --pg-line: color-mix(in oklab, var(--color-wood-600) 24%, transparent);
+          --pg-disc: color-mix(in oklab, var(--color-bronze-400) 8%, var(--color-paper-50));
+          --pg-line: color-mix(in oklab, var(--color-wood-600) 20%, transparent);
         }
         .dark .pg {
           --pg-activation: color-mix(in oklab, var(--seq-activation-night) 62%, var(--color-wood-600));
           --pg-venus: color-mix(in oklab, var(--seq-venus-night) 62%, var(--color-wood-600));
           --pg-pearl: color-mix(in oklab, var(--seq-pearl-night) 62%, var(--color-wood-600));
-          --pg-disc: color-mix(in oklab, var(--color-bronze-400) 9%, var(--color-paper-50));
-          --pg-disc-hi: color-mix(in oklab, var(--color-bronze-400) 24%, var(--color-paper-50));
         }
         .pg :is(button, a):focus-visible { outline: 2px solid var(--color-bronze-400); outline-offset: 2px; }
 
-        /* ── the three sequences: one plate of three cells ── */
-        .pg__chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--pg-line); border: 1px solid var(--pg-line); margin-bottom: var(--space-5); }
-        .pg__chapter { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-4) var(--space-5); border: 0; background: var(--color-paper-50); color: inherit; text-align: left; cursor: pointer; transition: background 0.2s, box-shadow 0.2s; }
-        .pg__chapter:hover { background: color-mix(in oklab, var(--color-bronze-400) 6%, var(--color-paper-50)); }
-        .pg__chapter.is-on { background: color-mix(in oklab, var(--color-bronze-400) 13%, var(--color-paper-50)); box-shadow: inset 0 -2px 0 var(--color-action); }
-        .pg__chapter-name { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-brand); font-size: var(--text-label); letter-spacing: 0.24em; text-transform: uppercase; color: var(--color-bronze-600); }
-        .pg__chapter-dot { flex: none; width: 9px; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid; }
-        .pg__chapter-about { font-family: var(--font-display); font-size: var(--text-card-title); line-height: var(--type-4-leading); color: var(--color-wood-900); }
-        .pg__chapter-who { font-family: var(--font-reading); font-size: var(--text-caption); color: var(--color-wood-600); }
-
-        /* ── workspace ── */
         .pg__work { display: grid; gap: var(--space-5); }
-        .pg__canvas { position: relative; border: 1px solid var(--pg-line); background: radial-gradient(circle at 50% 46%, color-mix(in oklab, var(--color-bronze-400) 9%, transparent), transparent 62%); }
+        .pg__canvas { position: relative; }
         .pg__svg { width: 100%; height: auto; overflow: visible; display: block; }
         .pg__viewport { position: relative; overflow: hidden; touch-action: pan-y; }
         .pg__viewport.is-zoomed { cursor: grab; touch-action: none; }
         .pg__viewport.is-zoomed:active { cursor: grabbing; }
         .pg__pan { transform-origin: center center; will-change: transform; }
-        .pg__stage-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); border-top: 1px solid var(--pg-line); }
-        .pg__hint { margin: 0; font-family: var(--font-reading); font-size: var(--text-caption); color: var(--color-wood-600); }
-        .pg__zoom { display: inline-flex; flex: none; }
-        .pg__zoom-btn { min-width: var(--control-h); min-block-size: var(--control-h); border: 0; background: transparent; cursor: pointer; font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.04em; color: var(--color-wood-700); display: inline-flex; align-items: center; justify-content: center; }
-        .pg__zoom-btn:hover:not(:disabled) { color: var(--color-wood-900); background: color-mix(in oklab, var(--color-bronze-400) 14%, transparent); }
-        .pg__zoom-btn:disabled { opacity: 0.55; cursor: default; }
+        .pg__zoom { display: flex; justify-content: flex-end; opacity: 0.7; transition: opacity 0.2s; }
+        .pg__zoom:hover, .pg__zoom:focus-within { opacity: 1; }
+        .pg__zoom-btn { min-width: var(--control-h); min-block-size: var(--control-h); border: 0; background: transparent; cursor: pointer; font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.04em; color: var(--color-wood-600); display: inline-flex; align-items: center; justify-content: center; }
+        .pg__zoom-btn:hover:not(:disabled) { color: var(--color-wood-900); }
+        .pg__zoom-btn:disabled { cursor: default; }
 
         /* ── lines ── */
         .pg__channel { stroke-width: 1.25; opacity: 0.85; transition: opacity 0.3s, stroke-width 0.3s; }
         .pg__link.is-lit .pg__channel { opacity: 1; stroke-width: 2.25; }
-        .pg__canvas.has-focus .pg__link:not(.is-lit) .pg__channel { opacity: 0.18; }
+        .pg__canvas.has-focus .pg__link:not(.is-lit) .pg__channel { opacity: 0.16; }
         .pg__pathway { font-family: var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase; text-anchor: middle; fill: var(--color-wood-900); stroke: var(--color-paper-50); stroke-width: 5; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
 
-        /* ── spheres: a lit medallion in the page's own paper, a thin rim in
-              its family's tint, the card's hexagram and number in ink. The one
-              you are reading turns to the site's bronze. ── */
-        .pg__stop-hi { stop-color: var(--pg-disc-hi); }
-        .pg__stop-lo { stop-color: var(--pg-disc); }
+        /* ── spheres: the page's own paper, a thin rim in the family's tint,
+              the number in ink. The one you are reading turns bronze. ── */
         .pg__orb { cursor: pointer; outline: none; }
         .pg__node { transition: opacity 0.25s; }
-        .pg__canvas.has-focus .pg__node:not(.in-seq) { opacity: 0.38; }
-        .pg__ring { fill: none; stroke: color-mix(in oklab, var(--color-wood-600) 18%, transparent); stroke-width: 1; transition: stroke 0.25s; }
-        .pg__circle { fill: url(#pg-sphere); stroke-width: 1.5; transition: fill 0.25s, stroke-width 0.25s; }
+        .pg__canvas.has-focus .pg__node:not(.in-seq) { opacity: 0.36; }
+        .pg__circle { fill: var(--pg-disc); stroke-width: 1.5; transition: fill 0.25s, stroke-width 0.25s; }
         .pg__circle-2 { fill: none; stroke-width: 1.5; pointer-events: none; transition: stroke-width 0.25s; }
         .pg__node.in-seq :is(.pg__circle, .pg__circle-2) { stroke-width: 2.25; }
-        .pg__orb:hover .pg__ring { stroke: var(--color-bronze-400); }
+        .pg__orb:hover .pg__circle { fill: color-mix(in oklab, var(--color-bronze-400) 20%, var(--color-paper-50)); }
         .pg__node.is-sel .pg__circle { fill: var(--color-action); stroke: var(--color-action) !important; }
         .pg__node.is-sel .pg__circle-2 { stroke: transparent !important; }
-        .pg__node.is-sel :is(.pg__gate, .pg__glyph) { fill: var(--color-action-ink); }
-        .pg__node.is-sel .pg__ring { stroke: var(--color-action); }
-        .pg__orb:focus-visible .pg__ring { stroke: var(--color-bronze-400); stroke-width: 2.5; }
-        .pg__glyph { fill: var(--color-wood-800); pointer-events: none; }
-        .pg__gate { fill: var(--color-wood-900); font-family: var(--font-ui); font-weight: 600; letter-spacing: 0.08em; text-anchor: middle; pointer-events: none; }
-        .pg--phone .pg__gate { letter-spacing: 0; font-variant-numeric: tabular-nums; }
+        .pg__node.is-sel .pg__gate { fill: var(--color-action-ink); }
+        .pg__orb:focus-visible .pg__circle { stroke-width: 3.5; }
+        .pg__gate { fill: var(--color-wood-900); font-family: var(--font-display); font-weight: 600; letter-spacing: 0.02em; text-anchor: middle; pointer-events: none; font-variant-numeric: lining-nums tabular-nums; }
+        .pg--phone .pg__gate { font-family: var(--font-ui); letter-spacing: 0; }
         .pg__label-fo { overflow: visible; pointer-events: none; }
         .pg__label { display: flex; height: 100%; justify-content: center; align-items: center; }
         .pg__label.is-left { justify-content: flex-start; }
         .pg__label.is-right { justify-content: flex-end; }
-        .pg__name { display: inline-block; text-shadow: 0 0 3px var(--color-paper-50), 0 0 6px var(--color-paper-50), 0 0 9px var(--color-paper-50); font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--color-wood-900); white-space: nowrap; }
+        .pg__name { display: inline-block; font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--color-wood-900); white-space: nowrap; text-shadow: 0 0 3px var(--color-paper-50), 0 0 6px var(--color-paper-50), 0 0 9px var(--color-paper-50); }
         .pg--phone .pg__name { font-size: 26px; }
         .pg__node.is-sel .pg__name { color: var(--color-bronze-600); }
 
-        /* ── the reading ── */
-        .pg__rail { width: 100%; min-width: 0; }
-        .pg__detail { border: 1px solid var(--pg-line); background: var(--color-paper-50); }
-        .pg__detail-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); border-bottom: 1px solid var(--pg-line); }
-        .pg__detail-seq { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-brand); font-size: var(--text-label); letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-bronze-600); }
-        .pg__step { display: inline-flex; align-items: center; flex: none; }
-        .pg__step-btn { min-width: var(--control-h); min-block-size: var(--control-h); border: 0; background: transparent; cursor: pointer; font-family: var(--font-ui); font-size: var(--text-body); color: var(--color-wood-700); }
-        .pg__step-btn:hover { color: var(--color-bronze-600); }
-        .pg__step-count { font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.08em; color: var(--color-wood-600); white-space: nowrap; font-variant-numeric: tabular-nums; }
-        .pg__detail-close { border: 0; background: transparent; cursor: pointer; font-family: var(--font-ui); font-size: var(--text-caption); color: var(--color-wood-700); min-block-size: var(--control-h); margin-left: var(--space-2); }
-        .pg__detail-top { display: flex; flex-direction: column; }
-        .pg__detail-img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--pg-disc); }
-        .pg__detail-title { min-width: 0; padding: var(--space-4) var(--space-4) 0; }
-        .pg__detail-name { font-family: var(--font-display); font-size: var(--text-section-heading); font-weight: 500; line-height: var(--type-5-leading); color: var(--color-wood-900); margin: 0; }
-        .pg__detail-role { font-family: var(--font-reading); font-size: var(--text-body); line-height: var(--type-3-leading); color: var(--color-wood-800); margin: var(--space-2) 0 0; }
-        .pg__detail-body { padding: var(--space-4); display: grid; gap: var(--space-4); }
-        .pg__detail-key { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); margin: 0; font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-wood-600); }
-        .pg__detail-art { font-family: var(--font-display); font-size: var(--text-body); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--color-wood-900); }
-        .pg__detail-triad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--pg-line); border: 1px solid var(--pg-line); }
-        .pg__detail-triad > div { display: grid; gap: var(--space-1); align-content: start; padding: var(--space-3) var(--space-2); background: var(--color-paper-50); text-align: center; }
-        .pg__detail-triad dt { font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-wood-600); }
-        .pg__detail-triad dd { margin: 0; font-family: var(--font-reading); font-size: var(--text-caption); color: var(--color-wood-800); overflow-wrap: anywhere; }
-        .pg__detail-triad .is-gift { background: color-mix(in oklab, var(--color-bronze-400) 11%, var(--color-paper-50)); }
-        .pg__detail-triad .is-gift dt { color: var(--color-bronze-600); }
-        .pg__detail-triad .is-gift dd { color: var(--color-wood-900); }
-        .pg__connections > span { display: block; font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-wood-600); margin-bottom: var(--space-1); }
-        .pg__connections > div { display: grid; }
-        .pg__connections button { display: flex; align-items: baseline; gap: var(--space-2); min-block-size: var(--control-h); padding: 0; border: 0; border-top: 1px solid var(--pg-line); background: transparent; cursor: pointer; text-align: left; font-family: var(--font-reading); font-size: var(--text-caption); color: var(--color-wood-900); }
+        /* ── the list: three quiet headings, eleven rows, hairlines only ── */
+        .pg__list-view { display: grid; gap: var(--space-6); align-content: start; min-width: 0; }
+        .pg__band-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); width: 100%; padding: 0 0 var(--space-2); border: 0; border-bottom: 1px solid var(--pg-line); background: transparent; color: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s; }
+        .pg__band-head:hover, .pg__band-head.is-on { border-bottom-color: var(--color-bronze-400); }
+        .pg__band-label { font-family: var(--font-brand); font-size: var(--text-label); letter-spacing: 0.26em; text-transform: uppercase; color: var(--color-bronze-600); }
+        .pg__band-about { font-family: var(--font-reading); font-size: var(--text-caption); color: var(--color-wood-600); }
+        .pg__list { list-style: none; padding: 0; margin: 0; }
+        .pg__item { border-bottom: 1px solid var(--pg-line); transition: background 0.2s; }
+        .pg__item.is-on { background: color-mix(in oklab, var(--color-bronze-400) 7%, transparent); }
+        .pg__row { display: grid; grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-3); width: 100%; min-block-size: calc(var(--control-h) + var(--space-3)); padding: 0 var(--space-2); border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+        .pg__row-dot { width: 9px; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid; align-self: center; }
+        .pg__row-name { font-family: var(--font-display); font-size: var(--text-card-title); color: var(--color-wood-900); white-space: nowrap; }
+        .pg__item.is-open .pg__row-name { color: var(--color-bronze-600); }
+        .pg__row-art { font-family: var(--font-reading); font-size: var(--text-caption); color: var(--color-wood-600); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pg__row-gate { font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.12em; color: var(--color-bronze-600); font-variant-numeric: tabular-nums; }
+        .pg__row-more { display: grid; gap: var(--space-3); padding: 0 var(--space-2) var(--space-4) calc(var(--space-2) + 9px + var(--space-3)); }
+
+        /* ── one position's reading (inside its row, or in the phone sheet) ── */
+        .pg__detail-role { font-family: var(--font-reading); font-size: var(--text-body); line-height: var(--type-3-leading); color: var(--color-wood-800); margin: 0; }
+        .pg__detail-key { margin: 0; font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-wood-600); }
+        .pg__detail-triad { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; }
+        .pg__detail-triad > div { display: flex; align-items: baseline; gap: var(--space-2); }
+        .pg__detail-triad dt { font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-wood-600); }
+        .pg__detail-triad dd { margin: 0; font-family: var(--font-reading); font-size: var(--text-caption); color: var(--color-wood-900); }
+        .pg__connections { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+        .pg__connections > span { font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-wood-600); }
+        .pg__connections > div { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+        .pg__connections button { display: inline-flex; align-items: baseline; gap: var(--space-1); padding: 0; border: 0; background: transparent; cursor: pointer; font-family: var(--font-reading); font-size: var(--text-caption); color: var(--color-wood-900); }
         .pg__connections button:hover { color: var(--color-bronze-600); }
         .pg__connections button b { font-weight: 400; color: var(--color-bronze-600); }
-        .pg__connections button i { margin-left: auto; font-style: normal; font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-wood-600); }
-        .pg__detail-open { display: flex; align-items: center; justify-content: center; width: 100%; min-block-size: var(--control-h); border: 0; border-radius: var(--radius-control); background: var(--color-action); color: var(--color-action-ink); cursor: pointer; font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.16em; text-transform: uppercase; }
+        .pg__connections button i { font-style: normal; color: var(--color-wood-600); }
+        .pg__connections button i::before { content: '· '; }
+        .pg__detail-open { justify-self: start; padding: 0; border: 0; background: transparent; cursor: pointer; font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-bronze-600); }
+        .pg__detail-open:hover { color: var(--color-wood-900); }
 
-        /* ── the eleven artworks ── */
-        .pg__list-view { display: grid; gap: var(--space-7); margin-top: var(--space-7); padding-top: var(--space-7); border-top: 1px solid var(--pg-line); }
-        .pg__band-label { font-family: var(--font-brand); font-size: var(--text-label); letter-spacing: 0.3em; text-transform: uppercase; color: var(--color-bronze-600); margin: 0 0 var(--space-1); }
-        .pg__band-about { font-family: var(--font-display); font-size: var(--text-section-heading); line-height: var(--type-5-leading); color: var(--color-wood-900); margin: 0 0 var(--space-5); }
-        .pg__list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); }
-        .pg__tile { display: grid; gap: var(--space-1); text-decoration: none; color: inherit; }
-        .pg__tile-img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--pg-disc); margin-bottom: var(--space-2); outline: 1px solid var(--pg-line); outline-offset: -1px; transition: outline-color 0.2s; }
-        .pg__tile:hover .pg__tile-img { outline-color: var(--color-bronze-400); }
-        .pg__tile-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
-        .pg__tile-name { font-family: var(--font-display); font-size: var(--text-card-title); line-height: var(--type-4-leading); color: var(--color-wood-900); }
-        .pg__tile-gate { font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.12em; color: var(--color-bronze-600); }
-        .pg__tile-art { font-family: var(--font-ui); font-size: var(--text-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-wood-600); }
-        .pg__tile-role { font-family: var(--font-reading); font-size: var(--text-caption); line-height: var(--type-2-leading); color: var(--color-wood-700); }
+        /* The phone sheet. */
+        .pg__detail { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--pg-line); background: var(--color-paper-50); }
+        .pg__detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+        .pg__detail-seq { font-family: var(--font-brand); font-size: var(--text-label); letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-bronze-600); }
+        .pg__detail-name { font-family: var(--font-display); font-size: var(--text-section-heading); font-weight: 500; line-height: var(--type-5-leading); color: var(--color-wood-900); margin: 0; }
+        .pg__detail-close { flex: none; min-block-size: var(--control-h); border: 0; background: transparent; cursor: pointer; font-family: var(--font-ui); font-size: var(--text-caption); color: var(--color-wood-700); }
+
+        .pg--phone .pg__detail { position: fixed; z-index: 75; inset: auto 0 0 0; max-block-size: 46dvh; overflow: auto; border-inline: 0; border-bottom: 0; box-shadow: var(--shadow-overlay); }
 
         @media (max-width: 879px) {
-          .pg__chapter { padding: var(--space-3); }
-          .pg__chapter-name { letter-spacing: 0.04em; gap: var(--space-1); }
-          .pg__detail-triad > div { padding-inline: var(--space-1); }
-          .pg__chapter-about { font-family: var(--font-reading); font-size: var(--text-caption); line-height: var(--type-2-leading); }
-          .pg__chapter-who { display: none; }
-          .pg__detail-top { flex-direction: row; align-items: center; padding: var(--space-4) var(--space-4) 0; gap: var(--space-4); }
-          .pg__detail-img { flex: none; width: 6rem; }
-          .pg__detail-title { flex: 1; padding: 0; }
-          .pg__detail-body { padding-top: var(--space-3); }
-          .pg__hint { font-size: var(--text-label); }
+          .pg__connections button, .pg__detail-open { min-block-size: var(--control-h); }
+          .pg__row { grid-template-columns: auto minmax(0, 1fr) auto; }
+          .pg__row-art { display: none; }
         }
 
         @media (min-width: 880px) {
-          .pg__work { grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem); gap: var(--space-6); align-items: start; }
-          .pg__svg { max-block-size: max(30rem, calc(100svh - var(--nav-height, 0px) - 15rem)); }
-          .pg__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); }
+          .pg__work { grid-template-columns: minmax(0, 1.1fr) minmax(22rem, 0.9fr); gap: var(--space-7); align-items: start; }
+          .pg__canvas { position: sticky; top: calc(var(--nav-height, 0px) + var(--space-4)); }
+          .pg__svg { max-block-size: max(28rem, calc(100svh - var(--nav-height, 0px) - 7rem)); }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .pg__circle, .pg__circle-2, .pg__ring, .pg__channel, .pg__node, .pg__chapter { transition: none; }
+          .pg__circle, .pg__circle-2, .pg__channel, .pg__node, .pg__item { transition: none; }
         }
       `}</style>
     </div>

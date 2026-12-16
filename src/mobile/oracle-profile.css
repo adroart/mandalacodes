@@ -151,7 +151,7 @@ body.oracle-native .oracle-birth-close {
 
 /* Let the enlarged chart use the phone width, aligned to the same center axis. */
 @media (max-width: 879px) {
-  .oracle-app-shell:is([data-app-page="profile"], [data-app-page="shared-profile"]) .pg__canvas { margin-inline: -20px; width: calc(100% + 40px); border-inline: 0; }
+  .oracle-app-shell:is([data-app-page="profile"], [data-app-page="shared-profile"]) .pg__canvas { margin-inline: -20px; width: calc(100% + 40px); }
   .oracle-app-shell:is([data-app-page="profile"], [data-app-page="shared-profile"]) .pg__viewport { border-radius: 0; }
   .oracle-app-shell:is([data-app-page="profile"], [data-app-page="shared-profile"]) .pg__channel { stroke-width: 2; opacity: .8; }
   .oracle-app-shell[data-app-page="profile"] #main-content > main > header > div:first-child { display:grid !important; grid-template-columns:minmax(0,1fr) auto; }
@@ -161,4 +161,4 @@ body.oracle-native .oracle-birth-close {
 .oracle-app-shell:is([data-app-page="profile"], [data-app-page="shared-profile"]) .pg__gate { font-size: 26px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 
 /* Selection stays readable beside the phone's chart without hunting below it. */
-.oracle-app-shell .pg__detail.is-open { position:fixed; z-index:75; bottom:var(--app-bottom-height); left:0; right:0; max-height:46dvh; overflow:auto; background:var(--color-paper-50); border-top:1px solid var(--color-wood-300); box-shadow:0 -8px 30px #0002; }
+.oracle-app-shell .pg__detail.is-open { bottom:var(--app-bottom-height); }
