@@ -90,6 +90,11 @@ const AboutPage: React.FC = () => {
           </section>
         </div>
 
+        <p className="mt-6 font-reading text-caption text-ink-faint">
+          <Link to="/privacy" className="underline underline-offset-4 hover:text-link">Privacy</Link>
+          {' · '}
+          <Link to="/terms" className="underline underline-offset-4 hover:text-link">Terms</Link>
+        </p>
       </div>
     </article>
   );

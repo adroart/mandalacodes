@@ -12,6 +12,7 @@ import {
   cleanSignature,
   cleanInstagram,
   cleanEmail,
+  containsLink,
   genVisitorIntentionId,
   isPlausiblePieceId,
   publicWall,
@@ -56,6 +57,30 @@ export async function onRequestPost({ request, env }: WallContext): Promise<Resp
   }
 
   const pieceId = body.pieceId;
+
+  // Honeypot: a hidden form field real visitors never fill. Answer as if it
+  // worked, store nothing.
+  if (typeof body.website === 'string' && body.website.trim() !== '') {
+    const fakeText = typeof body.text === 'string' ? body.text.slice(0, 500) : '';
+    return json(
+      {
+        ok: true,
+        intention: {
+          id: genVisitorIntentionId(),
+          pieceId: typeof pieceId === 'string' ? pieceId : '',
+          text: fakeText,
+          createdAt: new Date().toISOString(),
+        },
+      },
+      201,
+    );
+  }
+
+  // No links on the wall: entries go live at once, so a link would be public at once.
+  if (containsLink(body.text) || containsLink(body.name)) {
+    return json({ ok: false, code: 'links_not_allowed', error: "Links can't be left on the wall." }, 400);
+  }
+
   if (!isPlausiblePieceId(pieceId) || !(await isKnownPiece(pieceId, request, env))) {
     return json({ ok: false, error: 'Unknown piece' }, 400);
   }

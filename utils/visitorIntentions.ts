@@ -84,6 +84,23 @@ export function cleanIntentionText(raw: unknown): TextResult {
   return { ok: true, text };
 }
 
+const LINK_TLDS =
+  'com|net|org|io|co|me|ly|xyz|info|biz|app|dev|ai|gg|tv|cc|ru|cn|top|site|online|shop|store|link|click|live|club|vip|icu|buzz|fun|pro|tk|ml|ga|cf|gq|ws|win|bet';
+const LINK_PATTERNS: readonly RegExp[] = [
+  /(?:https?|ftp):\/\//i,
+  /\bwww\./i,
+  // something.tld/ , or a bare domain-looking word whose ending is a common link ending
+  /\b[a-z0-9][a-z0-9-]*\.[a-z]{2,24}\//i,
+  new RegExp(`\\b[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9-]+)*\\.(?:${LINK_TLDS})(?![a-z0-9-])`, 'i'),
+];
+
+/** True when the text carries a web address: http(s), www., or a domain-looking
+ *  word. An ordinary full stop between sentences is not a link. */
+export function containsLink(raw: unknown): boolean {
+  if (typeof raw !== 'string') return false;
+  return LINK_PATTERNS.some((re) => re.test(raw));
+}
+
 export type NameResult = { ok: true; name?: string } | { ok: false; error: string };
 
 /** An optional signature: one line, trimmed. Blank means unsigned. */

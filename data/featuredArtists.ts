@@ -29,7 +29,7 @@ export interface FeaturedArtist {
 const medium = 'Laser-cut wood, acrylic, gemstones';
 const work = (id: string, title: string, image: string): FeaturedWork => ({
   id, title, image, year: '2024', medium,
-  artistSiteUrl: `https://www.adrianrasmussen.com/creations/${id}`,
+  artistSiteUrl: `https://adrianrasmussen.com/creations/${id}`,
 });
 
 export const featuredArtists: FeaturedArtist[] = [{
@@ -37,8 +37,8 @@ export const featuredArtists: FeaturedArtist[] = [{
   name: 'Adrian Rasmussen',
   summary: 'Adrian Rasmussen makes layered wooden mandalas, bringing painted geometry, gemstones, and light into sculptural form.',
   medium: 'Layered wooden mandalas and installation',
-  primarySite: 'https://www.adrianrasmussen.com/about',
-  portfolioUrl: 'https://www.adrianrasmussen.com/creations/multidimensional-art/mandala',
+  primarySite: 'https://adrianrasmussen.com/about',
+  portfolioUrl: 'https://adrianrasmussen.com/creations/multidimensional-art/mandala',
   instagram: 'https://www.instagram.com/adrianrasmussen',
   hero: work('MAN-024', 'Midnight Sunrise - Black Gold', 'adrian-website/creations/mandala/midnight-sunrise-black-gold'),
   introduction: [

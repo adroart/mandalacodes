@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, Navigate } from 'react-router-dom';
 import { useAccount } from '../../lib/account/useAccount';
 import { LAUNCH_FLAGS } from '../../launchFlags';
@@ -51,12 +51,28 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({ title, children }) => {
   const location = useLocation();
   const { available, isLoaded, isSignedIn } = useAccount();
 
+  // If the session never answers, say so instead of showing nothing forever.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (isLoaded) { setSlow(false); return undefined; }
+    const timer = window.setTimeout(() => setSlow(true), 6000);
+    return () => window.clearTimeout(timer);
+  }, [isLoaded]);
+
   if (!available && !LAUNCH_FLAGS.accounts) {
     return <Navigate to="/" replace />;
   }
 
   if (!isLoaded) {
-    return <div className="min-h-screen" aria-hidden="true" />;
+    if (!slow) return <div className="min-h-screen" aria-hidden="true" />;
+    return (
+      <div className="min-h-screen pt-32 px-6 max-w-xl mx-auto">
+        <p className="font-reading text-lg text-ink-soft" role="status">
+          This is taking longer than it should.{' '}
+          <button type="button" className="text-accent underline" onClick={() => window.location.reload()}>Try again</button>
+        </p>
+      </div>
+    );
   }
 
   // Signed out: a whole page. The sign-in is a full-width horizontal band right
@@ -81,6 +97,11 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({ title, children }) => {
         {/* The sign-in band, spanning the full width. */}
         <div className="mb-14 md:mb-16">
           <SignInPanel bare horizontal />
+          <p className="mt-4 font-reading text-caption text-ink-faint">
+            <Link to="/privacy" className="underline underline-offset-4 hover:text-link">Privacy</Link>
+            {' · '}
+            <Link to="/terms" className="underline underline-offset-4 hover:text-link">Terms</Link>
+          </p>
         </div>
 
         {/* The features as large full-width link rows. */}

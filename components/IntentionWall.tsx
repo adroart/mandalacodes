@@ -233,6 +233,7 @@ const IntentionWall: React.FC = () => {
     setSig((prev) => ({ ...prev, [k]: e.target.value }));
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState('');
   const [sentId, setSentId] = useState<string | null>(null);
   /** The words just sent, shown rising into the piece for a moment. */
   const [rising, setRising] = useState<string | null>(null);
@@ -272,15 +273,19 @@ const IntentionWall: React.FC = () => {
           name: sig.name.trim() || undefined,
           instagram: sig.instagram.trim() || undefined,
           email: sig.email.trim() || undefined,
+          website: honeypot,
         }),
       });
       const body = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
+        code?: string;
         intention?: PublicVisitorIntention;
       };
       if (res.status === 429) {
         setSendError('You have left a few already. Please come back a little later.');
+      } else if (body.code === 'links_not_allowed') {
+        setSendError("Links can't be left on the wall.");
       } else if (!res.ok || !body.intention) {
         setSendError(body.error || 'That did not go through. Please send again.');
       } else {
@@ -378,6 +383,17 @@ const IntentionWall: React.FC = () => {
               rows={4}
               className="field mt-5 w-full"
             />
+            {/* Spam trap: hidden from people, tempting to bots. */}
+            <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
             <details className="mt-3" open={!!(sig.name || sig.instagram || sig.email)}>
               <summary className="cursor-pointer font-reading text-caption text-ink-muted">
                 Sign it, if you like
