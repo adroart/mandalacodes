@@ -7,7 +7,7 @@
  * Tints are the warm wood/bronze-family two-stop gradients from the design
  * mock — they read as quiet element panels, never as loud colour. */
 
-import { ALL_CARDS } from '../../data/oracleData';
+import { INDEX_CARDS as ALL_CARDS } from '../../data/oracleIndex';
 
 export type Element = 'Fire' | 'Water' | 'Earth' | 'Metal' | 'Wood';
 

@@ -295,7 +295,7 @@ const CeremonyShell: React.FC<{
         type="button"
         onClick={onSkip}
         disabled={skipDisabled}
-        className="absolute top-5 right-6 font-label text-[10px] uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors disabled:opacity-40"
+        className="absolute top-5 right-6 font-label text-label uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors disabled:opacity-40"
         style={{ zIndex: 2 }}
       >
         skip
@@ -441,7 +441,7 @@ const ClaimSignIn: React.FC = () => {
             type="button"
             onClick={doGoogle}
             disabled={busy}
-            className="mt-5 block mx-auto font-label text-[11px] lowercase tracking-[0.16em] text-ink-faint hover:text-bronze-300 transition-colors disabled:opacity-40"
+            className="mt-5 block mx-auto font-label text-label lowercase tracking-[0.16em] text-ink-faint hover:text-bronze-300 transition-colors disabled:opacity-40"
           >
             continue with google
           </button>
@@ -451,7 +451,7 @@ const ClaimSignIn: React.FC = () => {
               setError(null);
               setMode('password');
             }}
-            className="mt-3 block mx-auto font-label text-[10px] lowercase tracking-[0.16em] text-ink-faint hover:text-bronze-300 transition-colors"
+            className="mt-3 block mx-auto font-label text-label lowercase tracking-[0.16em] text-ink-faint hover:text-bronze-300 transition-colors"
           >
             use a password instead
           </button>
@@ -538,7 +538,7 @@ const ClaimSignIn: React.FC = () => {
             type="button"
             onClick={() => { setError(null); send(); }}
             disabled={busy || !email.trim()}
-            className="mt-4 block mx-auto font-label text-[10px] uppercase tracking-[0.18em] text-bronze-300 hover:text-bronze-200 transition-colors disabled:opacity-40"
+            className="mt-4 block mx-auto font-label text-label uppercase tracking-[0.18em] text-bronze-300 hover:text-bronze-200 transition-colors disabled:opacity-40"
           >
             Email me a code instead
           </button>
@@ -553,7 +553,7 @@ const BackLink: React.FC<{ onClick: () => void }> = ({ onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="mt-4 block mx-auto font-label text-[10px] uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors"
+    className="mt-4 block mx-auto font-label text-label uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors"
   >
     Back
   </button>
@@ -635,7 +635,7 @@ const CodeEntry: React.FC<{
 }> = ({ value, onChange, error, onContinue, onNoCode }) => (
   <div className="text-center">
     <p
-      className="font-label text-[11px] uppercase tracking-[0.22em] mb-4"
+      className="font-label text-label uppercase tracking-[0.22em] mb-4"
       style={{ color: 'rgba(196,170,124,0.8)' }}
     >
       the code from the back of your piece
@@ -977,14 +977,14 @@ const StewardClaim: React.FC = () => {
           <div className="mt-8 pt-6 border-t border-line flex flex-col items-center gap-4">
             <Link
               to="/atlas/homecoming"
-              className="font-label text-[11px] uppercase tracking-[0.18em] font-semibold text-link hover:text-accent transition-colors"
+              className="font-label text-label uppercase tracking-[0.18em] font-semibold text-link hover:text-accent transition-colors"
             >
               Holding a piece we do not know? Bring it home →
             </Link>
             {!pieceContext && (
               <Link
                 to="/atlas"
-                className="font-label text-[11px] uppercase tracking-[0.18em] text-ink-faint hover:text-wood-800 transition-colors"
+                className="font-label text-label uppercase tracking-[0.18em] text-ink-faint hover:text-wood-800 transition-colors"
               >
                 Find it on the map →
               </Link>
@@ -1039,7 +1039,7 @@ const StewardClaim: React.FC = () => {
             </button>
             <Link
               to="/atlas"
-              className="font-label text-[11px] uppercase tracking-[0.18em] text-bronze-300 hover:text-bronze-200 transition-colors"
+              className="font-label text-label uppercase tracking-[0.18em] text-bronze-300 hover:text-bronze-200 transition-colors"
             >
               Back to the map
             </Link>
@@ -1055,7 +1055,7 @@ const StewardClaim: React.FC = () => {
           <div className="mt-8 flex flex-col items-center">
             <Link
               to="/atlas"
-              className="font-label text-[11px] uppercase tracking-[0.18em] text-bronze-300 hover:text-bronze-200 transition-colors"
+              className="font-label text-label uppercase tracking-[0.18em] text-bronze-300 hover:text-bronze-200 transition-colors"
             >
               Back to the map
             </Link>
@@ -1138,7 +1138,7 @@ const StewardClaim: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setCodeStep('enter')}
-                  className="mt-6 block mx-auto font-label text-[10px] lowercase tracking-[0.18em] text-ink-faint hover:text-bronze-300 transition-colors"
+                  className="mt-6 block mx-auto font-label text-label lowercase tracking-[0.18em] text-ink-faint hover:text-bronze-300 transition-colors"
                 >
                   back to the code
                 </button>
@@ -1171,7 +1171,7 @@ const StewardClaim: React.FC = () => {
           )}
           {codeLabel && (
             <p
-              className="font-label text-[11px] uppercase tracking-[0.28em] mb-6"
+              className="font-label text-label uppercase tracking-[0.28em] mb-6"
               style={{ color: 'rgba(196,170,124,0.8)' }}
             >
               {codeLabel}
@@ -1203,7 +1203,7 @@ const StewardClaim: React.FC = () => {
       {beat === 'dream' && (
         <FadeIn key="dream">
           <p
-            className="font-label text-[11px] uppercase tracking-[0.28em] text-center mb-5"
+            className="font-label text-label uppercase tracking-[0.28em] text-center mb-5"
             style={{ color: 'rgba(196,170,124,0.8)' }}
           >
             the dream
@@ -1307,7 +1307,7 @@ const StewardClaim: React.FC = () => {
             type="button"
             onClick={() => void inscribeLater()}
             disabled={submitting}
-            className="mt-4 block mx-auto font-label text-[10px] uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors disabled:opacity-40"
+            className="mt-4 block mx-auto font-label text-label uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors disabled:opacity-40"
           >
             inscribe later
           </button>

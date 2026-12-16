@@ -13,7 +13,6 @@ import { CARD_BY_NUMBER } from '../../../data/oracleData';
 import { getSynthesis, type CardSynthesis } from '../../../data/synthesisData';
 import { ulCardArtFloatsFree, ulPieceForCard } from '../../../utils/universalLanguage';
 import CardReading, { type CardReadingLens } from './CardReading';
-import { artDesignHref } from '../../../lib/atlas/artSite';
 import Navigation from '../../Navigation';
 import { NAV_ITEMS } from '../../NavigationCore';
 import { isChunkLoadError } from '../../ChunkErrorBoundary';
@@ -117,7 +116,9 @@ export const CardReadingData: React.FC<Props> = ({ cardNumber, variant, reading:
 
   const keywords = syn?.keywords ?? [];
   const piece = ulPieceForCard(card.number);
-  const pieceHref = piece ? artDesignHref(piece.id, card.number) : '/universal-language';
+  /* The piece tab stays on the site: the piece page carries the artwork, its
+     place on the Atlas, the wall, and the way to see and ask about the sculpture. */
+  const pieceHref = piece ? `/piece/${encodeURIComponent(piece.id)}` : '/universal-language';
 
   /* The design's left-hand meta block, from the card's own fields. */
   const meta = [
@@ -181,12 +182,12 @@ export const CardReadingData: React.FC<Props> = ({ cardNumber, variant, reading:
       elementLine={card.element}
       gateLine={`Gate ${card.human_design.gate} · ${card.human_design.keyword} · Universal Language`}
       keynotes={keywords}
-      forMeHref="/profile"
+      forMeHref={`/profile?from=${card.number}`}
       pieceHref={pieceHref}
       familyHref="/family"
       tabs={[
         { id: 'family', label: 'Family', color: '#8d7f69', href: '/family' },
-        { id: 'forme', label: 'For Me', color: '#8d7f69', href: '/profile' },
+        { id: 'forme', label: 'For Me', color: '#8d7f69', href: `/profile?from=${card.number}` },
         { id: 'deck', label: 'The 64', color: '#c6a667', href: '/universal-language' },
         { id: 'piece', label: 'Piece', color: '#8d7f69', href: pieceHref },
         { id: 'share', label: 'Share', color: '#8d7f69', href: '#share' },

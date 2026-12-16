@@ -14,7 +14,7 @@ export default function SelectionInscription({ title, standing, awayLeft, onOpen
       style={{ background: 'radial-gradient(ellipse, rgba(7,5,3,0.8), rgba(7,5,3,0) 75%)' }}
     >
       <h3 className="font-display text-[24px] leading-tight text-ink-inverse">{title}</h3>
-      <p className="mt-3 font-label text-[11px] uppercase tracking-[0.14em] text-bronze-300">{standing}</p>
+      <p className="mt-3 font-label text-label uppercase tracking-[0.14em] text-bronze-300">{standing}</p>
       <button type="button" onClick={onOpenBook} className="pointer-events-auto mt-6 min-h-[44px] font-label text-[12px] uppercase tracking-[0.2em] text-bronze-200 underline underline-offset-4 hover:text-ink-inverse">
         open the book
       </button>

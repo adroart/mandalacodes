@@ -463,9 +463,9 @@ test('keeps the reading action bar fixed at the bottom', async ({ page }) => {
   await expect(footer.locator('[data-bar-tab="deck"]')).toContainText('The 64');
   for (const [tab, href] of [
     ['family', '/family'],
-    ['forme', '/profile'],
+    ['forme', '/profile?from=22'],
     ['deck', '/universal-language'],
-    ['piece', 'https://adrianrasmussen.com/creations/UL-119?from=mandalacodes&card=22'],
+    ['piece', '/piece/UL-119'],
     ['share', '#share'],
   ] as const) {
     const action = footer.locator(`[data-bar-tab="${tab}"]`);

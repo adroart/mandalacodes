@@ -67,7 +67,7 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({ title, children }) => {
     return (
       <div className="min-h-screen pt-24 pb-28 px-6 md:px-10 max-w-6xl mx-auto">
         <header className="mb-8 md:mb-10 max-w-3xl">
-          <p className="font-label text-[11px] uppercase tracking-[0.32em] text-accent mb-4">
+          <p className="font-label text-label uppercase tracking-[0.32em] text-accent mb-4">
             Mandala Codes
           </p>
           <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink">
@@ -92,7 +92,7 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({ title, children }) => {
               className="group flex items-baseline gap-5 py-7 transition-colors"
             >
               <div className="flex-1">
-                <div className="font-label text-[10px] uppercase tracking-[0.3em] text-accent mb-2.5">
+                <div className="font-label text-label uppercase tracking-[0.3em] text-accent mb-2.5">
                   {f.kicker}
                 </div>
                 <div className="font-display text-2xl md:text-3xl leading-tight text-ink mb-2 transition-colors group-hover:text-link">
@@ -133,7 +133,7 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({ title, children }) => {
                   <Link
                     to={item.to}
                     className={[
-                      'block font-label text-[11px] uppercase tracking-[0.22em] py-2 transition-colors',
+                      'block font-label text-label uppercase tracking-[0.22em] py-2 transition-colors',
                       active ? 'text-accent' : 'text-ink-soft hover:text-accent',
                     ].join(' ')}
                   >

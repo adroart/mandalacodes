@@ -62,7 +62,7 @@ const OracleSystems: React.FC = () => {
   return (
     <article className="oracle-systems bg-page-paper text-ink min-h-screen">
       <div className="max-w-2xl mx-auto px-5 sm:px-7 pb-20 sm:pb-28 pt-[calc(var(--nav-height)+3rem)] sm:pt-[calc(var(--nav-height)+4rem)]">
-        <p className="font-label text-[11px] uppercase tracking-[0.32em] text-accent mb-6">
+        <p className="font-label text-label uppercase tracking-[0.32em] text-accent mb-6">
           The Three Systems
         </p>
         <h1 className="font-display text-[34px] sm:text-[44px] leading-[1.05] tracking-[-0.01em] text-ink mb-6 sm:mb-8">
@@ -77,7 +77,7 @@ const OracleSystems: React.FC = () => {
             <a
               key={s.id}
               href={`#${s.id}`}
-              className="font-label text-[11px] uppercase tracking-[0.28em] text-ink-muted hover:text-link transition-colors"
+              className="font-label text-label uppercase tracking-[0.28em] text-ink-muted hover:text-link transition-colors"
             >
               {s.label}
             </a>
@@ -87,7 +87,7 @@ const OracleSystems: React.FC = () => {
         {/* ── I Ching ───────────────────────────────────────────────────── */}
         <section id="iching" className="pt-16 sm:pt-20 scroll-mt-20">
           {place('iching')}
-          <p className="font-label text-[10px] uppercase tracking-[0.3em] text-accent mb-4">
+          <p className="font-label text-label uppercase tracking-[0.3em] text-accent mb-4">
             One · I Ching
           </p>
           <h2 className="font-display text-[28px] sm:text-[34px] leading-[1.1] tracking-[-0.005em] text-ink">
@@ -111,7 +111,7 @@ const OracleSystems: React.FC = () => {
           </div>
 
           <div className="mt-10 pt-6 border-t border-line">
-            <p className="font-label text-[10px] uppercase tracking-[0.28em] text-accent mb-3">
+            <p className="font-label text-label uppercase tracking-[0.28em] text-accent mb-3">
               In gratitude to
             </p>
             <p className="font-reading text-[18px] text-ink">
@@ -126,7 +126,7 @@ const OracleSystems: React.FC = () => {
         {/* ── Gene Keys ─────────────────────────────────────────────────── */}
         <section id="genekeys" className="pt-20 sm:pt-24 scroll-mt-20">
           {place('genekeys')}
-          <p className="font-label text-[10px] uppercase tracking-[0.3em] text-accent mb-4">
+          <p className="font-label text-label uppercase tracking-[0.3em] text-accent mb-4">
             Two · Gene Keys
           </p>
           <h2 className="font-display text-[28px] sm:text-[34px] leading-[1.1] tracking-[-0.005em] text-ink">
@@ -150,7 +150,7 @@ const OracleSystems: React.FC = () => {
           </div>
 
           <div className="mt-10 pt-6 border-t border-line">
-            <p className="font-label text-[10px] uppercase tracking-[0.28em] text-accent mb-3">
+            <p className="font-label text-label uppercase tracking-[0.28em] text-accent mb-3">
               In gratitude to
             </p>
             <p className="font-reading text-[18px] text-ink">
@@ -175,7 +175,7 @@ const OracleSystems: React.FC = () => {
         {/* ── Human Design ──────────────────────────────────────────────── */}
         <section id="humandesign" className="pt-20 sm:pt-24 scroll-mt-20">
           {place('humandesign')}
-          <p className="font-label text-[10px] uppercase tracking-[0.3em] text-accent mb-4">
+          <p className="font-label text-label uppercase tracking-[0.3em] text-accent mb-4">
             Three · Human Design
           </p>
           <h2 className="font-display text-[28px] sm:text-[34px] leading-[1.1] tracking-[-0.005em] text-ink">
@@ -199,7 +199,7 @@ const OracleSystems: React.FC = () => {
           </div>
 
           <div className="mt-10 pt-6 border-t border-line">
-            <p className="font-label text-[10px] uppercase tracking-[0.28em] text-accent mb-3">
+            <p className="font-label text-label uppercase tracking-[0.28em] text-accent mb-3">
               In gratitude to
             </p>
             <p className="font-reading text-[18px] text-ink">

@@ -181,15 +181,15 @@ export default function AtlasOverture({
           right: 0,
           textAlign: 'center',
           fontFamily: 'var(--font-label)',
-          fontSize: '11px',
+          fontSize: 'var(--text-label)',
           textTransform: 'lowercase',
           letterSpacing: '0.2em',
           color: 'rgba(233, 221, 198, 0.9)',
-          opacity: fading ? 0 : showHint ? 0.5 : 0,
+          opacity: fading ? 0 : showHint ? 0.72 : 0,
           transition: 'opacity 900ms ease',
         }}
       >
-        touch anywhere
+        {typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches ? 'click anywhere' : 'touch anywhere'}
       </span>
     </div>
   );

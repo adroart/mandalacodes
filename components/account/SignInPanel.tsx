@@ -134,7 +134,7 @@ const SignInPanel: React.FC<SignInPanelProps> = ({ onSignedIn, bare = false, hor
 
   const labelCls = 'block mb-1.5';
   const labelStyle: React.CSSProperties = {
-    fontFamily: 'var(--font-ui)', fontSize: 9.5, letterSpacing: '0.22em',
+    fontFamily: 'var(--font-ui)', fontSize: 'var(--text-label)', letterSpacing: 'var(--tracking-caps)',
     textTransform: 'uppercase', color: C.faint, fontWeight: 600,
   };
   // Underline-only fields: a single hairline beneath, no box, no fill, no
@@ -147,12 +147,12 @@ const SignInPanel: React.FC<SignInPanelProps> = ({ onSignedIn, bare = false, hor
   // A tight bronze bar, thin and quiet, not a slab. Small caps label.
   const primaryStyle: React.CSSProperties = {
     width: '100%', background: C.accent, color: C.onAccent, borderRadius: 0,
-    fontFamily: 'var(--font-ui)', fontSize: 10.5, letterSpacing: '0.26em',
+    fontFamily: 'var(--font-ui)', fontSize: 'var(--text-button)', letterSpacing: 'var(--tracking-caps)',
     textTransform: 'uppercase', fontWeight: 600, padding: '12px', cursor: 'pointer', border: 0,
   };
   const linkStyle: React.CSSProperties = {
     background: 'transparent', border: 0, cursor: 'pointer', color: C.sub,
-    fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.16em',
+    fontFamily: 'var(--font-ui)', fontSize: 'var(--text-label)', letterSpacing: 'var(--tracking-caps)',
     textTransform: 'uppercase', fontWeight: 600, padding: '4px 0', textAlign: 'left',
     width: 'fit-content',
   };
@@ -188,7 +188,7 @@ const SignInPanel: React.FC<SignInPanelProps> = ({ onSignedIn, bare = false, hor
           .sip-h__fields { display: flex; gap: 28px; }
           .sip-h__rule { display: flex; flex-direction: column; align-items: center; gap: 9px; align-self: stretch; }
           .sip-h__rule-line { flex: 1; width: 1px; background: ${C.line}; }
-          .sip-h__rule-or { font-family: var(--font-ui); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.22em; color: ${C.faint}; }
+          .sip-h__rule-or { font-family: var(--font-ui); font-size: var(--text-label); text-transform: uppercase; letter-spacing: var(--tracking-caps); color: ${C.faint}; }
           @media (max-width: 760px) {
             .sip-h { grid-template-columns: 1fr; gap: 22px; }
             .sip-h__rule { flex-direction: row; }
@@ -203,7 +203,7 @@ const SignInPanel: React.FC<SignInPanelProps> = ({ onSignedIn, bare = false, hor
           just a quiet sub-heading so the form reads as a section, not a card. */}
       {untitled ? null : bare ? (
         <div style={{ marginBottom: 22 }}>
-          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 10, letterSpacing: '0.28em', textTransform: 'uppercase', color: C.bronze, fontWeight: 600, margin: 0 }}>
+          <p style={{ fontFamily: 'var(--font-ui)', fontSize: 'var(--text-label)', letterSpacing: 'var(--tracking-caps)', textTransform: 'uppercase', color: C.bronze, fontWeight: 600, margin: 0 }}>
             {title}
           </p>
         </div>

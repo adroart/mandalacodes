@@ -146,13 +146,21 @@ export default function Globe3D({
 
   // Face the studio once, the moment it is known, unless the visitor has
   // already chosen a light: a selection owns the camera from then on.
+  // Tilted so the studio rests below the overture's words, never under them.
+  const HOME_TILT = 0.55;
   const homedRef = useRef(false);
   useEffect(() => {
     if (homedRef.current || !home || selectedId) return;
     homedRef.current = true;
     rig.phi = (home.lng * Math.PI) / 180;
-    rig.theta = Math.max(-1.1, Math.min(1.1, (home.lat * Math.PI) / 180 + 0.2));
+    rig.theta = Math.max(-1.1, Math.min(1.1, (home.lat * Math.PI) / 180 + HOME_TILT));
   }, [home, selectedId, rig]);
+  // Keep facing it while it is the only place with lights.
+  useEffect(() => {
+    rig.home = home
+      ? { phi: (home.lng * Math.PI) / 180, theta: Math.max(-1.1, Math.min(1.1, (home.lat * Math.PI) / 180 + HOME_TILT)) }
+      : null;
+  }, [home, rig]);
 
   const [inView, setInView] = useState(true);
   const [mandalaOn, setMandalaOn] = useState(false);

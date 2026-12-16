@@ -687,3 +687,11 @@ html.oracle-card-page body {
 @media (prefers-reduced-motion: reduce) {
   .dream-inscribe { animation: dream-fade 520ms ease both; }
 }
+
+/* Sign-in fields are underline-only and set their line inline; on focus the
+   line turns gold and thickens so the active field is plain to see. */
+.sign-in-panel input:focus-visible {
+  border-bottom-color: var(--color-action) !important;
+  box-shadow: 0 1px 0 0 var(--color-action);
+}
+.sign-in-panel button:focus-visible { outline: 2px solid var(--color-action); outline-offset: 3px; }

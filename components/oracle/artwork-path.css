@@ -20,7 +20,7 @@
 .artwork-path__words { display:flex; flex-direction:column; gap:var(--space-1); min-width:0; }
 .artwork-path__words strong { font-family:var(--font-display); font-size:var(--text-body); font-weight:600; }
 .artwork-path__words span { font-family:var(--font-ui); font-size:var(--text-caption); line-height:var(--text-caption--line-height); color:var(--l-2); }
-.artwork-path__step.is-primary .artwork-path__words span { color:inherit; opacity:.82; }
+.artwork-path__step.is-primary .artwork-path__words span { color:inherit; }
 .artwork-path__go { font-size:var(--text-body); color:var(--accent); }
 .artwork-path__step.is-primary .artwork-path__go { color:inherit; }
 

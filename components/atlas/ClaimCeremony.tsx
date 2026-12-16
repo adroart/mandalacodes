@@ -279,7 +279,7 @@ const ClaimCeremony: React.FC<ClaimCeremonyProps> = ({ pieceId, editionNumber, c
           }}
         >
           <p
-            className="font-label text-[11px] uppercase tracking-[0.25em] mb-6"
+            className="font-label text-label uppercase tracking-[0.25em] mb-6"
             style={{ color: 'rgba(196,170,124,0.75)' }}
           >
             a message traveled with this piece
@@ -309,7 +309,7 @@ const ClaimCeremony: React.FC<ClaimCeremonyProps> = ({ pieceId, editionNumber, c
         <button
           type="button"
           onClick={onDone}
-          className="font-label text-[11px] uppercase tracking-[0.25em] text-bronze-300 hover:text-bronze-200 transition-colors"
+          className="font-label text-label uppercase tracking-[0.25em] text-bronze-300 hover:text-bronze-200 transition-colors"
         >
           Enter your piece&apos;s book
         </button>
@@ -317,7 +317,7 @@ const ClaimCeremony: React.FC<ClaimCeremonyProps> = ({ pieceId, editionNumber, c
         <button
           type="button"
           onClick={replay}
-          className="font-label text-[10px] uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors"
+          className="font-label text-label uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors"
         >
           watch it again
         </button>
@@ -328,7 +328,7 @@ const ClaimCeremony: React.FC<ClaimCeremonyProps> = ({ pieceId, editionNumber, c
       <button
         type="button"
         onClick={handleSkip}
-        className="absolute top-5 right-6 font-label text-[10px] uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors"
+        className="absolute top-5 right-6 font-label text-label uppercase tracking-[0.2em] text-ink-faint hover:text-bronze-300 transition-colors"
       >
         skip
       </button>

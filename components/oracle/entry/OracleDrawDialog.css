@@ -1,8 +1,8 @@
 /* Draw a card. One column, phone first: method tabs and close on top, then the
    coin cast (big hexagram building upward), the cast result, or the trigram ring.
    Drawing follows the shared Oracle palette in either appearance. */
-.oe-root .oracle-draw-backdrop { position:fixed; inset:0; z-index:2000; display:flex; align-items:center; justify-content:center; padding:20px; background:var(--bg); }
-.oracle-draw { position:relative; display:flex; flex-direction:column; width:min(440px,100%); height:min(860px,calc(100dvh - 40px)); overflow:hidden; overscroll-behavior:contain; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:10px; box-shadow:0 24px 60px rgba(21,17,14,.35); font-family:var(--font-reading); }
+.oe-root > .oracle-draw-backdrop { position:fixed; inset:0; z-index:2000; display:flex; align-items:center; justify-content:center; padding:20px; background:var(--bg); }
+.oracle-draw { position:relative; display:flex; flex-direction:column; width:min(440px,100%); height:min(860px,calc(100dvh - 40px)); overflow:hidden; overscroll-behavior:contain; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:var(--radius-dialog); box-shadow:0 24px 60px rgba(21,17,14,.35); font-family:var(--font-reading); }
 .oracle-draw button { font-family:var(--font-ui); color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform 140ms ease,background-color 260ms ease,color 260ms ease,border-color 260ms ease; }
 .oracle-draw button:not(:disabled):active { transform:scale(.97); }
 .oracle-draw button:focus-visible,.oracle-draw-cast-result:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
@@ -16,7 +16,7 @@
 
 /* Top bar: the two methods and a close button, the same height. */
 .oracle-draw-header { display:flex; align-items:center; gap:8px; padding:14px 16px 0; flex-shrink:0; }
-.oracle-draw-tabs { position:relative; display:grid; flex:1; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:3px; border:1px solid var(--line2); border-radius:4px; }
+.oracle-draw-tabs { position:relative; display:grid; flex:1; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:3px; border:1px solid var(--line2); border-radius:var(--radius-control); }
 .oracle-draw-tab-marker { position:absolute; top:3px; bottom:3px; left:3px; width:calc((100% - 12px) / 3); border-radius:3px; background:var(--accent); transition:transform 440ms cubic-bezier(.16,1,.3,1); }
 .oracle-draw-tab-marker[data-at=hand] { transform:translateX(calc(100% + 3px)); }
 .oracle-draw-tab-marker[data-at=trigrams] { transform:translateX(calc(200% + 6px)); }
@@ -113,29 +113,46 @@
 .oracle-draw-secondary.is-quiet { border-color:var(--line2); color:var(--ink2) !important; }
 
 /* The result: title across the top, hexagram left, words right, then Open. */
-.oracle-draw-cast-result { flex:1; min-height:0; overflow-y:auto; padding:20px 20px 24px; scrollbar-color:var(--line2) var(--bg); }
-.oracle-draw-cast-figure { margin:0; padding:16px 0 20px; border-top:1px solid var(--accent); }
-.oracle-draw-cast-figure[data-phase=next] { margin-top:18px; border-top-color:var(--line2); }
-.oracle-draw-cast-figure h3 { margin-bottom:16px; font-size:32px; line-height:1.05; font-weight:600; text-wrap:balance; overflow-wrap:break-word; }
-.oracle-draw-figure-body { display:grid; grid-template-columns:84px minmax(0,1fr); gap:20px; align-items:center; }
-.oracle-draw-cast-glyph { display:flex; flex-direction:column; gap:8px; width:84px; }
-.oracle-draw-cast-glyph .oracle-draw-bar { height:8px; }
+/* The result explains itself in plain words, then shows the card or the two
+   cards side by side, numbered in the order to read them. The reveal of the
+   art belongs to the card page's own opening. */
+.oracle-draw-cast-result { position:relative; flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; justify-content:center; padding:var(--space-6) var(--space-5); scrollbar-color:var(--line2) var(--bg); }
+/* A low glow where the lines sit, the only ornament: the lines are the art here. */
+.oracle-draw-cast-result::before { content:""; position:absolute; inset:28% 0 12% 0; pointer-events:none; background:radial-gradient(ellipse 60% 50% at 50% 50%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%); }
+.oracle-draw-cast-result > * { position:relative; }
+.oracle-draw-explain { display:flex; flex-direction:column; align-items:center; text-align:center; }
+.oracle-draw-explain h3 { font-size:clamp(2rem,7.5vw,2.5rem); font-weight:400; line-height:var(--text-page-title--line-height); letter-spacing:.005em; }
+.oracle-draw-explain p { margin:var(--space-4) auto 0; max-width:32ch; font-family:var(--font-reading); font-size:var(--text-base); line-height:var(--text-body--line-height); color:var(--ink2); text-wrap:pretty; }
+.oracle-draw-explain strong { font-weight:400; color:var(--accent); }
+.oracle-draw-turn { display:flex; align-items:center; gap:var(--space-3); margin-top:var(--space-4); }
+.oracle-draw-turn .oracle-draw-bar { width:var(--space-7); height:.35rem; }
+.oracle-draw-turn-arrow { width:var(--space-5); border-top:1px solid var(--accent); opacity:.6; position:relative; }
+.oracle-draw-turn-arrow::after { content:""; position:absolute; right:0; top:-.2rem; width:.4rem; height:.4rem; border-top:1px solid var(--accent); border-right:1px solid var(--accent); transform:rotate(45deg); }
+.oracle-draw-pair { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; margin-top:var(--space-6); padding-top:var(--space-6); background:linear-gradient(90deg, transparent, var(--line2), transparent) top / 100% 1px no-repeat; }
+.oracle-draw-cast-result[data-changing=true] .oracle-draw-pair { grid-template-columns:minmax(0,1fr) var(--space-6) minmax(0,1fr); align-items:stretch; gap:var(--space-2); }
+.oracle-draw-cast-figure { display:flex; flex-direction:column; align-items:center; width:100%; min-width:0; margin:0; text-align:center; }
+.oracle-draw-step { display:flex; flex-direction:column; align-items:center; gap:var(--space-2); margin:0; font-size:var(--text-label); letter-spacing:var(--tracking-caps); text-transform:uppercase; color:var(--ink3); }
+.oracle-draw-step em { display:flex; align-items:flex-end; justify-content:center; min-height:2.6em; font-style:normal; letter-spacing:.12em; line-height:var(--text-label--line-height); }
+.oracle-draw-step > span { display:inline-grid; place-items:center; width:1.75rem; aspect-ratio:1; border-radius:50%; border:1px solid currentColor; font-family:var(--font-display); font-size:var(--text-base); letter-spacing:0; text-transform:none; font-variant-numeric:tabular-nums; }
+.oracle-draw-cast-figure[data-phase=current] .oracle-draw-step { color:var(--accent); }
+.oracle-draw-cast-glyph { display:flex; flex-direction:column; gap:.55rem; width:min(100%,6.5rem); margin-top:var(--space-5); }
+.oracle-draw-cast-glyph .oracle-draw-bar { height:.62rem; }
+.oracle-draw-cast-glyph .oracle-draw-bar.is-moving > span { box-shadow:0 0 .9rem color-mix(in srgb, var(--accent) 55%, transparent); }
+.oracle-draw-cast-figure[data-phase=next] .oracle-draw-cast-glyph .oracle-draw-bar:not(.is-moving) { opacity:.72; }
+.oracle-draw-cast-figure figcaption { margin-top:var(--space-5); }
+.oracle-draw-cast-figure h4 { margin:0; font-family:var(--font-display); font-weight:400; font-size:clamp(1.35rem,5vw,1.65rem); line-height:var(--text-card-title--line-height); text-wrap:balance; overflow-wrap:break-word; }
+.oracle-draw-cast-figure figcaption p { margin:var(--space-1) 0 0; font-size:var(--text-label); letter-spacing:var(--tracking-caps); text-transform:uppercase; color:var(--ink3); font-variant-numeric:tabular-nums; }
+.oracle-draw-cast-result[data-changing=false] .oracle-draw-cast-glyph { width:min(100%,8.5rem); gap:.7rem; }
+.oracle-draw-cast-result[data-changing=false] .oracle-draw-cast-glyph .oracle-draw-bar { height:.75rem; }
+.oracle-draw-cast-result[data-changing=false] .oracle-draw-cast-figure h4 { font-size:clamp(1.9rem,7vw,2.3rem); }
+.oracle-draw-cast-figure > button { display:block; flex:none; width:100%; height:var(--space-7); margin-top:auto; padding:0 var(--space-2); letter-spacing:.12em; white-space:nowrap; }
+.oracle-draw-cast-figure figcaption { margin-bottom:var(--space-5); }
+.oracle-draw-arrow { align-self:start; width:100%; height:0; margin-top:calc(var(--space-7) + var(--space-5) + 4.2rem); border-top:1px solid; border-image:linear-gradient(90deg, transparent, var(--accent)) 1; position:relative; }
+.oracle-draw-arrow::after { content:""; position:absolute; right:0; top:-.25rem; width:.5rem; height:.5rem; border-top:1px solid var(--accent); border-right:1px solid var(--accent); transform:rotate(45deg); }
 .oracle-draw-draw > span { animation:oracle-draw-grow 560ms cubic-bezier(.16,1,.3,1) both; animation-delay:inherit; }
 .oracle-draw-draw.is-pulse > span { animation:oracle-draw-grow 560ms cubic-bezier(.16,1,.3,1) both,oracle-draw-pulse 1000ms ease-in-out 2; animation-delay:inherit; }
 .oracle-draw-draw.is-morph.from-yin > span { animation:oracle-draw-grow 560ms cubic-bezier(.16,1,.3,1) both,oracle-draw-close 760ms cubic-bezier(.65,0,.35,1) both; animation-delay:inherit; }
 .oracle-draw-draw.is-morph.from-yang > span { animation:oracle-draw-grow 560ms cubic-bezier(.16,1,.3,1) both,oracle-draw-open 760ms cubic-bezier(.65,0,.35,1) both; animation-delay:inherit; }
-.oracle-draw-cast-figure figcaption { min-width:0; }
-.oracle-draw-position { margin:0; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink3); }
-.oracle-draw-cast-figure[data-phase=next] .oracle-draw-position { color:var(--codeLabel); }
-.oracle-draw-hex-number { margin:2px 0 6px; font-size:14px; color:var(--ink2); font-variant-numeric:tabular-nums; }
-.oracle-draw-hex-name { margin:0; font-size:16px; color:var(--ink); }
-.oracle-draw-elements { margin:4px 0 0; font-size:13px; color:var(--ink2); }
-.oracle-draw-elements .does-change { color:var(--accent); font-weight:700; }
-.oracle-draw-cast-figure > button { width:100%; height:50px; margin-top:18px; }
-.oracle-draw-changing { display:flex; gap:12px; align-items:baseline; margin:0; padding:14px 16px; border-radius:6px; background:var(--bg2); font-size:15px; line-height:1.45; }
-.oracle-draw-changing > span:first-child { flex-shrink:0; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--codeLabel); }
-.oracle-draw-changing strong { font-weight:400; color:var(--codeLabel); }
-.oracle-draw-reading-guide { margin:22px 0 0; padding-top:14px; border-top:1px solid var(--line2); font-size:14px; line-height:1.6; color:var(--ink2); }
 
 /* Choose trigrams: the eight around the hexagram they build. */
 .oracle-draw-ring-mode { display:flex; flex-direction:column; flex:1; min-height:0; animation:oracle-draw-panel 420ms cubic-bezier(.16,1,.3,1) both; }
@@ -236,3 +253,22 @@
 .oracle-draw-coin.is-unset > span > span { opacity:.4; }
 .oracle-draw-hand .oracle-draw-build { max-height:13rem; }
 .oracle-draw-hand .oracle-draw-actions { margin-top:var(--space-2); }
+
+/* Shorter screens (a laptop, a phone on a small browser): keep both cards and
+   their buttons in view by tightening the space, never by dropping the words. */
+@media (max-height:50em) {
+  .oracle-draw-cast-result { padding-top:var(--space-4); padding-bottom:var(--space-4); }
+  .oracle-draw-explain h3 { font-size:var(--text-card-title); }
+  .oracle-draw-turn { margin-top:var(--space-2); }
+  .oracle-draw-explain p { margin-top:var(--space-2); font-size:var(--text-sm); }
+  .oracle-draw-pair { margin-top:var(--space-4); padding-top:var(--space-4); }
+  .oracle-draw-step { flex-direction:row; }
+  .oracle-draw-step em { min-height:0; }
+  .oracle-draw-cast-glyph { margin-top:var(--space-3); gap:var(--space-2); width:min(100%,calc(var(--space-7) + var(--space-6))); }
+  .oracle-draw-cast-glyph .oracle-draw-bar { height:.45rem; }
+  .oracle-draw-cast-result[data-changing=false] .oracle-draw-cast-glyph { width:min(100%,calc(var(--space-7) * 2 + var(--space-2))); gap:var(--space-2); }
+  .oracle-draw-cast-figure figcaption { margin-top:var(--space-3); margin-bottom:var(--space-3); }
+  .oracle-draw-cast-figure h4 { font-size:var(--text-xl); }
+  .oracle-draw-cast-result[data-changing=false] .oracle-draw-cast-figure h4 { font-size:calc(var(--text-xl) * 1.3); }
+  .oracle-draw-arrow { margin-top:calc(var(--space-7) + var(--space-3)); }
+}

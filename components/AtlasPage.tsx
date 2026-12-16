@@ -1262,6 +1262,8 @@ const AtlasPage: React.FC = () => {
                 The breadcrumb carries no alpha of its own: at /60 under the
                 old 0.35 floor these links composited to 2.1:1, a navigation
                 control you could not read. The tier fade alone is the quiet. */}
+            {/* The phone keeps the whole earth, but the page still needs its name for screen readers. */}
+            {isPhone && <h1 className="sr-only">Atlas</h1>}
             {!isPhone && (
             <div
               className="pointer-events-auto absolute left-5 sm:left-8 top-[calc(var(--nav-height)+1rem)]"
@@ -1269,7 +1271,7 @@ const AtlasPage: React.FC = () => {
             >
               <nav
                 aria-label="Breadcrumb"
-                className="flex items-center gap-2 font-label text-[10px] uppercase tracking-[0.2em] text-bronze-400 mb-3"
+                className="flex items-center gap-2 font-label text-label uppercase tracking-[0.2em] text-bronze-400 mb-3"
               >
                 <Link to="/" className="hover:text-bronze-400 transition-colors">
                   Home
@@ -1353,7 +1355,7 @@ const AtlasPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={replayVision}
-                      className="mt-2 font-label text-[10px] uppercase tracking-[0.18em] text-atlas-gold hover:text-bronze-300 transition-colors border-b border-[rgba(196,170,124,0.28)] hover:border-[rgba(196,170,124,0.8)] pb-0.5"
+                      className="mt-2 font-label text-label uppercase tracking-[0.18em] text-atlas-gold hover:text-bronze-300 transition-colors border-b border-[rgba(196,170,124,0.28)] hover:border-[rgba(196,170,124,0.8)] pb-0.5"
                     >
                       the vision
                     </button>
@@ -1378,7 +1380,7 @@ const AtlasPage: React.FC = () => {
                   type="button"
                   aria-expanded={filtersOpen}
                   onClick={() => setFiltersOpen((o) => !o)}
-                  className="font-label text-[11px] uppercase tracking-[0.2em] text-ink-soft hover:text-atlas-gold transition-colors border-b border-[rgba(221,212,194,0.32)] hover:border-atlas-gold pb-1"
+                  className="font-label text-label uppercase tracking-[0.2em] text-ink-soft hover:text-atlas-gold transition-colors border-b border-[rgba(221,212,194,0.32)] hover:border-atlas-gold pb-1"
                 >
                   filter
                   {(selectedSeries !== 'all' ||
@@ -1398,7 +1400,7 @@ const AtlasPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={closeSelection}
-                    className="font-label text-[11px] uppercase tracking-[0.2em] text-bronze-300 hover:text-bronze-200 transition-colors"
+                    className="font-label text-label uppercase tracking-[0.2em] text-bronze-300 hover:text-bronze-200 transition-colors"
                   >
                     return
                   </button>
@@ -1420,13 +1422,13 @@ const AtlasPage: React.FC = () => {
                 }}
               >
                 <div className="flex items-center justify-between mb-6">
-                  <span className="font-label text-[10px] uppercase tracking-[0.28em] text-[#d6c38a]">
+                  <span className="font-label text-label uppercase tracking-[0.28em] text-[#d6c38a]">
                     Refine the map
                   </span>
                   <button
                     type="button"
                     onClick={() => setFiltersOpen(false)}
-                    className="font-label text-[10px] uppercase tracking-[0.2em] text-[#d6c38a] hover:text-[#f0e8d8] transition-colors"
+                    className="font-label text-label uppercase tracking-[0.2em] text-[#d6c38a] hover:text-[#f0e8d8] transition-colors"
                   >
                     close
                   </button>
@@ -1464,7 +1466,7 @@ const AtlasPage: React.FC = () => {
               <button
                 type="button"
                 onClick={closeSelection}
-                className="font-label text-[11px] uppercase tracking-[0.2em] text-wood-400 hover:text-atlas-kept transition-colors"
+                className="font-label text-label uppercase tracking-[0.2em] text-wood-400 hover:text-atlas-kept transition-colors"
               >
                 dismiss
               </button>
@@ -1612,7 +1614,7 @@ const AtlasPage: React.FC = () => {
         >
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 font-label text-[10px] uppercase tracking-[0.2em] text-ink-muted mb-3"
+            className="flex items-center gap-2 font-label text-label uppercase tracking-[0.2em] text-ink-muted mb-3"
           >
             <Link to="/" className="hover:text-link transition-colors">
               Home
@@ -1693,7 +1695,7 @@ const AtlasPage: React.FC = () => {
               type="button"
               onClick={retryAtlasFetch}
               disabled={retrying}
-              className="mt-3 font-label not-italic text-[11px] uppercase tracking-[0.18em] underline underline-offset-4"
+              className="mt-3 font-label not-italic text-label uppercase tracking-[0.18em] underline underline-offset-4"
             >
               {retrying ? 'retrying' : 'retry'}
             </button>
@@ -1726,7 +1728,7 @@ const AtlasPage: React.FC = () => {
               </button>
             )}
             <div className="mb-8 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-line pt-10">
-              <span className="shrink-0 font-label text-[10px] uppercase tracking-[0.22em] text-ink-faint">
+              <span className="shrink-0 font-label text-label uppercase tracking-[0.22em] text-ink-faint">
                 read it as
               </span>
               <div className="flex items-baseline gap-4">
@@ -1780,7 +1782,7 @@ const AtlasPage: React.FC = () => {
             )}
 
             {/* Generated-at footer note. */}
-            <p className="mt-16 font-label text-[11px] uppercase tracking-[0.18em] text-ink-muted">
+            <p className="mt-16 font-label text-label uppercase tracking-[0.18em] text-ink-muted">
               Last gathered{' '}
               {new Date(state.data.generatedAt).toLocaleDateString(undefined, {
                 year: 'numeric',

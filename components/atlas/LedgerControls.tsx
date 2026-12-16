@@ -72,7 +72,7 @@ export function LedgerSelect<T extends string>({
     <span className="inline-flex items-center gap-2 h-11 shrink-0">
       <label
         htmlFor={id}
-        className="font-label text-[11px] uppercase tracking-[0.16em] text-ink-faint"
+        className="font-label text-label uppercase tracking-[0.16em] text-ink-faint"
       >
         {label}
       </label>
@@ -98,7 +98,7 @@ export function LedgerSelect<T extends string>({
         </select>
         <span
           aria-hidden
-          className={`pointer-events-none absolute right-0 text-[10px] ${
+          className={`pointer-events-none absolute right-0 text-label ${
             emphasis ? 'text-accent' : 'text-wood-400'
           }`}
         >
@@ -134,7 +134,7 @@ export function LedgerTally({
     <span className="inline-flex items-center gap-4">
       <span
         aria-live="polite"
-        className="font-label text-[11px] uppercase tracking-[0.16em] text-ink-muted"
+        className="font-label text-label uppercase tracking-[0.16em] text-ink-muted"
       >
         {children}
       </span>
@@ -142,7 +142,7 @@ export function LedgerTally({
         <button
           type="button"
           onClick={onClear}
-          className="font-label text-[11px] uppercase tracking-[0.16em] text-link hover:text-accent underline underline-offset-4 decoration-bronze-600/40 transition-colors"
+          className="font-label text-label uppercase tracking-[0.16em] text-link hover:text-accent underline underline-offset-4 decoration-bronze-600/40 transition-colors"
         >
           clear
         </button>
@@ -172,7 +172,7 @@ export function LedgerJumpRail({
           key={s.id}
           type="button"
           onClick={() => onJump(s.id)}
-          className="font-label text-[11px] lowercase tracking-[0.06em] text-ink-muted hover:text-link transition-colors"
+          className="font-label text-label lowercase tracking-[0.06em] text-ink-muted hover:text-link transition-colors"
         >
           {s.label}
           {typeof s.count === 'number' && (

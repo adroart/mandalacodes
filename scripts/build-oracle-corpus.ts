@@ -22,3 +22,9 @@ const corpus = await loadCorpus();
 const cards = corpus.map(({ searchText, ...card }) => card); // drop the search blob
 await writeFile(resolve(root, 'data/oracle-corpus.json'), JSON.stringify({ cards }, null, 0) + '\n');
 console.log(`[oracle-corpus] wrote ${cards.length} cards → data/oracle-corpus.json`);
+
+// The light index the home page reads, derived from the corpus just written.
+const { ALL_CARDS } = await import('../data/oracleData.ts');
+const { toIndexCard } = await import('../data/oracleIndexEntry.ts');
+await writeFile(resolve(root, 'data/oracle-index.json'), JSON.stringify({ cards: ALL_CARDS.map(toIndexCard) }, null, 0) + '\n');
+console.log(`[oracle-corpus] wrote ${ALL_CARDS.length} cards → data/oracle-index.json`);
