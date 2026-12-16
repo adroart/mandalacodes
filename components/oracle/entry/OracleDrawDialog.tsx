@@ -312,9 +312,13 @@ function DrawCastResult({ card, changed, cast, onOpen }: { card: OracleCard; cha
     <header className="oracle-draw-explain oracle-draw-rise">
       <h3>{changed ? 'Your card is changing' : 'Your card is steady'}</h3>
       {changed && <LineTurn yang={!!cast.lines[moving[0] - 1]?.yang} />}
-      <p>{changed
-        ? <><strong>{which} {count === 1 ? 'is' : 'are'} changing</strong>. A changing line turns into its opposite, so your card becomes a second one. Read them in order.</>
-        : 'None of your lines are changing, so this one card is your whole answer.'}</p>
+      {changed ? <>
+        <p>Your throw shows two moments. The first card is your situation as it is now. The gold {count === 1 ? 'line is' : 'lines are'} the part already in motion, and as {count === 1 ? 'it turns' : 'they turn'} into {count === 1 ? 'its opposite' : 'their opposites'}, {count === 1 ? 'it makes' : 'they make'} the second card: where this is heading.</p>
+        <p className="oracle-draw-howto">Start with card 1, then read card 2.</p>
+      </> : <>
+        <p>Nothing in your throw is in motion, so there is one card, and it speaks to your situation as it is now.</p>
+        <p className="oracle-draw-howto">Open it and read it as your answer.</p>
+      </>}
     </header>
     <div className="oracle-draw-pair">
       <CastFigure card={card} cast={cast} step={changed ? 1 : 0} label="Your throw" onOpen={() => onOpen(card.number, cast)} />
@@ -342,7 +346,8 @@ function LineTurn({ yang }: { yang: boolean }) {
 function CastFigure({ card, cast, destination = false, step, label, onOpen }: { card: OracleCard; cast: CastResult; destination?: boolean; step: 0 | 1 | 2; label: string; onOpen: () => void }) {
   const bits = hexagramLineBooleans(card.iching.upper_trigram.symbol, card.iching.lower_trigram.symbol);
   const start = destination ? 1120 : 120;
-  const role = step === 0 ? 'Your answer' : step === 1 ? 'Where you are' : 'Where it’s heading';
+  const role = step === 0 ? 'Your answer' : step === 1 ? 'Read first' : 'Read next';
+  const meaning = step === 2 ? 'Where it is heading' : 'Where you are now';
   return <figure className="oracle-draw-cast-figure" data-phase={destination ? 'next' : 'current'} aria-label={label}>
     <p className="oracle-draw-step oracle-draw-rise" style={{ animationDelay: `${start}ms` }}>{step ? <span>{step}</span> : null}<em>{role}</em></p>
     <span className="oracle-draw-cast-glyph" aria-hidden="true">
@@ -357,6 +362,7 @@ function CastFigure({ card, cast, destination = false, step, label, onOpen }: { 
     </span>
     <figcaption className="oracle-draw-rise" style={{ animationDelay: `${start + 300}ms` }}>
       <h4>{card.card_name}</h4>
+      <p className="oracle-draw-meaning">{meaning}</p>
       <p>Card {card.number}</p>
     </figcaption>
     <button type="button" className={`${destination ? 'oracle-draw-secondary' : 'oracle-draw-primary'} oracle-draw-rise`} style={{ animationDelay: `${start + 480}ms` }} aria-label={`Open card ${card.number}`} onClick={onOpen}>Open card {card.number}</button>
