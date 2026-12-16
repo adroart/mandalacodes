@@ -37,6 +37,6 @@ What remains is mostly the deliberate uppercase label above headings (DESIGN.md'
 
 ## Batch 3: Adrian's notes on the draw (2026-12-16)
 
-- A draw reads as an oracle. The result shows the card's art with the lines you threw, its name, and its message; changing lines are read right there, then the card it is moving to with its own message. ([14](14-draw-reading.jpg), [15](15-draw-changing.jpg))
-- Opening a card from a draw goes straight to the card, with no "Tap to begin" screen in between. ([16](16-draw-opens-card.jpg))
+- The draw result is the reveal, not the reading (Adrian: "It's not where the things are read. It's bringing people into the reading."). Each card arrives as its artwork with the lines you threw beside it; the changing lines pulse on the first card and turn over on the card it becomes. No reading text is added. ([14](14-draw-reveal.jpg), [15](15-draw-changing.jpg))
+- The card's opening ("Tap to begin") stays after a draw. A version that skipped it was rejected: "This is the wow part."
 - "At the studio in Bali" on the wall and the registry is now a pin with "Bali" and an "Available" mark. Screen readers hear "In Bali, available". ([18](18-wall-cards.jpg))

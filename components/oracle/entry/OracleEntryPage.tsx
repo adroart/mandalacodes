@@ -322,7 +322,7 @@ ${numberWord(cell, label, ink)}`;
 
       {drawOpen && <OracleDrawDialog theme={isDarkMode ? 'dark' : 'light'} onClose={closeDraw} onOpen={(number, cast) => {
         onCardOpened(number);
-        navigate(`/universal-language/${number}`, { state: { oracleCast: cast } });
+        navigate(`/universal-language/${number}`, { state: { entrance: true, oracleCast: cast } });
       }} />}
 
       {/* Systems overlay (kept from the previous index — the rail links target it) */}
