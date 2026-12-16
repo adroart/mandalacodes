@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import DreamSignature from './DreamSignature';
-import { ledgerStatusLine, type LedgerRow } from './ledgerRow';
+import { type LedgerRow } from './ledgerRow';
+import { PieceStatus } from './PieceStatus';
 import { LEDGER_PLACEHOLDER_STATUS } from '../../data/atlasPlaceholder';
 
 /* ─── One ledger row, one grammar ─────────────────────────────────────────
@@ -63,7 +64,7 @@ const LedgerPieceRow: React.FC<Props> = ({ row, onSelectOnGlobe }) => {
           ·
         </span>
         <span className="font-label text-label uppercase tracking-[0.14em] text-ink-muted">
-          {ledgerStatusLine(row)}
+          <PieceStatus row={row} />
         </span>
       </p>
 

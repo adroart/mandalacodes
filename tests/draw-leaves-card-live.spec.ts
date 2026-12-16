@@ -5,7 +5,7 @@ import { expect, test } from './fixtures';
    page's entrance read the inert as the app's own state, and on tap to begin
    it put it back: the card page could not be tapped or scrolled. */
 for (const method of ['coins', 'trigrams'] as const) {
-  test(`a card opened from the draw (${method}) can be scrolled and tapped after the entrance`, async ({ page }) => {
+  test(`a card opened from the draw (${method}) can be scrolled and tapped at once`, async ({ page }) => {
     await page.goto('/universal-language');
     await page.getByRole('button', { name: 'Draw a card', exact: true }).first().click();
     const dialog = page.getByRole('dialog', { name: 'Draw a card' });
@@ -21,10 +21,8 @@ for (const method of ['coins', 'trigrams'] as const) {
     await dialog.getByRole('button', { name: /^Open card \d+$/ }).first().click({ timeout: 20_000 });
     await expect(page).toHaveURL(/\/universal-language\/\d+$/);
 
-    const entrance = page.getByRole('dialog', { name: 'Card entrance. Tap to begin.' });
-    await expect(entrance).toBeVisible();
-    await entrance.click();
-    await expect(entrance).toHaveCount(0);
+    // A draw opens the card directly, with no entrance to tap through.
+    await expect(page.getByRole('dialog', { name: 'Card entrance. Tap to begin.' })).toHaveCount(0);
     await page.waitForTimeout(1500);
 
     expect(await page.evaluate(() => document.getElementById('root')!.hasAttribute('inert'))).toBe(false);

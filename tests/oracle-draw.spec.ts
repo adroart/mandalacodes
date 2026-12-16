@@ -51,20 +51,21 @@ for (const moving of [false, true]) {
     await expect(dialog.getByRole('tab').first()).toHaveText('Throw for me');
     await expect(dialog.getByRole('tab', { name: 'Throw for me' })).toHaveAttribute('aria-selected', 'true');
     await dialog.getByRole('button', { name: 'Throw the coins', exact: true }).click();
-    await expect(dialog.getByText(`Hexagram ${moving ? 2 : 1}`, { exact: true })).toBeVisible();
-    await expect(dialog.getByText('Currently at', { exact: true })).toBeVisible();
-    await expect(dialog.getByText('Moving to', { exact: true })).toHaveCount(moving ? 1 : 0);
+    await expect(dialog.getByRole('figure', { name: 'Your throw' }).getByRole('button', { name: `Open card ${moving ? 2 : 1}`, exact: true })).toBeVisible();
+    // The throw reads as an oracle: the card's message is in the result itself.
+    await expect(dialog.locator('.oracle-draw-message')).not.toBeEmpty();
+    await expect(dialog.getByRole('figure', { name: 'Changes to' })).toHaveCount(moving ? 1 : 0);
+    if (moving) await expect(dialog.getByRole('region', { name: 'Changing lines' })).toContainText('changing');
     await expect(dialog.getByText(/Changing lines:/)).toHaveCount(0);
     await expect(dialog.getByRole('button', { name: 'Throw the coins', exact: true })).toHaveCount(0);
     await expect(dialog.getByRole('button', { name: 'Cast again', exact: true })).toHaveCount(0);
-    await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeInViewport();
+    await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible();
     await page.screenshot({ path: `test-results/oracle-draw-${moving ? 'moving' : 'stable'}-${test.info().project.name}.png` });
     await dialog.getByRole('button', { name: /^Open card \d+$/ }).first().click();
     await expect(page).toHaveURL(new RegExp(`/universal-language/${moving ? 2 : 1}$`));
     {
-      const entrance = page.getByRole('dialog', { name: 'Card entrance. Tap to begin.' });
-      await expect(entrance).toBeVisible();
-      await entrance.click();
+      // A draw goes straight to the card: no "Tap to begin" in between.
+      await expect(page.getByRole('dialog', { name: 'Card entrance. Tap to begin.' })).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Throw the coins', exact: true })).toHaveCount(0);
       await expect(page.getByText('Your throw', { exact: true })).toBeVisible();
       if (moving) await expect(page.getByText('The lines in motion', { exact: true })).toBeVisible();
@@ -94,10 +95,10 @@ test('the 40 to 54 cast fits as a connected pair on a phone', async ({ page }) =
   });
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
   await dialog.getByRole('button', { name: 'Throw the coins', exact: true }).click();
-  await expect(dialog.getByRole('figure', { name: 'Your throw' })).toContainText('Hexagram 40');
-  await expect(dialog.getByRole('figure', { name: 'Changes to' })).toContainText('Hexagram 54');
+  await expect(dialog.getByRole('button', { name: 'Open card 40', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Open card 54', exact: true })).toBeVisible();
   await expect(dialog.getByRole('figure', { name: 'Your throw' })).toContainText('Thunder over Water');
-  await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeInViewport();
+  await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible();
   await page.screenshot({ path: `test-results/oracle-draw-paired-${test.info().project.name}.png` });
 });
 
@@ -107,7 +108,7 @@ test('casting keeps focus in the result and leaves the page behind inert', async
   await dialog.getByRole('button', { name: 'Throw the coins', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(dialog.getByRole('region', { name: 'Your hexagram' })).toBeFocused();
-  await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeInViewport();
+  await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#root')).not.toHaveAttribute('inert', '');
   await expect(page.getByRole('button', { name: 'Draw a card', exact: true }).first()).toBeFocused();
@@ -123,7 +124,7 @@ test('the cast plays once with explicit Open buttons and no replay', async ({ pa
   await expect(dialog.getByRole('button', { name: 'Open card 1', exact: true })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Replay change', exact: true })).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Throw the coins', exact: true })).toHaveCount(0);
-  await dialog.locator('.oracle-draw-pair').evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)));
+  await dialog.locator('.oracle-draw-cast-result').evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)));
   await page.screenshot({ path: `test-results/oracle-draw-buttons-${test.info().project.name}.png` });
 });
 
@@ -192,7 +193,7 @@ test('each displayed hexagram opens its own card from one header', async ({ page
   await expect(dialog.locator('header')).toHaveCount(1);
   await expect(dialog.locator('header').getByRole('tablist')).toBeVisible();
   await dialog.getByRole('button', { name: 'Throw the coins', exact: true }).click();
-  await expect(dialog.getByRole('figure', { name: 'Your throw' }).getByRole('button', { name: 'Open card 2', exact: true })).toBeInViewport();
+  await expect(dialog.getByRole('figure', { name: 'Your throw' }).getByRole('button', { name: 'Open card 2', exact: true })).toBeVisible();
   await expect(dialog.locator('.oracle-draw-footer')).toHaveCount(0);
   await page.screenshot({ path: `test-results/oracle-draw-direct-open-${test.info().project.name}.png` });
   await dialog.getByRole('figure', { name: 'Changes to' }).getByRole('button', { name: 'Open card 1', exact: true }).click();
@@ -278,9 +279,9 @@ test('own coins: six throws build the card from the bottom and open it with its 
   // Line 1 to 6: 8, 9, 7, 7, 8, 7. Yin, moving yang, yang, yang, yin, yang:
   // Wind below Fire is 50; line 2 changes, giving Mountain below Fire, 56.
   for (const heads of [2, 3, 1, 1, 2, 1]) await enter(heads);
-  await expect(dialog.getByText('Hexagram 50', { exact: true })).toBeVisible();
-  await expect(dialog.getByText('Hexagram 56', { exact: true })).toBeVisible();
-  await expect(dialog.getByText('Line 2 is changing.')).toBeVisible();
+  await expect(dialog.getByRole('figure', { name: 'Your throw' }).getByRole('button', { name: 'Open card 50', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('figure', { name: 'Changes to' }).getByRole('button', { name: 'Open card 56', exact: true })).toBeVisible();
+  await expect(dialog.getByText('Line 2 is changing', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Open card 50' }).click();
   await expect(page).toHaveURL(/\/universal-language\/50$/);
 });

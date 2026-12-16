@@ -34,3 +34,9 @@ What remains is mostly the deliberate uppercase label above headings (DESIGN.md'
 ## Not done in this pass
 
 - Two places named "the wall" (the Atlas's artwork grid and the intention wall) is a naming choice for Adrian.
+
+## Batch 3: Adrian's notes on the draw (2026-12-16)
+
+- A draw reads as an oracle. The result shows the card's art with the lines you threw, its name, and its message; changing lines are read right there, then the card it is moving to with its own message. ([14](14-draw-reading.jpg), [15](15-draw-changing.jpg))
+- Opening a card from a draw goes straight to the card, with no "Tap to begin" screen in between. ([16](16-draw-opens-card.jpg))
+- "At the studio in Bali" on the wall and the registry is now a pin with "Bali" and an "Available" mark. Screen readers hear "In Bali, available". ([18](18-wall-cards.jpg))

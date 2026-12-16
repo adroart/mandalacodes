@@ -17,9 +17,9 @@ import {
   LedgerSelect,
   LedgerTally,
 } from './LedgerControls';
+import { PieceStatus } from './PieceStatus';
 import {
   ledgerKindLabel,
-  ledgerStatusLine,
   matchesSearch,
   matchesState,
   isLedgerState,
@@ -287,7 +287,7 @@ const WallTile: React.FC<{
           </span>
           <span className="relative flex-1 min-h-0 w-full border-t border-white/10 px-3 flex flex-col justify-center text-center">
             <span className={`block font-display text-[#f0e8d8] leading-snug truncate ${far ? 'text-[13px]' : 'text-[15px]'}`}>{card.title}</span>
-            <span className="block font-label text-label uppercase tracking-[0.16em] leading-snug text-[#c8b084] text-balance">{ledgerStatusLine(card)}</span>
+            <span className="block font-label text-label uppercase tracking-[0.16em] leading-snug text-[#c8b084]"><PieceStatus row={card} /></span>
           </span>
           <Sheen strong />
         </button>
@@ -471,7 +471,7 @@ const WallRecord: React.FC<{
                   {card.title}
                 </span>
                 <span className="block font-label text-label uppercase tracking-[0.18em] text-accent">
-                  {ledgerStatusLine(card)}
+                  <PieceStatus row={card} />
                 </span>
               </span>
               <FlipButton
