@@ -52,7 +52,7 @@ export async function onRequestGet(context) {
   try {
     const result = await env.DB
       .prepare(
-        `SELECT id, piece_id, edition_number, current_display_location, claimed_at
+        `SELECT id, piece_id, edition_number, current_display_location, claimed_at, public_code
            FROM keeper_pieces
           WHERE keeper_user_id = ?1 AND released_at IS NULL
             AND plate_status IN ('legacy', 'generated', 'active')
@@ -153,6 +153,7 @@ export async function onRequestGet(context) {
       restsIn: row.current_display_location || null,
       intention: intention ? intention.body : null,
       claimedAt: row.claimed_at,
+      publicCode: row.public_code ?? null,
       ...(hiddenLightByPiece.has(row.id) ? { hiddenLight: hiddenLightByPiece.get(row.id) } : {}),
     };
   });

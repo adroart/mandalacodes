@@ -138,6 +138,14 @@ describe('hidden light on /api/account/pieces', () => {
     expect(JSON.stringify(data)).not.toContain('Open look');
   });
 
+  it('returns the plate public code for the lights link', async () => {
+    piece(db, 'kp-1', 'user-A', 'AR-AAAAAAAA');
+    piece(db, 'kp-2', 'user-A', null);
+    const { data } = await call(db);
+    const codes = data.pieces.map((p: { publicCode: string | null }) => p.publicCode).sort((a: string | null, b: string | null) => String(a).localeCompare(String(b)));
+    expect(codes).toEqual(['AR-AAAAAAAA', null]);
+  });
+
   it('ignores a piece with no public code', async () => {
     piece(db, 'kp-1', 'user-A', null);
     light(db, 'AR-AAAAAAAA', 'Orphan', [], 5);
