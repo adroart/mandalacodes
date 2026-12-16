@@ -6,7 +6,7 @@ const SECTIONS: LegalSection[] = [
     id: 'browsing',
     heading: 'Just looking around',
     body: [
-      'You can read the deck, the atlas and the library without an account. The pages carry no advertising and no analytics or tracking scripts.',
+      'You can read the deck, the atlas and the library without an account. The pages carry no advertising. Cloudflare Web Analytics counts visits, without cookies and without identifying you. There are no other analytics or tracking scripts.',
       'Some things stay on your own device, in your browser storage: your chart if you are not signed in, a name you chose to sign wall intentions with, and display settings.',
     ],
   },
@@ -52,7 +52,7 @@ const SECTIONS: LegalSection[] = [
     id: 'where',
     heading: 'Where it is held, and who else sees it',
     body: [
-      'Everything is held on Cloudflare: account, chart and collection records in its D1 database, and wall entries and artwork in its R2 storage. Cloudflare also serves the site.',
+      'Everything is held on Cloudflare: account, chart and collection records in its D1 database, and wall entries and artwork in its R2 storage. Cloudflare also serves the site and runs the visit counter.',
       'Resend delivers sign-in emails. Google handles Google sign-in. No one else receives your data.',
       'We do not sell your information, rent it, or use it for advertising.',
     ],
