@@ -118,7 +118,7 @@ export function LightCodeArtwork({ card }: { card: LightCode }) {
         <div>
           <div><p className={label}>Artwork {card.number} of {lightCodes.length}</p><h1 className="mt-3 font-display text-[clamp(2.8rem,7vw,4.7rem)] leading-[0.95]">{lightCodeTitle(card.number)}</h1><p className="mt-4 font-reading text-body text-ink-soft">{categoryLabels[card.category]}</p></div>
           <div className="mt-8 flex flex-col items-start gap-1 border-t border-line pt-4">
-            <a className={textLink} href="https://adrianrasmussen.com/inquire">Ask about this work ↗</a>
+            <a className={textLink} href="https://adrianrasmussen.com/creations/multidimensional-art/light-codes">See the artwork ↗</a>
             <Link className={textLink} to="/artists/adrian-rasmussen">About the artist →</Link>
           </div>
         </div>

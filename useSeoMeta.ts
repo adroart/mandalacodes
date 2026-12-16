@@ -46,13 +46,37 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
     title: 'Your Account · Mandala Codes',
     description: 'Your chart, your pieces and your saved cards in one place.',
   },
+  '/privacy': {
+    title: 'Privacy · Mandala Codes',
+    description: 'What Mandala Codes collects, why, where it is kept, and how to ask for access or deletion.',
+  },
+  '/terms': {
+    title: 'Terms · Mandala Codes',
+    description: 'Plain terms for using Mandala Codes, the oracle, accounts and the intention wall.',
+  },
   '/light-codes': {
     title: 'Light Codes Artwork · Mandala Codes',
     description: 'Browse the artwork of 68 numbered Light Codes.',
   },
 };
 
+/** Paths whose page sets its own title and description with useMetaTags. The
+ *  parent must write nothing there, or it overwrites the child after a client
+ *  navigation (card 1 to card 2 would end on the default title). */
+export function isChildOwnedPath(pathname: string): boolean {
+  return /^\/universal-language\/\d+\/?$/.test(pathname) || pathname === '/profile' || pathname.startsWith('/profile/shared/');
+}
+
+// Pages that claim the title at runtime (the 404 page, whose path is unknowable).
+let runtimeClaims = 0;
+/** Call from a page that sets its own title; returns the release function. */
+export function claimSeoTitle(): () => void {
+  runtimeClaims += 1;
+  return () => { runtimeClaims = Math.max(0, runtimeClaims - 1); };
+}
+
 export function resolveSeoConfig(pathname: string) {
+  if (/^\/wall\/[^/]+\/?$/.test(pathname)) return { ...ROUTE_META['/wall'], title: 'Intention wall · Mandala Codes', image: DEFAULT_SEO_IMAGE };
   const lightCodeMatch = /^\/light-codes\/([1-9]\d*)$/.exec(pathname);
   const lightCode = lightCodeMatch ? lightCodeByNumber(lightCodeMatch[1]) : undefined;
   if (lightCode) return { title: `${lightCodeTitle(lightCode.number)} · Light Codes Artwork · Mandala Codes`, description: `View the artwork for ${lightCodeTitle(lightCode.number)} in the 68-work Light Codes archive.`, image: `${SITE_ORIGIN}${lightCodeImagePath(lightCode.number)}`, imageWidth: lightCode.number === 51 ? 1059 : 1200, imageHeight: 1200 };
@@ -104,14 +128,16 @@ export function useSeoMeta(pathname: string) {
     const canonicalUrl = resolveCanonicalUrl(path);
     const image = config.image || DEFAULT_SEO_IMAGE;
 
-    document.title = config.title;
-    setMeta('meta[name="description"]', config.description);
-    setMeta('meta[property="og:title"]', config.title);
-    setMeta('meta[property="og:description"]', config.description);
-    setMeta('meta[property="og:image"]', image);
-    setMeta('meta[name="twitter:title"]', config.title);
-    setMeta('meta[name="twitter:description"]', config.description);
-    setMeta('meta[name="twitter:image"]', image);
+    if (!isChildOwnedPath(path) && runtimeClaims === 0) {
+      document.title = config.title;
+      setMeta('meta[name="description"]', config.description);
+      setMeta('meta[property="og:title"]', config.title);
+      setMeta('meta[property="og:description"]', config.description);
+      setMeta('meta[property="og:image"]', image);
+      setMeta('meta[name="twitter:title"]', config.title);
+      setMeta('meta[name="twitter:description"]', config.description);
+      setMeta('meta[name="twitter:image"]', image);
+    }
     setCanonical(canonicalUrl);
     setOgUrl(canonicalUrl);
   }, [pathname]);

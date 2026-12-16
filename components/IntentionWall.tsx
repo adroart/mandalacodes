@@ -4,7 +4,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { FULL_ARCHIVE } from '../data/mockData';
 import { CARD_BY_NUMBER } from '../data/oracleData';
 import { img } from '../utils/media';
-import { ART_ORIGIN, artDesignHref } from '../lib/atlas/artSite';
+import { artDesignHref } from '../lib/atlas/artSite';
 import {
   VISITOR_INTENTION_MAX,
   VISITOR_NAME_MAX,
@@ -35,7 +35,6 @@ const LABEL = 'font-label text-label uppercase tracking-[0.2em] text-ink-muted';
 const LINK =
   'font-label text-label uppercase tracking-[0.2em] font-semibold text-accent hover:text-bronze-500 transition-colors';
 const BUTTON = 'btn btn-primary';
-const INQUIRE_URL = `${ART_ORIGIN}/inquire`;
 
 /** The visitor's signature, kept only on their own phone for next time. */
 const SIGNATURE_KEY = 'mc.wall.signature';
@@ -186,38 +185,15 @@ const GoDeeper: React.FC<{ cardNumber?: number }> = ({ cardNumber }) => {
   );
 };
 
-/** The doors out: own the piece (buy it, or request a size or your own),
- *  or write to Adrian. Both open on the art site, which owns sales. */
-const Doors: React.FC<{ pieceId?: string; cardNumber?: number }> = ({ pieceId, cardNumber }) => (
-  <section aria-label="Contact" className="mt-14 grid gap-4 sm:grid-cols-2">
-    {pieceId && (
-      <a
-        href={artDesignHref(pieceId, cardNumber)}
-        className="iwall-card group block border border-line px-6 py-6 hover:border-accent transition-colors"
-      >
-        <p className={LABEL}>Own this piece</p>
-        <p className="font-display text-card-title text-ink leading-[1.3] mt-3">Take it home, or have one made</p>
-        <p className="font-reading text-caption text-ink-muted mt-2 leading-[1.6]">
-          Buy it, ask about sizes and colours, or request your own.
-        </p>
-        <span className={`${LINK} inline-block mt-4 group-hover:text-bronze-500`}>Open the piece →</span>
+/** The one way out: the piece's own page on the art site (credit, not sales). */
+const Doors: React.FC<{ pieceId?: string; cardNumber?: number }> = ({ pieceId, cardNumber }) =>
+  pieceId ? (
+    <section aria-label="Artwork" className="mt-14">
+      <a href={artDesignHref(pieceId, cardNumber)} className={`${LINK} inline-block`}>
+        See the artwork →
       </a>
-    )}
-    <a
-      href={INQUIRE_URL}
-      className={`iwall-card group block border border-line px-6 py-6 hover:border-accent transition-colors ${
-        pieceId ? '' : 'sm:col-span-2'
-      }`}
-    >
-      <p className={LABEL}>Write to Adrian</p>
-      <p className="font-display text-card-title text-ink leading-[1.3] mt-3">Ask, commission, or say hello</p>
-      <p className="font-reading text-caption text-ink-muted mt-2 leading-[1.6]">
-        Questions about a piece, a commission, or a showing near you. Adrian replies himself.
-      </p>
-      <span className={`${LINK} inline-block mt-4 group-hover:text-bronze-500`}>Send a note →</span>
-    </a>
-  </section>
-);
+    </section>
+  ) : null;
 
 const IntentionWall: React.FC = () => {
   const { pieceId } = useParams<{ pieceId?: string }>();
@@ -233,6 +209,7 @@ const IntentionWall: React.FC = () => {
     setSig((prev) => ({ ...prev, [k]: e.target.value }));
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState('');
   const [sentId, setSentId] = useState<string | null>(null);
   /** The words just sent, shown rising into the piece for a moment. */
   const [rising, setRising] = useState<string | null>(null);
@@ -272,15 +249,19 @@ const IntentionWall: React.FC = () => {
           name: sig.name.trim() || undefined,
           instagram: sig.instagram.trim() || undefined,
           email: sig.email.trim() || undefined,
+          website: honeypot,
         }),
       });
       const body = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
+        code?: string;
         intention?: PublicVisitorIntention;
       };
       if (res.status === 429) {
         setSendError('You have left a few already. Please come back a little later.');
+      } else if (body.code === 'links_not_allowed') {
+        setSendError("Links can't be left on the wall.");
       } else if (!res.ok || !body.intention) {
         setSendError(body.error || 'That did not go through. Please send again.');
       } else {
@@ -378,6 +359,17 @@ const IntentionWall: React.FC = () => {
               rows={4}
               className="field mt-5 w-full"
             />
+            {/* Spam trap: hidden from people, tempting to bots. */}
+            <div aria-hidden="true" className="sr-only">
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
             <details className="mt-3" open={!!(sig.name || sig.instagram || sig.email)}>
               <summary className="cursor-pointer font-reading text-caption text-ink-muted">
                 Sign it, if you like

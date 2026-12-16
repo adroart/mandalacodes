@@ -25,6 +25,8 @@ const SharedProfile = lazy(() => import('./components/SharedProfile'));
 const AccountDashboard = lazy(() => import('./components/AccountDashboard'));
 const CollectionsManager = lazy(() => import('./components/account/CollectionsManager'));
 const AccountPieces = lazy(() => import('./components/account/AccountPieces'));
+const PrivacyPage = lazy(() => import('./components/PrivacyPage'));
+const TermsPage = lazy(() => import('./components/TermsPage'));
 const NotFound = lazy(() => import('./components/NotFound'));
 const LightweaverLanding = lazy(() => import('./components/lightweaver/LightweaverLanding'));
 
@@ -154,6 +156,8 @@ const AppInner: React.FC = () => {
                 {/* The Systems — educational page about I Ching / Gene Keys / Human Design */}
                 <Route path="/the-systems" element={<OracleSystems />} />
                 <Route path="/about" element={<AboutPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
+                <Route path="/terms" element={<TermsPage />} />
                 <Route path="/artists" element={<ArtistsHubPage />} />
                 <Route path="/artists/:slug" element={<ArtistFeaturePage />} />
                 <Route path="/light-codes" element={<LightCodesPage />} />

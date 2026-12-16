@@ -49,7 +49,7 @@ for(const route of ['/atlas/claim?piece=UL-122:2','/atlas/homecoming?piece=UL-12
 test('generic catalogue design is not an issued certificate; unknown edition stays missing', async ({page})=>{
   await page.goto('/piece/UL-122');
   await expect(page.getByText(/This page shows the artwork design/)).toBeVisible();
-  await expect(page.getByRole('link',{name:'View the sculpture and inquire'})).toHaveAttribute('href','https://adrianrasmussen.com/creations/UL-122?from=mandalacodes&card=1');
+  await expect(page.getByRole('link',{name:'See the artwork'})).toHaveAttribute('href','https://adrianrasmussen.com/creations/UL-122?from=mandalacodes&card=1');
   await page.route('**/api/atlas', route=>route.fulfill({json:{ok:true,state:{schemaVersion:2,pieces:[],cities:[]}}}));
   await page.goto('/piece/UL-122/999');
   await expect(page.getByText(/not.*record|not.*found|not.*arrived/i).first()).toBeVisible();

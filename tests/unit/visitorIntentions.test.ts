@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   appendVisitorIntention,
   cleanIntentionText,
+  containsLink,
   isPlausiblePieceId,
   planSetHidden,
   publicWall,
@@ -167,5 +168,41 @@ describe('instagram and private email', () => {
     const text = await get.text();
     expect(text).toContain('"instagram":"ana"');
     expect(text).not.toContain('example.com');
+  });
+});
+
+describe('links and the honeypot', () => {
+  const post = (bucket: ReturnType<typeof memoryBucket>, body: Record<string, unknown>) =>
+    onRequestPost({
+      request: new Request('https://x.test/api/wall', { method: 'POST', body: JSON.stringify({ pieceId: 'UL-104', ...body }) }),
+      env: { ORACLE_PRIVATE: bucket } as never,
+    });
+
+  it('spots web addresses but not ordinary sentences', () => {
+    for (const bad of ['see https://x.io', 'visit www.example.org', 'buy at shop.example.com/now', 'my site: cheap-pills.xyz', 'go to bit.ly/abc']) {
+      expect(containsLink(bad), bad).toBe(true);
+    }
+    for (const ok of ['May all beings be well. Peace.', 'Thank you.Thank you', 'e.g. love, i.e. light', 'I paid 3.50 for it.', 'Open the door.Come in', '']) {
+      expect(containsLink(ok), ok).toBe(false);
+    }
+  });
+
+  it('refuses a link in the words or the name with links_not_allowed', async () => {
+    const bucket = memoryBucket();
+    for (const body of [{ text: 'hello www.spam.com' }, { text: 'hello', name: 'http://spam.io' }]) {
+      const res = await post(bucket, body);
+      expect(res.status).toBe(400);
+      expect(await res.json()).toMatchObject({ ok: false, code: 'links_not_allowed' });
+    }
+    expect(await (await onRequestGet({ request: new Request('https://x.test/api/wall?pieceId=UL-104'), env: { ORACLE_PRIVATE: bucket } as never })).json()).toMatchObject({ intentions: [] });
+  });
+
+  it('answers success to a filled honeypot without storing', async () => {
+    const bucket = memoryBucket();
+    const res = await post(bucket, { text: 'buy now', website: 'spam.example' });
+    expect(res.status).toBe(201);
+    expect((await res.json()).ok).toBe(true);
+    const wall = await (await onRequestGet({ request: new Request('https://x.test/api/wall?pieceId=UL-104'), env: { ORACLE_PRIVATE: bucket } as never })).json();
+    expect(wall.intentions).toEqual([]);
   });
 });

@@ -98,13 +98,7 @@ const AccountPiecesInner: React.FC = () => {
       <p className="font-reading text-lg text-ink-soft leading-relaxed max-w-md">
         No pieces held under this account yet.{' '}
         <a
-          href={
-            isSignedIn
-              ? `/api/auth/handoff?next=${encodeURIComponent(
-                  '/creations/multidimensional-art/universal-language',
-                )}`
-              : 'https://adrianrasmussen.com/creations/multidimensional-art/universal-language'
-          }
+          href="https://adrianrasmussen.com/creations/multidimensional-art/universal-language"
           className="text-accent hover:text-link"
         >
           See the work

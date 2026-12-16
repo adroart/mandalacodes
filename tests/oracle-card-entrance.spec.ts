@@ -200,7 +200,7 @@ test('opening from the deck plays once and browser Back returns quietly', async 
   await entrance(page).click();
   await page.locator('[data-bar-tab="piece"]').click();
   await expect(page).toHaveURL(/\/piece\/UL-119$/);
-  await expect(page.getByRole('link', { name: 'View the sculpture and inquire' })).toHaveAttribute('href', 'https://adrianrasmussen.com/creations/UL-119?from=mandalacodes&card=22');
+  await expect(page.getByRole('link', { name: 'See the artwork' })).toHaveAttribute('href', 'https://adrianrasmussen.com/creations/UL-119?from=mandalacodes&card=22');
   await page.goBack();
 
   await expect(page).toHaveURL(new RegExp(`${CARD}$`));
