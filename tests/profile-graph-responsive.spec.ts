@@ -64,19 +64,34 @@ test('profile introduction leads with birth details and explains the chart in on
   }
 });
 
-test('desktop profile balances the chart between connected path and detail rails', async ({ page }) => {
+test('desktop profile: sequences light the chart, a sphere opens its reading, and the reading can be walked', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 880, 'desktop layout only');
   await buildProfile(page);
 
-  const work = page.locator('.pg__work');
-  const columns = await work.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' '));
-  expect(columns[0]).toBe(columns[2]);
+  // The three sequences are named in plain words above the chart.
+  const chapters = page.locator('.pg__chapters');
+  await expect(chapters.getByRole('button')).toHaveCount(3);
+  await expect(chapters).toContainText('How you love and relate.');
+  const venus = chapters.getByRole('button', { name: /Venus/ });
+  await venus.click();
+  await expect(venus).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.locator('.pg__node.in-seq').count()).toBe(4);
 
-  await expect(page.locator('.pg__rail--path')).toBeVisible();
-  await expect(page.locator('.pg__rail--detail')).toBeVisible();
-  await expect(page.locator('.pg__rail--detail').getByRole('button', { name: 'Activation' })).toBeVisible();
+  // Choosing a sphere reads it beside the chart: the artwork, the card and
+  // line in words, and the three Gene Keys words with their labels.
+  const reading = page.locator('.pg__rail--detail');
+  await page.getByRole('button', { name: /^Evolution, gate/ }).click();
+  await expect(reading.getByRole('heading', { name: 'Evolution' })).toBeVisible();
+  await expect(reading).toContainText('The contrast that shapes you');
+  await expect(reading.locator('.pg__detail-key')).toContainText(/Card \d+, line \d/);
+  await expect(reading.locator('.pg__detail-triad dt')).toHaveText(['Shadow', 'Gift', 'Siddhi']);
+  await expect(reading.locator('.pg__detail-img')).toBeVisible();
 
-  await page.locator('.pg__rail--path').getByRole('button', { name: /Evolution/ }).click();
-  await expect(page.locator('.pg__rail--detail').getByRole('heading', { name: 'Evolution' })).toBeVisible();
-  await expect(page.locator('.pg__rail--detail')).toContainText('The contrast that shapes you');
+  // The reading walks the chart in its own order.
+  await reading.getByRole('button', { name: 'Next position' }).click();
+  await expect(reading.getByRole('heading', { name: 'Radiance' })).toBeVisible();
+  await expect(reading).toContainText('3 of 11');
+
+  // Every card is shown once more as the artwork it is.
+  expect(await page.locator('.pg__tile').count()).toBe(11);
 });
