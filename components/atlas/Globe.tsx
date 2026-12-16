@@ -19,6 +19,7 @@
 import createGlobe from 'cobe';
 import type { COBEOptions } from 'cobe';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { gridMarkerSize } from '../../utils/gridLight';
 
 // cobe's exposed type definitions omit `onRender` (a runtime-only callback),
 // so we widen the options shape locally rather than touching node_modules.
@@ -54,18 +55,21 @@ export interface GlobeNode {
   // True when the signed-in visitor stewards this piece (from the idempotent
   // bind call). Owned lights render with a brighter warm treatment.
   owned?: boolean;
-  // Physical potency band (from the piece's dimensions). Drives the marker's
-  // brightness on the Three.js globe: a greater fire for a larger work. Read
-  // as a continuous warm scale, never a discrete tier or a size label.
+  // Physical size band (from the piece's dimensions). Sizes the flat wood
+  // map's fallback dots only; it never touches brightness.
   sizeBand?: 'small' | 'medium' | 'large';
+  // The dot's SIZE is the piece: its physical size and its public catalogue
+  // price, as the art site's feed computes it (0.8 to 1.6, neutral 1). Never
+  // what anyone paid. Adrian's ruling G1, art site todo/plans/rulings.md.
+  markerSize?: number;
+  // The dot's GLOW is the caretaker's feeding (the dream placed, the dream
+  // shared, the yearly rituals), as the feed gives it: 0.24 for an ember,
+  // 0.6 to 1 for a registered light. Continuous, never a tier. Ruling G2.
+  glow?: number;
   // Archive category (medium / theme). Passed through for future lensing; the
   // renderer does not read it yet.
   category?: string;
-  // Sale price, when it exists. Folds a gentle continuous modifier into the
-  // potency brightness so price reads as depth of fire, never a number.
-  // Undefined until pricing data lands.
-  price?: number;
-  // The public dream this lit light carries, when its keeper shares one. Feeds
+  // The public dream this lit light carries, when its caretaker shares one. Feeds
   // the "dreams write the sky" overlay (opening flares + the resting sky). Only
   // set on lit ('placed') pieces; sealed/absent dreams are never present here.
   intention?: string;
@@ -308,12 +312,14 @@ export default function Globe({
     () =>
       nodes.map(n => ({
         location: [n.lat, n.lng] as [number, number],
+        // The dot's size is the piece (ruling G1): the status base times the
+        // feed's marker size. Glow does not reach this flat fallback.
         size:
-          n.owned && n.status !== 'origin' ? OWNED_SIZE
+          (n.owned && n.status !== 'origin' ? OWNED_SIZE
           : n.status === 'placed' ? PLACED_SIZE
           : n.status === 'unawakened' ? UNAWAKENED_SIZE
           : n.status === 'origin' ? ORIGIN_SIZE
-          : SEEKING_SIZE,
+          : SEEKING_SIZE) * gridMarkerSize(n.markerSize),
         // Per-marker color overrides the global markerColor (the warm bronze
         // used for lit Universal Language lights). Order matters: origin wins,
         // then the visitor's own stewarded pieces take the bright gold bronze,

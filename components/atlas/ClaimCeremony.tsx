@@ -4,7 +4,8 @@
  * that came before ignites in claim order, and because the new steward's
  * piece carries the highest ordinal, their light ignites last. The camera
  * then swings to face it, the ring settles around it, and the ordinal is
- * spoken: "You are the 12th light."
+ * spoken: "You are Light 12" (the locked headline, art site
+ * todo/plans/collector-screen-wording.md).
  *
  * The ceremony never blocks the claim. If the fresh atlas state can't be
  * fetched (offline, cache lag), we skip straight to the book.
@@ -32,17 +33,6 @@ export interface ClaimCeremonyProps {
   creatorMessage?: string;
   /** Leave the ceremony: lands in the piece's book. */
   onDone: () => void;
-}
-
-function ordinalWord(n: number): string {
-  const mod100 = n % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
-  switch (n % 10) {
-    case 1: return `${n}st`;
-    case 2: return `${n}nd`;
-    case 3: return `${n}rd`;
-    default: return `${n}th`;
-  }
 }
 
 type Phase = 'igniting' | 'reveal' | 'ready' | 'message';
@@ -246,7 +236,7 @@ const ClaimCeremony: React.FC<ClaimCeremonyProps> = ({ pieceId, editionNumber, c
           }}
         >
           {typeof myOrdinal === 'number'
-            ? `You are the ${ordinalWord(myOrdinal)} light.`
+            ? `You are Light ${myOrdinal}`
             : 'Your piece has joined the record.'}
         </p>
         {/* A hairline draws itself beneath the words. */}

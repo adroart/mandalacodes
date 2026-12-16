@@ -16,7 +16,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ordinalLabel, type SelectedPiece, type KinEntry, type HolderChartSummary } from './PieceSidePanel';
+import { type SelectedPiece, type KinEntry, type HolderChartSummary } from './PieceSidePanel';
 import { img } from '../../utils/media';
 import { ATLAS_GOLD, ATLAS_KEPT } from './stageColors';
 import ArtworkPlate from './ArtworkPlate';
@@ -31,7 +31,7 @@ const MUTED = '#cbbfa8';
 export interface AlsoHereEntry {
   key: string;
   code: string;      // e.g. "UL № 46"
-  standing: string;  // e.g. "8th light" / "not yet awakened"
+  standing: string;  // e.g. "Light 8" / "not yet awakened"
 }
 
 function formatCoord(lat: number, lng: number): string {
@@ -163,7 +163,7 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
     placeText,
     piece.status === 'placed' && piece.cityLabel && piece.placedBy ? `placed by ${piece.placedBy}` : null,
     !isSeeking && !isUnawakened && typeof piece.claimOrdinal === 'number'
-      ? `the ${ordinalLabel(piece.claimOrdinal)} light`
+      ? `Light ${piece.claimOrdinal}`
       : null,
     restingCount > 1 ? `one of ${restingCount} resting here` : null,
   ]

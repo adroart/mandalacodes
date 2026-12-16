@@ -19,7 +19,7 @@ export interface BookLightBandProps {
   pieceKey: string;
   lat: number;
   lng: number;
-  /** "your light · placed in Lisbon · the 8th light" — the ordinal clause is
+  /** "your light · placed in Lisbon · Light 8". The ordinal clause is
    *  dropped when the founding number is not known from public state. */
   cityName: string;
   ordinal: number | null;
@@ -46,8 +46,6 @@ const BookLightBand: React.FC<BookLightBandProps> = ({
     [pieceKey, lat, lng, ordinal],
   );
 
-  const ordinalWord = ordinal != null ? ordinalLabel(ordinal) : null;
-
   return (
     <Link
       to={`/atlas?piece=${encodeURIComponent(pieceKey)}`}
@@ -67,27 +65,12 @@ const BookLightBand: React.FC<BookLightBandProps> = ({
         </span>
         <span className="font-label text-[11px] uppercase tracking-[0.18em] text-atlas-gold/80">
           · placed in {cityName}
-          {ordinalWord ? ` · the ${ordinalWord} light` : ''}
+          {ordinal != null ? ` · Light ${ordinal}` : ''}
         </span>
       </div>
     </Link>
   );
 };
 
-/** 1 → "1st" … mirrors the founding-lights ordinal used across the atlas. */
-function ordinalLabel(n: number): string {
-  const mod100 = n % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
-  switch (n % 10) {
-    case 1:
-      return `${n}st`;
-    case 2:
-      return `${n}nd`;
-    case 3:
-      return `${n}rd`;
-    default:
-      return `${n}th`;
-  }
-}
 
 export default BookLightBand;
