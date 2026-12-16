@@ -322,10 +322,9 @@
      top left   the card's number, always
      top right  Today or This year, when the sky is on this card
      foot       what the card is in your birthday chart (Life's Work, Pearl)
-   A birthday card is a filled cell in its family's ink (Activation green,
-   Venus red, Pearl blue, as on the chart); Life's Work, the first card of the
-   chart, is filled solid. Today and This year are gold rings, never fills, so
-   the sky now and the sky at your birth cannot be mistaken for each other.
+   A birthday card keeps the plate's colour (see below); Today and This year
+   are gold rings, so the sky now and the sky at your birth are not mistaken
+   for each other.
    Which cell gets what is written by OracleEntryPage as custom properties
    (--oe-family, --oe-role, --oe-when); everything drawn from them is here. */
 .oe-root [data-theme="dark"]{ --seq-activation:var(--seq-activation-night); --seq-venus:var(--seq-venus-night); --seq-pearl:var(--seq-pearl-night) }
@@ -372,20 +371,18 @@
   content:var(--oe-role,none); left:0; right:0; bottom:calc(var(--oe-pad) * 1.15); text-align:center;
   color:var(--oe-on,var(--oe-family,var(--accent)));
 }
-/* A birthday card: a filled cell, a crisp glyph in the family's ink. */
+/* A birthday card stays in the plate's own colour: its glyph is a shade
+   brighter and its word sits at the foot, the family's ink only a breath in
+   the word. No fill, no glow. Life's Work alone takes a hairline. */
 .oe-root [data-oe="ichgrid"] [data-oe-yours="1"]{
-  --ink3:var(--oe-family,var(--accent));
-  --oe-cell:color-mix(in oklab,var(--oe-family,var(--accent)) 18%,var(--bg));
-  --oe-ring:color-mix(in oklab,var(--oe-family,var(--accent)) 62%,transparent); --oe-ring-w:1px;
+  --ink3:var(--ink);
+  --oe-on:color-mix(in oklab,var(--oe-family,var(--accent)) 38%,var(--ink2));
+  --oe-ring:color-mix(in oklab,var(--accent) 55%,transparent);
 }
 /* A cell with a foot word lifts its glyph a little, so the two sit as a pair. */
 .oe-root [data-oe="ichgrid"] [data-oe-yours="1"] > button > span > span:first-child > span:first-child{ translate:0 -8%; }
 .oe-root [data-oe="ichgrid"] [data-oe-num]:hover,
 .oe-root [data-oe="ichgrid"] [data-oe-num]:has(button:focus-visible){ --oe-cell:var(--surface); }
-.oe-root [data-oe="ichgrid"] [data-oe-yours="1"]:hover,
-.oe-root [data-oe="ichgrid"] [data-oe-yours="1"]:has(button:focus-visible){
-  --oe-cell:color-mix(in oklab,var(--oe-family,var(--accent)) 26%,var(--bg));
-}
 .oe-root [data-oe="ichgrid"] [data-oe-num]:hover > button > span > span:first-child > span:first-child{ transform:scale(1.06); }
 .oe-root [data-oe="ichgrid"] [data-oe-num] > button:focus-visible{ outline-offset:-3px !important; border-radius:0; }
 @media (prefers-reduced-motion: reduce){
@@ -393,68 +390,7 @@
   .oe-root [data-oe="ichgrid"] [data-oe-num] > button > span > span:first-child > span:first-child{ transition:none; }
 }
 
-/* The birthday guide in the column: the same cards as the plate, by name.
-   Three short groups in the plate's own inks, so the colour explains itself
-   where it is read, with no key laid over the grid. */
-.oe-root [data-oe="birthguide"]{ --oe-family:var(--accent); }
-.oe-root [data-oe="birthguide"] h2{
-  margin:0; font-family:var(--font-display); font-weight:500; font-size:var(--text-card-title); line-height:var(--text-card-title--line-height); color:var(--ink);
-}
-.oe-root [data-oe="birthlead"]{
-  margin:var(--space-2) 0 0; font-family:var(--font-reading); font-size:var(--type-supporting-size); line-height:var(--type-3-leading); color:var(--ink2); text-wrap:pretty;
-}
-.oe-root [data-oe="birthfamily"]{ margin-top:var(--space-4); padding-top:var(--space-3); border-top:1px solid var(--line2); }
-.oe-root [data-oe="birthfamily"] h3{
-  display:flex; align-items:baseline; gap:var(--space-2); margin:0 0 var(--space-1);
-  font-family:var(--font-reading); font-weight:400; font-size:var(--text-base); line-height:var(--type-1-leading); color:var(--ink);
-}
-.oe-root [data-oe="birthfamily"] h3::before{
-  content:''; flex:none; align-self:center; inline-size:.625rem; block-size:.625rem;
-  background:color-mix(in oklab,var(--oe-family) 22%,var(--bg)); box-shadow:inset 0 0 0 1px var(--oe-family);
-}
-.oe-root [data-oe="birthfamily"] h3 > span{
-  margin-left:auto; font-family:var(--font-ui); font-size:var(--text-label); font-weight:700;
-  letter-spacing:.14em; text-transform:uppercase; color:var(--oe-family);
-}
-.oe-root [data-oe="birthrows"]{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--space-3); }
-.oe-root [data-oe="birthrow"]{
-  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:var(--space-2);
-  min-block-size:2.75rem; padding:var(--space-1) var(--space-2); margin-inline:calc(var(--space-2) * -1);
-  color:var(--ink); text-decoration:none; border-radius:var(--radius-control);
-  transition:background-color .2s ease;
-}
-.oe-root [data-oe="birthrow"] svg{ color:var(--oe-family); }
-.oe-root [data-oe="birthrow"] > span{ display:flex; flex-direction:column; min-inline-size:0; }
-.oe-root [data-oe="birthrole"]{
-  font-family:var(--font-ui); font-size:var(--text-label); font-weight:700; letter-spacing:.08em;
-  text-transform:uppercase; color:var(--oe-family); white-space:nowrap;
-}
-.oe-root [data-oe="birthrole"] b{ font-weight:700; color:var(--ink3); margin-left:.5em; font-variant-numeric:tabular-nums; }
-.oe-root [data-oe="birthname"]{
-  font-family:var(--font-reading); font-size:var(--text-base); line-height:var(--type-4-leading); color:var(--ink);
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
-.oe-root [data-oe="birthrow"]:hover,
-.oe-root [data-oe="birthrow"][data-oe-active]{ background:color-mix(in oklab,var(--oe-family) 14%,transparent); }
-.oe-root [data-oe="birthlinks"]{
-  display:flex; flex-wrap:wrap; gap:var(--space-1) var(--space-4); margin-top:var(--space-4); padding-top:var(--space-3);
-  border-top:1px solid var(--line2);
-}
-.oe-root [data-oe="birthlinks"] :is(a,button){
-  all:unset; cursor:pointer; min-block-size:var(--control-h); display:inline-flex; align-items:center;
-  font-family:var(--font-ui); font-size:var(--text-label); font-weight:700; letter-spacing:.1em; text-transform:uppercase;
-  color:var(--accent);
-}
-.oe-root [data-oe="birthlinks"] :is(a,button):hover{ color:var(--ink); }
 @media (min-width:1100px){
-  /* One card to a line where the column has the width for whole names, and
-     the plate stays in view beside the list while it is read. */
-  .oe-root [data-oe="birthrows"]{ grid-template-columns:minmax(0,1fr); }
-  .oe-root [data-oe="birthrow"]{ grid-template-columns:auto minmax(0,1fr) auto; min-block-size:2.5rem; }
-  .oe-root [data-oe="birthrow"] > span{ flex-direction:row; align-items:baseline; gap:var(--space-3); }
-  .oe-root [data-oe="birthrole"]{ order:2; margin-left:auto; }
-  .oe-root > [data-theme]:not(.oracle-draw-backdrop){ overflow-x:clip !important; }
-  .oe-root > [data-theme] > div > [data-oe="field"]{ position:sticky; top:var(--nav-height); align-self:start; }
   /* Eight by eight is a square; it is held to the height of the screen so the
      whole plate is seen at once. */
   .oe-root [data-oe="ichgrid"]{ max-inline-size:max(30rem,calc(100svh - var(--nav-height) - 10rem)); margin-inline:auto; }

@@ -195,7 +195,7 @@ body.oracle-native .oracle-birth-close {
   .oracle-app-shell[data-app-page="profile"] #main-content > main > header h1 { line-height:1.08; }
 }
 .oracle-app-shell:is([data-app-page="profile"], [data-app-page="shared-profile"]) .pg__name { font-size: 26px; padding-inline: 0; }
-.oracle-app-shell:is([data-app-page="profile"], [data-app-page="shared-profile"]) .pg__gate { font-size: 26px; letter-spacing: 0; font-variant-numeric: tabular-nums; fill: #faf7f0; }
+.oracle-app-shell:is([data-app-page="profile"], [data-app-page="shared-profile"]) .pg__gate { font-size: 26px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 
 /* Selection stays readable beside the phone's chart without hunting below it. */
 .oracle-app-shell .pg__detail.is-open { position:fixed; z-index:75; bottom:var(--app-bottom-height); left:0; right:0; max-height:42dvh; overflow:auto; padding:18px max(20px,env(safe-area-inset-right)) 18px max(20px,env(safe-area-inset-left)); background:var(--color-paper-50); border-top:1px solid var(--color-wood-300); box-shadow:0 -8px 30px #0002; }

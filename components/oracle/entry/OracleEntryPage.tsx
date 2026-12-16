@@ -29,7 +29,7 @@ import type { ProfileSequence } from '../../../lib/astrology/types';
 import { LAUNCH_FLAGS } from '../../../launchFlags';
 import { todaysEnergy, yearsEnergy } from '../../../lib/astrology/today';
 import { OracleEntryHost, type EntryCard, type EntryAdapter } from './generated/OracleEntry.host';
-import OracleRailTop, { type BirthFamily } from './OracleRailTop';
+import OracleRailTop from './OracleRailTop';
 import OracleDrawDialog from './OracleDrawDialog';
 import { warmOracleForOffline } from '../../../lib/oracle/offlineWarm';
 import './OracleEntry.scoped.css';
@@ -105,14 +105,6 @@ const Overlay: React.FC<{ onClose: () => void; width: string; children: React.Re
 /* One deck cell, and a CSS string for a word it carries. */
 const deckCell = (n: number) => `.oe-root [data-oe="ichgrid"] [data-oe-num="${n}"]`;
 const cssWord = (word: string) => JSON.stringify(word);
-
-/* The three families of the birthday chart, in the words the guide uses. The
-   Gene Keys name stays beside each as the small tag, as on the chart. */
-const FAMILIES: { sequence: ProfileSequence; title: string; tag: string }[] = [
-  { sequence: 'activation', title: 'What you are here for', tag: 'Activation' },
-  { sequence: 'venus', title: 'How you love', tag: 'Venus' },
-  { sequence: 'pearl', title: 'How you prosper', tag: 'Pearl' },
-];
 
 const OracleEntryPage: React.FC = () => {
   const navigate = useNavigate();
@@ -252,14 +244,12 @@ const OracleEntryPage: React.FC = () => {
     warmOracleForOffline();
   }, []);
 
-  /* Your birthday cards, once: card by card for the plate, family by family
-     for the guide beside it. A card holding two positions is one cell (its
-     first position names it, "+1" says there is more) and two lines in the
-     guide. Screen readers hear every position through the tile's label. */
-  const birth = useMemo(() => {
+  /* Your birthday cards, card by card. A card holding two positions is one
+     cell: its first position names it and "+1" says there is more. Screen
+     readers hear every position through the tile's label. */
+  const birthCells = useMemo(() => {
     const cells = new Map<number, { sequence: ProfileSequence; labels: string[]; prime: boolean }>();
-    const families: BirthFamily[] = FAMILIES.map((f) => ({ ...f, cards: [] }));
-    if (!LAUNCH_FLAGS.hologeneticProfile || !profile) return { cells, families: [] as BirthFamily[] };
+    if (!LAUNCH_FLAGS.hologeneticProfile || !profile) return cells;
     for (const pos of PROFILE_POSITIONS) {
       const gate = profile.computed[pos.key]?.gate;
       if (!gate) continue;
@@ -267,80 +257,38 @@ const OracleEntryPage: React.FC = () => {
       cell.labels.push(pos.label);
       if (pos.key === 'lifesWork') cell.prime = true;
       cells.set(gate, cell);
-      families.find((f) => f.sequence === pos.sequence)?.cards.push({
-        key: pos.key, label: pos.label, number: gate, name: CARD_BY_NUMBER.get(gate)?.card_name ?? '',
-      });
     }
-    return { cells, families: families.filter((f) => f.cards.length > 0) };
+    return cells;
   }, [profile]);
 
   /* What each lit cell carries, as custom properties; OracleEntry.scoped.css
-     draws them. A birthday card gets its family's ink and its word at the
-     foot, and Life's Work is filled solid. Today and This year get a gold
-     ring and their word in the top corner, so a card that is both keeps both
-     (before, "This year" replaced the birthday word outright). */
+     draws them. A birthday card keeps the plate's own colour: a brighter
+     glyph and its word at the foot, with only a breath of its family's ink in
+     the word (Adrian, 2026-12-16: strong colours here "look trashy" and lose
+     the site's feeling). Today and This year get a gold ring and their word
+     in the top corner, so a card that is both keeps both (before, "This year"
+     replaced the birthday word outright). */
   const deckCss = useMemo(() => {
     const out: string[] = [];
-    for (const [n, cell] of birth.cells) {
-      const ink = `var(--seq-${cell.sequence})`;
+    for (const [n, cell] of birthCells) {
       const word = cell.labels[0] + (cell.labels.length > 1 ? ` +${cell.labels.length - 1}` : '');
-      out.push(`${deckCell(n)}{--oe-family:${ink};--oe-role:${cssWord(word)}}`);
-      if (cell.prime) out.push(`${deckCell(n)}{--oe-cell:${ink} !important;--ink3:var(--bg) !important;--oe-on:var(--bg);--oe-when-ink:var(--bg) !important}`);
+      out.push(`${deckCell(n)}{--oe-family:var(--seq-${cell.sequence});--oe-role:${cssWord(word)}${cell.prime ? ';--oe-ring-w:1px' : ''}}`);
     }
     const today = todaysEnergy().gate;
     const year = yearsEnergy().gate;
     const sky = (n: number, ink: string, label: string, width: string) => {
-      const yours = birth.cells.has(n);
+      const yours = birthCells.has(n);
       return `${deckCell(n)}{--oe-when:${cssWord(label)};--oe-when-ink:var(${ink});--oe-ring:var(${ink});--oe-ring-w:${width}${yours ? '' : `;--ink3:var(${ink})`}}`;
     };
     out.push(sky(today, '--dayInk', 'Today', '2px'));
     if (year !== today) out.push(sky(year, '--yearInk', 'This year', '1px'));
     return out.join('\n');
-  }, [birth]);
-
-  /* The guide and the plate point at each other. Resting on a card's line in
-     the guide (or a whole family) quiets every other cell; resting on a cell
-     marks its line. Pointer and keyboard only, so a phone is never left in a
-     dimmed state. The cell-to-line mark is set straight on the line and never
-     through state: a re-render redraws every glyph, and a glyph redrawn in
-     the middle of a press swallows the tap that was opening the card. */
-  const [pointed, setPointed] = useState<number[] | null>(null);
-  const pointCss = useMemo(() => {
-    if (!pointed?.length) return '';
-    const others = pointed.map((n) => `:not([data-oe-num="${n}"])`).join('');
-    const rest = `.oe-root [data-oe="ichgrid"] [data-oe-num]${others}`;
-    // The cell keeps its ground (fading the cell itself would show the lattice
-    // through it); what it carries goes quiet. Life's Work is drawn in the
-    // ground's own colour on a solid fill, so it takes its ink back first.
-    const prime = [...birth.cells].find(([, cell]) => cell.prime)?.[0];
-    const primeRule = prime && !pointed.includes(prime) ? `${deckCell(prime)}{--ink3:var(--oe-family) !important;--oe-on:var(--oe-family)}\n` : '';
-    return `${primeRule}${rest}{--oe-cell:var(--bg) !important;--oe-ring-w:0px !important}
-${rest} > button{opacity:.25 !important}
-${rest}::before,${rest}::after{opacity:.25}`;
-  }, [pointed, birth]);
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root || birth.cells.size === 0) return;
-    const over = (event: Event) => {
-      const cell = (event.target as HTMLElement).closest?.<HTMLElement>('[data-oe="ichgrid"] [data-oe-num]');
-      const n = cell?.dataset.oeNum;
-      root.querySelectorAll<HTMLElement>('[data-oe="birthrow"]').forEach((row) => {
-        row.toggleAttribute('data-oe-active', n !== undefined && row.dataset.oeCard === n);
-      });
-    };
-    root.addEventListener('pointerover', over);
-    root.addEventListener('focusin', over);
-    return () => {
-      root.removeEventListener('pointerover', over);
-      root.removeEventListener('focusin', over);
-    };
-  }, [birth]);
+  }, [birthCells]);
 
   return (
     <div ref={rootRef} className="oe-root pt-[var(--nav-height)]">
       <style>{HEX_BACK_CSS}</style>
       <style>{deckCss}</style>
-      <style>{pointCss}</style>
       <OracleEntryHost
         adapter={adapter}
         theme={isDarkMode ? 'dark' : 'light'}
@@ -369,8 +317,6 @@ ${rest}::before,${rest}::after{opacity:.25}`;
             accountsAvailable={account.available}
             displayName={account.email}
             initialInputs={profile?.inputs ?? null}
-            birthFamilies={birth.families}
-            onPoint={setPointed}
             onSignOut={() => { void signOut(); }}
           />
         }
