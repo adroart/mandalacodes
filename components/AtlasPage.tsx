@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Globe, { type GlobeNode } from './atlas/Globe';
 import AtlasFilters, { type AtlasStatusFilter } from './atlas/AtlasFilters';
 import PieceSidePanel, {
-  ordinalLabel,
   type KinEntry,
   type SelectedPiece,
 } from './atlas/PieceSidePanel';
@@ -43,6 +42,7 @@ import { useProfile } from '../lib/profile/context';
 import { useCollections } from '../lib/collections/context';
 import { buildKinshipIndex, MAX_KINSHIP_ARCS } from '../utils/kinship';
 import { sizeBandFor, type SizeBand } from '../utils/sizeBands';
+import { clusterGlow, clusterMarkerSize, gridGlow, gridMarkerSize } from '../utils/gridLight';
 import type { PublicAtlasState } from '../types';
 import { ATLAS_GOLD, ATLAS_KEPT } from './atlas/stageColors';
 
@@ -603,9 +603,13 @@ const AtlasPage: React.FC = () => {
         pieceType: p.pieceType,
         series: p.series,
         ordinal: p.claimOrdinal,
-        // Potency inputs: the size band drives marker brightness; category
-        // rides along for future lensing. Price stays undefined until it lands
-        // and then flows through untouched.
+        // Size and glow come from the art site's feed (Adrian's rulings G1, G2):
+        // the dot's size is the piece (its physical size and catalogue price),
+        // its glow is the caretaker's feeding. An older feed without them
+        // falls back to the neutral size and the resting glow.
+        markerSize: gridMarkerSize(p.markerSize),
+        glow: gridGlow(p.brightness, p.status === 'placed'),
+        // The size band only sizes the flat wood map's fallback dots.
         sizeBand: sizeBandByPiece.get(p.pieceId) ?? undefined,
         category: p.category ?? categoryFor(p.pieceId),
         // "Your codes" lights pieces whose gate sits in your profile or whose
@@ -681,6 +685,11 @@ const AtlasPage: React.FC = () => {
         ordinal: ordinals.length > 0 ? Math.min(...ordinals) : undefined,
         // The lens answers at the cluster level when any member is yours.
         yours: members.some((m) => m.yours === true),
+        // A city glows as its warmest light, never brighter for its count
+        // (nobody is behind), and is drawn at its largest piece; the count
+        // grows the marker's size only, soft capped, in the renderer.
+        glow: clusterGlow(members),
+        markerSize: clusterMarkerSize(members),
         count: members.length,
         memberKeys: members.map((m) => m.id),
       });
@@ -974,7 +983,7 @@ const AtlasPage: React.FC = () => {
         });
         const standing =
           typeof p.claimOrdinal === 'number'
-            ? `${ordinalLabel(p.claimOrdinal)} light`
+            ? `Light ${p.claimOrdinal}`
             : 'not yet awakened';
         return { key: p.key, code: codeLabel, standing };
       });
@@ -1515,7 +1524,7 @@ const AtlasPage: React.FC = () => {
               standing={[
                 selectedCityName ? `alive in ${selectedCityName}` : null,
                 typeof selectedPiece.claimOrdinal === 'number'
-                  ? `the ${ordinalLabel(selectedPiece.claimOrdinal)} light`
+                  ? `Light ${selectedPiece.claimOrdinal}`
                   : null,
                 selectedCode,
               ]

@@ -36,6 +36,7 @@ const SAGE = ATLAS_KEPT;
 // legend can use it without pulling this heavy chunk in. Re-exported here for
 // compatibility.
 import { seriesColor } from './seriesColor';
+import { gridMarkerSize } from '../../utils/gridLight';
 export { seriesColor };
 
 function markerColor(n: GlobeNode): string {
@@ -299,7 +300,8 @@ export default function GlobeGL({
         lng: n.lng,
         color: markerColor(n),
         selected: n.id === selectedId,
-        size: n.status === 'placed' ? 0.32 : n.status === 'origin' ? 0.3 : 0.22,
+        // The dot's size is the piece (ruling G1): the feed's marker size.
+        size: (n.status === 'placed' ? 0.32 : n.status === 'origin' ? 0.3 : 0.22) * gridMarkerSize(n.markerSize),
       })),
     [nodes, selectedId],
   );

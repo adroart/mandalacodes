@@ -1,5 +1,7 @@
 # Mandala Codes
 
+Adrian's rulings for the shared Resonant Grid, the globe, caretakers and wording live in the art site repo. Start at its front door, https://github.com/adroart/Adrian-Website/blob/v2/canon/README.md , and read https://github.com/adroart/Adrian-Website/blob/v2/canon/rulings.md . A row there beats any default here. The globe: dot size is the piece (size and cost); glow is the caretaker's feeding.
+
 Oracle deck reader and site at mandalacodes.com (Universal Language cards, readings, atlas, learn pages).
 
 - Stack: React 18 + Vite 5 + TypeScript, react-router-dom 7, three.js, Tailwind 4; Cloudflare Pages Functions in `functions/`, workers in `workers/`, better-auth login.

@@ -10,7 +10,6 @@ import { ulCardNumber } from '../utils/universalLanguage';
 import { pieceCode } from '../utils/pieceCode';
 import { stewardOrdinalLabel } from '../utils/inscriptions';
 import { HexagramSVG } from './oracle/HexagramGlyph';
-import { ordinalLabel } from './atlas/PieceSidePanel';
 import ArtworkPlate from './atlas/ArtworkPlate';
 import DreamSignature from './atlas/DreamSignature';
 import {
@@ -176,7 +175,7 @@ function buildSpine(piece: PublicPiece, art: Artwork): SpineEntry[] {
   if (typeof piece.claimOrdinal === 'number') {
     spine.push({
       label: 'Came to light',
-      detail: `the ${ordinalLabel(piece.claimOrdinal)} light`,
+      detail: `Light ${piece.claimOrdinal}`,
     });
   }
 
@@ -363,7 +362,7 @@ const PhysicalPiecePage: React.FC = () => {
   // ("first steward"…) softened to the keeper's voice. Public state carries no
   // transfer count, so the certificate names the founding keeper honestly.
   const lineageLine = claimed
-    ? `In the hands of its ${stewardOrdinalLabel(1).replace('steward', 'keeper')}`
+    ? `In the hands of its ${stewardOrdinalLabel(1).replace('steward', 'caretaker')}`
     : null;
 
   const claimHref = `/atlas/claim?piece=${encodeURIComponent(piece.pieceId)}${
@@ -540,7 +539,7 @@ const PhysicalPiecePage: React.FC = () => {
                 {piece.claimOrdinal}
               </p>
               <p className="font-display text-body text-ink-muted mt-3">
-                the {ordinalLabel(piece.claimOrdinal as number)} light of the constellation
+                Light {piece.claimOrdinal} of the constellation
               </p>
               <p className="font-reading text-caption text-ink-faint mt-1">
                 Each claimed piece receives its number in the order it came to
@@ -607,11 +606,11 @@ const PhysicalPiecePage: React.FC = () => {
                 className="font-display text-body text-ink leading-none pb-2"
                 style={{ fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}
               >
-                {claimed ? (piece.signedBy?.name ?? 'Its first keeper') : ' '}
+                {claimed ? (piece.signedBy?.name ?? 'Its first caretaker') : ' '}
               </p>
               <Rule />
               <p className={`${LABEL} mt-2`}>
-                {claimed ? 'Keeper' : 'Awaiting its keeper'}
+                {claimed ? 'Caretaker' : 'Awaiting its caretaker'}
               </p>
             </div>
           </div>
@@ -691,7 +690,7 @@ const PhysicalPiecePage: React.FC = () => {
         <section className="mt-10 sm:mt-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8 text-center">
             {[
-              { lead: 'Public record', body: 'What its keeper has chosen to share.' },
+              { lead: 'Public record', body: 'What its caretaker has chosen to share.' },
               { lead: 'Physical identity', body: 'The artist site holds the canonical Piece Record.' },
             ].map((item) => (
               <div key={item.lead} className="border-t border-line-strong pt-4">
@@ -873,9 +872,9 @@ const PhysicalPiecePage: React.FC = () => {
                       style={{ transform: 'translateX(-4px)' }}
                     />
                     <span className="font-reading text-body text-ink-faint leading-snug">
-                      A keeper writes one dream into it{' '}
+                      A caretaker writes one dream into it{' '}
                       <Link to={claimHref} className={`${LINK} whitespace-nowrap`}>
-                        Become its keeper →
+                        Become its caretaker →
                       </Link>
                     </span>
                   </li>

@@ -256,6 +256,15 @@ export interface PublicAtlasState {
      *  hidden it: the look's name and up to six colours. Validated by
      *  lib/atlas/pieceLight; absent is the common case. */
     light?: { name: string; colors: string[]; updatedAt: number };
+    /** The marker size the art site's feed gives this light: the piece's
+     *  physical size and public catalogue price, 0.8 to 1.6 (Adrian's ruling
+     *  G1). Absent on an older feed: readers use the neutral 1. */
+    markerSize?: number;
+    /** The glow the art site's feed gives this light: the caretaker's own
+     *  feeding (ruling G2). 0.24 for an unregistered ember; 0.6, 0.83, 0.94
+     *  or 1 for a registered light. Absent on an older feed: readers use 0.6
+     *  for a registered light and 0.24 for an ember. */
+    brightness?: number;
   }>;
   cities: CityCentroid[];
   /** Per-piece chain-tip hashes, keyed `pieceId:editionNumber ?? 0` → the

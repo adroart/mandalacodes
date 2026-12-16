@@ -23,6 +23,7 @@ import {
   latLngToVec3,
   useRig,
 } from './rig';
+import { markerEnergy, markerScale } from '../../../utils/gridLight';
 
 const CAPACITY = 1024;
 const MARKER_LIFT = 1.012;
@@ -81,9 +82,10 @@ const VERT = /* glsl */ `
     // Your own stewarded piece sits a touch larger than its neighbors.
     float own = 1.0 + aOwned * 0.25;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    // aBright is the potency scale (a greater fire): folds the size band and,
-    // later, price into a continuous warm brightness read partly as size.
-    gl_PointSize = aSize * pulse * sel * flash * own * aBright * uPixelRatio * (4.9 / -mv.z);
+    // aSize already carries the piece's marker size (its physical size and
+    // catalogue price) and the city count growth. aBright, the caretaker's
+    // feeding, never touches the size (Adrian's rulings G1, G2).
+    gl_PointSize = aSize * pulse * sel * flash * own * uPixelRatio * (4.9 / -mv.z);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -130,13 +132,13 @@ const FRAG = /* glsl */ `
     float orr = 0.66 + 0.04 * sin(uTime * 1.4);
     float oring = vOwned * smoothstep(0.08, 0.0, abs(d - orr)) * 0.85;
     float energy = (core * 1.7 + halo + flare + ring + wave + yring + oring) * (1.0 + vFlash * 1.3 + vOwned * 0.25);
-    // Potency (a greater fire): the same continuous scale lifts the fragment
-    // energy. Applied at 75% of the size swing so dense clusters keep their
-    // shape under additive blending instead of stacking to white.
+    // Glow, the caretaker's feeding: a continuous warm scale lifts the
+    // fragment energy. Applied at 75% so dense clusters keep their shape
+    // under additive blending instead of stacking to white.
     energy *= mix(1.0, vBright, 0.75);
     vec3 col = mix(vColor, vec3(0.61, 0.67, 0.53), clamp(yring * 1.4, 0.0, 0.8));
     col = mix(col, vec3(0.93, 0.79, 0.51), clamp(vOwned * 0.45, 0.0, 0.45));
-    // Toward high potency the fire warms from deep ember to a gold-white
+    // Toward a fully fed light the fire warms from deep ember to a gold-white
     // heart. Warm family only, never a cold highlight.
     col = mix(col, vec3(1.0, 0.94, 0.80), clamp((vBright - 1.0) * 0.6, 0.0, 0.3));
     gl_FragColor = vec4(col * energy, vAlpha * min(energy, 1.0));
@@ -175,49 +177,12 @@ function alphaScaleFor(status: GlobeNode['status']): number {
   return status === 'unawakened' ? EMBER_ALPHA : 1.0;
 }
 
-/* Potency (a greater fire): the size band sets a base brightness and, when a
-   sale price lands, a gentle logarithmic modifier folds in so two pieces of
-   the same band at different prices read as different depths of fire. Kept
-   tight and continuous so it is a warm scale, never a discrete tier or a
-   readable number. */
-const POTENCY_BY_BAND: Record<NonNullable<GlobeNode['sizeBand']>, number> = {
-  small: 0.9,
-  medium: 1.05,
-  large: 1.25,
-};
-// Soft midpoint price the fold-in references; the span bounds how far price
-// can nudge brightness above or below the band.
-const PRICE_SOFT_REF = 5000;
-const PRICE_POTENCY_SPAN = 0.12;
-// Overall clamp so no single light blows past the tuned bloom headroom.
-const BRIGHT_MIN = 0.8;
-const BRIGHT_MAX = 1.3;
-
-function brightFor(node: GlobeNode): number {
-  let b = node.sizeBand ? POTENCY_BY_BAND[node.sizeBand] : 1.0;
-  if (typeof node.price === 'number' && node.price > 0) {
-    const nudge = Math.max(-1, Math.min(1, Math.log10(node.price / PRICE_SOFT_REF)));
-    b += nudge * PRICE_POTENCY_SPAN;
-  }
-  return Math.max(BRIGHT_MIN, Math.min(BRIGHT_MAX, b));
-}
-
-/* City clustering (Phase 2A): a marker grows with the number of pieces resting
-   in its city, in BOTH size and brightness, but under a soft cap so a twenty-
-   piece city never dwarfs the globe (Adrian's answer 2). A single-piece city
-   (count 1) returns 1 on both, so it is pixel-identical to before. The growth
-   is logarithmic: each doubling adds a fixed step, and the cap bites well
-   before the largest cities. */
-const CLUSTER_SIZE_CAP = 3.0;      // never larger than 3x the base marker
-const CLUSTER_BRIGHT_CAP = 1.6;    // never brighter than 1.6x the base color
-function clusterSizeMul(count: number): number {
-  if (count <= 1) return 1;
-  return Math.min(CLUSTER_SIZE_CAP, 1 + 0.6 * Math.log2(count));
-}
-function clusterBrightMul(count: number): number {
-  if (count <= 1) return 1;
-  return Math.min(CLUSTER_BRIGHT_CAP, 1 + 0.25 * Math.log2(count));
-}
+/* Size and glow (Adrian's rulings G1 to G3, art site todo/plans/rulings.md):
+   the marker's size is the piece (its physical size and catalogue price, as
+   the feed gives `markerSize`) times the city count growth, soft capped
+   (Adrian's answer 2). Its glow is the caretaker's feeding alone; a city
+   glows as its warmest light. Neither size band nor price ever brightens a
+   light, and a count never does. Both live in utils/gridLight.ts. */
 
 export interface MarkersProps {
   nodes: GlobeNode[];
@@ -433,17 +398,12 @@ export default function Markers({
       const isEmber = n.status === 'unawakened';
       latLngToVec3(n.lat, n.lng, GLOBE_RADIUS * MARKER_LIFT, scratch);
       pos.setXYZ(write, scratch.x, scratch.y, scratch.z);
-      // City cluster growth: bigger and brighter with piece count, soft-capped.
-      const count = n.count ?? 1;
-      const clusterBright = clusterBrightMul(count);
       const c = colorFor(n.status);
-      // Dim world (origin/main): base color stays plain; the potency scale rides
-      // aBright below, and the ember dims via alphaScaleFor. Clustering (Phase 2A):
-      // a multi-piece city brightens its base color and grows its size, soft-capped.
-      // count 1 => clusterBright/clusterSizeMul return 1, so single pieces render
-      // pixel-identically to the dim-world baseline.
-      col.setXYZ(write, c.r * clusterBright, c.g * clusterBright, c.b * clusterBright);
-      size.setX(write, sizeFor(n.status) * clusterSizeMul(count));
+      // Base color stays plain; glow rides aBright below and the ember dims
+      // via alphaScaleFor. Size is the piece's marker size times the city
+      // count growth; a city never brightens with its count.
+      col.setXYZ(write, c.r, c.g, c.b);
+      size.setX(write, sizeFor(n.status) * markerScale(n));
       alpha.setX(write, entry.alpha * alphaScaleFor(n.status));
       phase.setX(write, Math.abs(Math.sin(n.lat * 12.9898 + n.lng * 78.233)) % 1);
       sel.setX(write, n.id === selectedRef.current ? 1 : 0);
@@ -453,7 +413,7 @@ export default function Markers({
       flash.setX(write, !isEmber && entry.bornAt > 0 && ageS >= 0 ? Math.exp(-ageS * 2.2) : 0);
       yours.setX(write, yoursMode && n.yours ? 1 : 0);
       owned.setX(write, n.owned ? 1 : 0);
-      bright.setX(write, brightFor(n));
+      bright.setX(write, markerEnergy(n));
       typ.setX(write, n.pieceType === 'other' ? 1 : 0);
       ember.setX(write, isEmber ? 1 : 0);
       write++;
