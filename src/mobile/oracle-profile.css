@@ -151,7 +151,6 @@ body.oracle-native .oracle-birth-close {
 
 /* Let the enlarged chart use the phone width, aligned to the same center axis. */
 @media (max-width: 879px) {
-  .oracle-app-shell:is([data-app-page="profile"], [data-app-page="shared-profile"]) .pg__canvas { margin-inline: -20px; width: calc(100% + 40px); }
   .oracle-app-shell:is([data-app-page="profile"], [data-app-page="shared-profile"]) .pg__viewport { border-radius: 0; }
   .oracle-app-shell:is([data-app-page="profile"], [data-app-page="shared-profile"]) .pg__channel { stroke-width: 2; opacity: .8; }
   .oracle-app-shell[data-app-page="profile"] #main-content > main > header > div:first-child { display:grid !important; grid-template-columns:minmax(0,1fr) auto; }

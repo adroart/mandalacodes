@@ -56,7 +56,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
     return () => mq.removeEventListener('change', sync);
   }, []);
   const NATIVE = NATIVE_BUILD || phone;
-  const R = NATIVE ? 32 : 30;         // orb radius in viewBox units
+  const R = NATIVE ? 35 : 30;         // orb radius in viewBox units
   // selected = the pinned sphere whose card is open (click). hovered = a
   // transient highlight (mouse/keyboard). filter = which sequence is focused.
   const [selected, setSelected] = useState<ProfileKey | null>(null);
@@ -272,10 +272,10 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
             onPointerCancel={onPointerUp}
           >
           <div className="pg__pan" style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.s})` }}>
-          <svg viewBox={NATIVE ? '110 8 500 646' : '-30 2 780 656'} className="pg__svg" preserveAspectRatio="xMidYMid meet">
+          <svg viewBox={NATIVE ? '64 8 592 646' : '-30 2 780 656'} className="pg__svg" preserveAspectRatio="xMidYMid meet">
             <defs>
               {SEQ_ORDER.map((seq) => (
-                <marker key={seq} id={`arrow-${seq}`} viewBox="0 0 8.66 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                <marker key={seq} id={`arrow-${seq}`} viewBox="0 0 8.66 10" refX="8" refY="5" markerWidth={NATIVE ? 9 : 11} markerHeight={NATIVE ? 9 : 11} markerUnits="userSpaceOnUse" orient="auto-start-reverse">
                   <path d="M0,0 L8.66,5 L0,10 z" style={{ fill: SEQUENCE_INK[seq] }} />
                 </marker>
               ))}
@@ -296,7 +296,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
                   <g key={i} className={`pg__link${lit ? ' is-lit' : ''}`}>
                     <line
                       x1={pa.x + ux * (R + 3)} y1={pa.y + uy * (R + 3)}
-                      x2={pb.x - ux * (R + 9)} y2={pb.y - uy * (R + 9)}
+                      x2={pb.x - ux * (R + (NATIVE ? 6 : 9))} y2={pb.y - uy * (R + (NATIVE ? 6 : 9))}
                       style={{ stroke: SEQUENCE_INK[ch.sequence] }}
                       markerEnd={`url(#arrow-${ch.sequence})`}
                       className="pg__channel"
@@ -326,9 +326,9 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
                 ? meta.sequence === filter
                 : focusKey != null && (meta.key === focusKey || PROFILE_CHANNELS.some((ch) => touches(ch, focusKey) && touches(ch, meta.key)));
 
-              const W = 150, H = NATIVE ? 36 : 30, pad = R + (NATIVE ? 10 : 14);
-              const labelSide = NATIVE && (meta.key === 'radiance' || meta.key === 'evolution') ? 'bottom'
-                : NATIVE && (meta.key === 'iq' || meta.key === 'eq') ? 'top' : meta.labelSide;
+              const W = 150, H = NATIVE ? 36 : 30, pad = R + (NATIVE ? 9 : 14);
+              // Phone and desktop place every name on the same side of its sphere.
+              const labelSide = meta.labelSide;
               let lx = p.x - W / 2, ly = p.y - H / 2; let align = 'is-center';
               if (labelSide === 'left')   { lx = p.x - pad - W; align = 'is-right'; }
               if (labelSide === 'right')  { lx = p.x + pad;     align = 'is-left'; }
@@ -362,7 +362,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
                       <circle r={R} className="pg__circle-2" transform="rotate(-90)"
                         strokeDasharray={`${Math.PI * R} ${Math.PI * R}`} style={{ stroke: SEQUENCE_INK[seqs[1]] }} />
                     )}
-                    <text className="pg__gate" fontSize={NATIVE ? 24 : 17} y={NATIVE ? 8 : 6}>{gl.gate}.{gl.line}</text>
+                    <text className="pg__gate" fontSize={NATIVE ? 26 : 17} y={NATIVE ? 9 : 6}>{gl.gate}.{gl.line}</text>
                   </g>
                 </g>
               );
@@ -495,7 +495,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
         .pg__label.is-left { justify-content: flex-start; }
         .pg__label.is-right { justify-content: flex-end; }
         .pg__name { display: inline-block; font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--color-wood-900); white-space: nowrap; text-shadow: 0 0 3px var(--color-paper-50), 0 0 6px var(--color-paper-50), 0 0 9px var(--color-paper-50); }
-        .pg--phone .pg__name { font-size: 24px; }
+        .pg--phone .pg__name { font-size: 21px; }
         .pg__node.is-sel .pg__name { color: var(--color-bronze-600); }
 
         /* ── the list: three quiet headings, eleven rows, hairlines only ── */
@@ -543,7 +543,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
         .pg--phone .pg__detail { position: fixed; z-index: 75; inset: auto 0 0 0; max-block-size: 40dvh; overflow: auto; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-4); border-inline: 0; border-bottom: 0; border-top-color: var(--color-bronze-400); }
         .pg--phone .pg__detail .pg__detail-name { font-size: var(--text-card-title); line-height: var(--type-4-leading); }
         .pg--phone .pg__detail .pg__detail-role { font-size: var(--text-caption); line-height: var(--type-2-leading); }
-        .pg--phone .pg__canvas { scroll-margin-top: calc(var(--nav-height, 0px) + var(--space-2)); }
+        .pg--phone .pg__canvas { width: 100vw; margin-inline: calc(50% - 50vw); scroll-margin-top: calc(var(--nav-height, 0px) + var(--space-2)); }
 
         @media (max-width: 879px) {
           .pg__connections button, .pg__detail-open { min-block-size: var(--control-h); }
