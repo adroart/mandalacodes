@@ -61,3 +61,43 @@ database_id = "d0e93f04-203c-4dbd-945a-e14a9a364dd5"
 name = "SHARED_ALLOWANCE"
 class_name = "AllowanceGovernor"
 script_name = "i64os-quota-guard"
+
+# Preview deployments (every branch except main). Pages applies the settings
+# above to previews too unless this section exists, so without it every preview
+# of this site reads and writes the LIVE shared database: real collectors,
+# real caretaker records. With it, previews use the preview copy that
+# Adrian-Website already keeps (adrian-website-preview, all migrations applied
+# from that repo). Overriding one binding means repeating all of them here.
+# The R2 buckets are repeated unchanged for now: no preview buckets exist yet
+# for this site. See Adrian-Website canon/system-audit.md, finding 7.
+[env.preview]
+compatibility_flags = ["nodejs_compat"]
+
+[env.preview.vars]
+ORACLE_WRITING_PROVIDER = "groq"
+ORACLE_WRITING_MODEL = "openai/gpt-oss-120b"
+
+[[env.preview.r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "mandalacodes-media"
+
+[[env.preview.r2_buckets]]
+binding = "ATLAS_BUCKET"
+bucket_name = "mandalacodes-atlas"
+
+[[env.preview.r2_buckets]]
+binding = "ORACLE_PRIVATE"
+bucket_name = "mandalacodes-oracle-private"
+
+[env.preview.ai]
+binding = "AI"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "adrian-website-preview"
+database_id = "8e8dad12-21e3-40b4-90f9-af74427e7487"
+
+[[env.preview.durable_objects.bindings]]
+name = "SHARED_ALLOWANCE"
+class_name = "AllowanceGovernor"
+script_name = "i64os-quota-guard"
