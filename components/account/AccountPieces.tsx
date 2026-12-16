@@ -5,6 +5,7 @@ import { useAccount } from '../../lib/account/useAccount';
 import { loadAtlasState, findPublicPiece } from '../../lib/atlas/state';
 import { parsePieceLight, type PieceLight } from '../../lib/atlas/pieceLight';
 import PieceLightLine from '../atlas/PieceLightLine';
+import { lightsUrl } from '../../lib/account/lightsLink';
 
 export const HIDDEN_LIGHT_NOTE = 'Kept off the public record.';
 
@@ -18,6 +19,8 @@ interface HeldPiece {
   restsIn: string | null;
   intention: string | null;
   claimedAt: string | null;
+  /** The plate's public code, AR-XXXXXXXX. */
+  publicCode?: string | null;
   /** The holder's own light when they keep it off the public record. */
   hiddenLight?: unknown;
 }
@@ -144,11 +147,27 @@ const AccountPiecesInner: React.FC = () => {
 
               {(() => {
                 const hidden = parsePieceLight(piece.hiddenLight);
-                if (hidden) {
-                  return <PieceLightLine light={hidden} note={HIDDEN_LIGHT_NOTE} className="mt-4" />;
-                }
-                const light = lights[piece.id];
-                return light ? <PieceLightLine light={light} className="mt-4" /> : null;
+                const light = hidden ?? lights[piece.id];
+                const lightsHref = light ? lightsUrl(piece.publicCode) : null;
+                return (
+                  <>
+                    {hidden ? (
+                      <PieceLightLine light={hidden} note={HIDDEN_LIGHT_NOTE} className="mt-4" />
+                    ) : light ? (
+                      <PieceLightLine light={light} className="mt-4" />
+                    ) : null}
+                    {lightsHref && (
+                      <a
+                        href={lightsHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block font-reading text-base text-accent hover:text-link mt-2"
+                      >
+                        Open the lights
+                      </a>
+                    )}
+                  </>
+                );
               })()}
 
               {piece.cardNumber != null && (
