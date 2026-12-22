@@ -34,7 +34,7 @@ if (cards.length !== 64) {
   throw new Error(`[sitemap] expected 64 cards in data/oracle-corpus.json, found ${cards.length}`);
 }
 
-const staticPaths = ['/universal-language', '/the-systems', '/about', '/artists', '/light-codes', '/atlas', '/gateway'];
+const staticPaths = ['/universal-language', '/the-systems', '/about', '/artists', '/light-codes', '/atlas', '/gateway', '/privacy', '/terms'];
 const cardPaths = cards
   .map((card) => card.number)
   .sort((a, b) => a - b)

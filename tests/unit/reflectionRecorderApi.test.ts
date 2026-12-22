@@ -12,6 +12,11 @@ describe('reflection recorder browser API', () => {
     expect(new Headers(fetch.mock.calls[0][1].headers).get('Cache-Control')).toBe('no-store');
   });
 
+  it('does not take the site page for permission when the server is down', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<!doctype html>', { status: 200 })));
+    await expect(getReflectionCapability()).rejects.toMatchObject({ status: 503 });
+  });
+
   it('uploads metadata and the Blob as multipart fields', async () => {
     const segment = { id: 'segment-1' };
     const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ segment }), { status: 201 }));

@@ -873,3 +873,8 @@ html:not(.dark) .card-reading :is(a,button):focus-visible {
 .card-reading [data-tabicon] {
   display: none !important;
 }
+
+/* The site menu above the reading keeps "The Systems" on one line. */
+.card-reading--desktop header > nav > a {
+  white-space: nowrap;
+}

@@ -28,7 +28,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const getReflectionCapability = () => import.meta.env.VITE_ORACLE_APP === 'true'
   ? Promise.reject(new ReflectionApiError(403, 'Recording is available on the website.'))
-  : request<{ ok: true; admin: true }>('/api/oracle/reflections/capability');
+  : request<{ ok: true; admin: true }>('/api/oracle/reflections/capability').then((body) => {
+    /* When the server functions are down, Pages answers every path with the
+       site's own page and a 200. Only the real answer may show the recorder. */
+    if (body.admin !== true) throw new ReflectionApiError(503, 'Recording is not available right now.');
+    return body;
+  });
 
 export async function createReflectionSession(id: string, hexagramNumber: number): Promise<ReflectionSession> {
   const body = await request<{ session: ReflectionSession }>('/api/oracle/reflections/sessions', {
