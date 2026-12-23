@@ -1,5 +1,5 @@
 import React, { useEffect, Suspense, lazy } from 'react';
-import { Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom';
+import { Link, Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom';
 import { useEdgeSwipeBack } from './hooks/useEdgeSwipeBack';
 
 const UniversalLanguageIndex = lazy(() => import('./components/oracle/entry/OracleEntryPage'));
@@ -31,6 +31,7 @@ const NotFound = lazy(() => import('./components/NotFound'));
 const LightweaverLanding = lazy(() => import('./components/lightweaver/LightweaverLanding'));
 
 import Navigation from './components/Navigation';
+import SiteFooter from './components/SiteFooter';
 import ChunkErrorBoundary from './components/ChunkErrorBoundary';
 import { useSeoMeta } from './useSeoMeta';
 import { DarkModeProvider } from './DarkModeContext';
@@ -114,6 +115,10 @@ const AppInner: React.FC = () => {
   const isRealCard = !!cardMatch && Number(cardMatch[1]) >= 1 && Number(cardMatch[1]) <= 64;
   const chromeless = location.pathname === '/gateway' || isRealCard;
   const showNav = !ledHost && !chromeless;
+  /* Every page ends with somewhere to go. The deck has its own foot, and the
+     admin is a tool rather than a page to wander from. */
+  const showFooter = showNav && location.pathname !== '/universal-language' && location.pathname !== '/'
+    && !location.pathname.startsWith('/admin') && !import.meta.env.VITE_ORACLE_APP;
 
   return (
     <Suspense fallback={<div className="min-h-screen bg-page-paper" />}>
@@ -220,6 +225,7 @@ const AppInner: React.FC = () => {
             </ChunkErrorBoundary>
           </div>
         </main>
+        {showFooter && <SiteFooter LinkComponent={Link} />}
       </div>
     </Suspense>
   );

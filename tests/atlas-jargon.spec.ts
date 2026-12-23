@@ -59,7 +59,7 @@ test('a selected claimed piece explains its founding light number', async ({ pag
   }));
   await page.goto(`${BASE}/atlas?piece=UL-122%3A1`, { waitUntil: 'networkidle' });
   await page.keyboard.press('Space');
-  const openBook = page.getByRole('button', { name: 'open the book' });
+  const openBook = page.getByRole('button', { name: 'see this piece', exact: true });
   if (await openBook.count()) await openBook.click();
 
   await expect(page.getByText('Founding light numbers show the order in which pieces were first claimed.')).toBeVisible();

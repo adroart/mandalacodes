@@ -277,7 +277,7 @@ const WallTile: React.FC<{
         ref={tilt.ref}
         onPointerMove={tilt.onMove}
         onPointerLeave={tilt.onLeave}
-        className="group/card relative aspect-[3/4]"
+        className={`group/card relative ${far ? 'aspect-[4/7]' : 'aspect-[2/3]'} sm:aspect-[3/4]`}
         style={{ transform: 'perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--lift, 1))' }}
       >
         {placed && <span aria-hidden className="wall-glow pointer-events-none absolute -inset-px" style={{ boxShadow: '0 0 10px rgba(196,170,124,0.2)' }} />}
@@ -285,9 +285,9 @@ const WallTile: React.FC<{
           <span className="relative w-full aspect-square shrink-0">
             <ArtworkPlate src={card.coverImage} alt={card.title} title={card.title} aspect="cover" />
           </span>
-          <span className="relative flex-1 min-h-0 w-full border-t border-white/10 px-3 flex flex-col justify-center text-center">
-            <span className={`block font-display text-[#f0e8d8] leading-snug truncate ${far ? 'text-[13px]' : 'text-[15px]'}`}>{card.title}</span>
-            <span className="block font-label text-label uppercase tracking-[0.16em] leading-snug text-[#c8b084]"><PieceStatus row={card} /></span>
+          <span className="relative flex-1 min-h-0 w-full border-t border-white/10 px-1.5 sm:px-3 flex flex-col justify-center text-center">
+            <span className={`block font-display text-[#f0e8d8] leading-[1.15] line-clamp-2 ${far ? 'text-[13px]' : 'text-[15px]'}`}>{card.title}</span>
+            <span className="block font-label text-label uppercase tracking-[0.04em] sm:tracking-[0.16em] leading-snug text-[#c8b084]"><PieceStatus row={card} /></span>
           </span>
           <Sheen strong />
         </button>
@@ -813,7 +813,7 @@ const TheWall: React.FC<Props> = ({ cards, onSelectOnGlobe }) => {
       </h2>
       {cards.length > 0 && (
         <p className="font-reading text-base text-ink-soft leading-[1.7] max-w-prose">
-          Explore the artwork, then open a piece to read its dream.
+          Every piece Adrian has made for the record. Open one to see it whole.
         </p>
       )}
 
@@ -824,27 +824,30 @@ const TheWall: React.FC<Props> = ({ cards, onSelectOnGlobe }) => {
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <div
             role="group"
-            aria-label="How close you stand to the artworks"
-            className="flex items-center gap-2.5 ml-auto"
+            aria-label="How large the artworks show"
+            className="flex items-center ml-auto -mr-3"
           >
-            <span className="font-label text-label uppercase tracking-[0.2em] text-ink-faint">
-              stand
+            <span className="font-label text-label uppercase tracking-[0.2em] text-ink-faint mr-1">
+              size
             </span>
             {(['near', 'mid', 'far'] as const).map((d) => (
               <button
                 key={d}
                 type="button"
                 aria-pressed={density === d}
-                aria-label={`Stand ${d === 'mid' ? 'at reading distance' : d}`}
+                aria-label={`${d === 'near' ? 'Large' : d === 'mid' ? 'Medium' : 'Small'} artworks`}
                 onClick={() => setDensity(d)}
-                className={`rounded-full border transition-colors ${
-                  d === 'near' ? 'h-3.5 w-3.5' : d === 'mid' ? 'h-2.5 w-2.5' : 'h-1.5 w-1.5'
+                className="group inline-flex h-11 w-11 items-center justify-center"
+              >
+                {/* The mark is the size it gives; the button around it is a full touch target. */}
+                <span aria-hidden className={`rounded-[2px] border transition-colors ${
+                  d === 'near' ? 'h-5 w-5' : d === 'mid' ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'
                 } ${
                   density === d
                     ? 'bg-bronze-500 border-bronze-500'
-                    : 'bg-transparent border-wood-400 hover:border-bronze-500'
-                }`}
-              />
+                    : 'bg-transparent border-wood-400 group-hover:border-bronze-500'
+                }`} />
+              </button>
             ))}
           </div>
         </div>

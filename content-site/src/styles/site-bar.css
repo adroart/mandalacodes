@@ -17,6 +17,7 @@
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @import '../../../src/theme.css';
 @source '../../../components/NavigationCore.tsx';
+@source '../../../components/SiteFooter.tsx';
 
 /* Minimal, bar-scoped stand-in for the preflight we deliberately skip. Layered
    under `base` so the bar's own utilities always win. */

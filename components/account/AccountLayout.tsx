@@ -42,6 +42,13 @@ const SIGNED_OUT_FEATURES: Array<{
   },
 ];
 
+const ACCOUNT_HOME = {
+  to: '/account',
+  kicker: 'Overview',
+  title: 'Your account',
+  body: 'Everything that is yours here, in one place.',
+};
+
 /**
  * Shared chrome for every /account/* page. Redirects guests to home when
  * accounts are unavailable (auth not configured or flag off); shows a
@@ -80,33 +87,35 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({ title, children }) => {
   // the page width instead of a narrow tower. The three features sit below it,
   // each a large full-width editorial link.
   if (!isSignedIn) {
+    /* Someone who tapped "Your pieces" gets a page about their pieces. All of
+       these addresses used to show the same "Your account" words, so the tap
+       looked like it had done nothing. */
+    const here = SIGNED_OUT_FEATURES.find((f) => f.to !== '/profile' && location.pathname.startsWith(f.to));
+    const others = here
+      ? [ACCOUNT_HOME, ...SIGNED_OUT_FEATURES.filter((f) => f !== here)]
+      : SIGNED_OUT_FEATURES;
     return (
       <div className="min-h-screen pt-24 pb-28 px-6 md:px-10 max-w-6xl mx-auto">
         <header className="mb-8 md:mb-10 max-w-3xl">
           <p className="font-label text-label uppercase tracking-[0.32em] text-accent mb-4">
-            Mandala Codes
+            {here ? <Link to="/account" className="inline-flex min-h-11 items-center text-accent hover:text-link">← Your account</Link> : 'Mandala Codes'}
           </p>
           <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink">
-            Your account
+            {here ? title : 'Your account'}
           </h1>
           <p className="font-reading text-xl md:text-2xl leading-relaxed text-ink-soft mt-4">
-            One place that holds everything that is yours here.
+            {here ? `${here.body} Sign in to see yours.` : 'One place that holds everything that is yours here.'}
           </p>
         </header>
 
         {/* The sign-in band, spanning the full width. */}
         <div className="mb-14 md:mb-16">
           <SignInPanel bare horizontal />
-          <p className="mt-4 font-reading text-caption text-ink-faint">
-            <Link to="/privacy" className="underline underline-offset-4 hover:text-link">Privacy</Link>
-            {' · '}
-            <Link to="/terms" className="underline underline-offset-4 hover:text-link">Terms</Link>
-          </p>
         </div>
 
         {/* The features as large full-width link rows. */}
         <div className="divide-y divide-wood-200/70 border-y border-line/70">
-          {SIGNED_OUT_FEATURES.map((f) => (
+          {others.map((f) => (
             <Link
               key={f.to}
               to={f.to}

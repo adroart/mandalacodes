@@ -18,7 +18,7 @@ import { LAUNCH_FLAGS } from '../launchFlags';
  * toggle drives both styling systems.
  */
 
-const Anchor = forwardRef<HTMLAnchorElement, React.AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }>(
+export const Anchor = forwardRef<HTMLAnchorElement, React.AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }>(
   ({ to, children, ...rest }, ref) => (
     <a ref={ref} href={to} {...rest}>
       {children}

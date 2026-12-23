@@ -1,15 +1,15 @@
 {
   "totals": {
-    "colors": 1086,
-    "sizes": 1380,
-    "fontSizes": 1095,
+    "colors": 1061,
+    "sizes": 1330,
+    "fontSizes": 883,
     "fonts": 117
   },
   "files": {
     "components/AboutPage.tsx": {
       "colors": 0,
       "sizes": 0,
-      "fontSizes": 4,
+      "fontSizes": 1,
       "fonts": 0
     },
     "components/AdminAtlas.tsx": {
@@ -26,14 +26,14 @@
     },
     "components/ArtworkDesignPage.tsx": {
       "colors": 0,
-      "sizes": 2,
+      "sizes": 1,
       "fontSizes": 0,
       "fonts": 0
     },
     "components/AtlasPage.tsx": {
-      "colors": 18,
+      "colors": 17,
       "sizes": 1,
-      "fontSizes": 23,
+      "fontSizes": 8,
       "fonts": 0
     },
     "components/ChunkErrorBoundary.tsx": {
@@ -43,9 +43,9 @@
       "fonts": 0
     },
     "components/FamilyReveal.tsx": {
-      "colors": 6,
-      "sizes": 5,
-      "fontSizes": 4,
+      "colors": 0,
+      "sizes": 0,
+      "fontSizes": 1,
       "fonts": 0
     },
     "components/FeaturedArtistsPage.tsx": {
@@ -63,25 +63,25 @@
     "components/OracleGateway.tsx": {
       "colors": 0,
       "sizes": 2,
-      "fontSizes": 3,
+      "fontSizes": 2,
       "fonts": 0
     },
     "components/OracleProfile.tsx": {
       "colors": 0,
       "sizes": 3,
-      "fontSizes": 8,
+      "fontSizes": 4,
       "fonts": 0
     },
     "components/OracleSystems.tsx": {
       "colors": 0,
       "sizes": 0,
-      "fontSizes": 38,
+      "fontSizes": 28,
       "fonts": 0
     },
     "components/PiecePage.tsx": {
       "colors": 2,
       "sizes": 7,
-      "fontSizes": 4,
+      "fontSizes": 3,
       "fonts": 0
     },
     "components/SharedProfile.tsx": {
@@ -99,7 +99,7 @@
     "components/account/AccountLayout.tsx": {
       "colors": 0,
       "sizes": 0,
-      "fontSizes": 4,
+      "fontSizes": 1,
       "fonts": 0
     },
     "components/account/SaveToCollectionButton.tsx": {
@@ -117,7 +117,7 @@
     "components/account/SignInPanel.tsx": {
       "colors": 1,
       "sizes": 7,
-      "fontSizes": 9,
+      "fontSizes": 4,
       "fonts": 0
     },
     "components/account/YourChannels.tsx": {
@@ -135,55 +135,49 @@
     "components/atlas/ArtworkPlate.tsx": {
       "colors": 1,
       "sizes": 0,
-      "fontSizes": 2,
+      "fontSizes": 0,
       "fonts": 0
     },
     "components/atlas/AtlasFilters.tsx": {
       "colors": 9,
       "sizes": 2,
-      "fontSizes": 4,
+      "fontSizes": 1,
       "fonts": 0
     },
     "components/atlas/AtlasMovedNotice.tsx": {
       "colors": 1,
       "sizes": 1,
-      "fontSizes": 2,
+      "fontSizes": 1,
       "fonts": 0
     },
     "components/atlas/AtlasOverture.tsx": {
       "colors": 4,
       "sizes": 0,
-      "fontSizes": 2,
+      "fontSizes": 1,
       "fonts": 0
     },
     "components/atlas/BookLightBand.tsx": {
       "colors": 0,
       "sizes": 1,
-      "fontSizes": 2,
+      "fontSizes": 0,
       "fonts": 0
     },
     "components/atlas/CityListHUD.tsx": {
-      "colors": 9,
+      "colors": 8,
       "sizes": 0,
-      "fontSizes": 5,
+      "fontSizes": 1,
       "fonts": 0
     },
     "components/atlas/ClaimCeremony.tsx": {
       "colors": 7,
       "sizes": 0,
-      "fontSizes": 4,
+      "fontSizes": 0,
       "fonts": 0
     },
     "components/atlas/CodePiecesPanel.tsx": {
       "colors": 0,
       "sizes": 0,
       "fontSizes": 1,
-      "fonts": 0
-    },
-    "components/atlas/CodesIndex.tsx": {
-      "colors": 0,
-      "sizes": 0,
-      "fontSizes": 2,
       "fonts": 0
     },
     "components/atlas/CollectorBoundaryPage.tsx": {
@@ -225,91 +219,79 @@
     "components/atlas/Homecoming.tsx": {
       "colors": 0,
       "sizes": 0,
-      "fontSizes": 6,
+      "fontSizes": 4,
       "fonts": 0
     },
     "components/atlas/LedgerControls.tsx": {
       "colors": 0,
       "sizes": 0,
-      "fontSizes": 6,
+      "fontSizes": 1,
       "fonts": 0
     },
     "components/atlas/LedgerPieceRow.tsx": {
       "colors": 0,
       "sizes": 0,
-      "fontSizes": 5,
+      "fontSizes": 2,
       "fonts": 0
     },
     "components/atlas/LegacyBook.tsx": {
       "colors": 0,
       "sizes": 9,
-      "fontSizes": 27,
+      "fontSizes": 6,
       "fonts": 0
     },
     "components/atlas/PhoneHudSheet.tsx": {
       "colors": 1,
       "sizes": 0,
-      "fontSizes": 2,
+      "fontSizes": 1,
       "fonts": 0
     },
     "components/atlas/PieceHUD.tsx": {
       "colors": 18,
       "sizes": 13,
-      "fontSizes": 17,
+      "fontSizes": 9,
       "fonts": 0
     },
     "components/atlas/PieceSidePanel.tsx": {
       "colors": 0,
       "sizes": 1,
-      "fontSizes": 7,
-      "fonts": 0
-    },
-    "components/atlas/RequestStewardship.tsx": {
-      "colors": 0,
-      "sizes": 0,
-      "fontSizes": 4,
+      "fontSizes": 0,
       "fonts": 0
     },
     "components/atlas/SelectionInscription.tsx": {
       "colors": 2,
       "sizes": 1,
-      "fontSizes": 3,
+      "fontSizes": 2,
       "fonts": 0
     },
     "components/atlas/StewardClaim.tsx": {
       "colors": 36,
       "sizes": 9,
-      "fontSizes": 25,
+      "fontSizes": 11,
       "fonts": 0
     },
     "components/atlas/StewardEdit.tsx": {
       "colors": 1,
       "sizes": 1,
-      "fontSizes": 23,
+      "fontSizes": 10,
       "fonts": 0
     },
     "components/atlas/StewardRequests.tsx": {
       "colors": 0,
       "sizes": 5,
-      "fontSizes": 3,
-      "fonts": 0
-    },
-    "components/atlas/TheLedger.tsx": {
-      "colors": 0,
-      "sizes": 0,
-      "fontSizes": 1,
+      "fontSizes": 0,
       "fonts": 0
     },
     "components/atlas/TheRegistry.tsx": {
       "colors": 0,
       "sizes": 0,
-      "fontSizes": 10,
+      "fontSizes": 5,
       "fonts": 0
     },
     "components/atlas/TheWall.tsx": {
       "colors": 21,
       "sizes": 2,
-      "fontSizes": 18,
+      "fontSizes": 8,
       "fonts": 0
     },
     "components/atlas/seriesColor.ts": {
@@ -345,13 +327,13 @@
     "components/oracle/BirthTimeModal.tsx": {
       "colors": 2,
       "sizes": 7,
-      "fontSizes": 8,
+      "fontSizes": 4,
       "fonts": 0
     },
     "components/oracle/BuySheet.tsx": {
       "colors": 0,
       "sizes": 1,
-      "fontSizes": 11,
+      "fontSizes": 6,
       "fonts": 0
     },
     "components/oracle/ChannelStatusLine.tsx": {
@@ -369,13 +351,13 @@
     "components/oracle/ProfileForm.tsx": {
       "colors": 2,
       "sizes": 4,
-      "fontSizes": 5,
+      "fontSizes": 3,
       "fonts": 0
     },
     "components/oracle/ProfileGraph.tsx": {
-      "colors": 10,
-      "sizes": 23,
-      "fontSizes": 21,
+      "colors": 0,
+      "sizes": 2,
+      "fontSizes": 2,
       "fonts": 0
     },
     "components/oracle/YourPositionCallout.tsx": {
@@ -500,26 +482,26 @@
     },
     "components/oracle/eb/oracle-foundation.css": {
       "colors": 3,
-      "sizes": 27,
-      "fontSizes": 12,
+      "sizes": 26,
+      "fontSizes": 11,
       "fonts": 0
     },
     "components/oracle/entry/OracleDrawDialog.css": {
       "colors": 1,
-      "sizes": 68,
-      "fontSizes": 30,
+      "sizes": 60,
+      "fontSizes": 24,
       "fonts": 0
     },
     "components/oracle/entry/OracleEntry.scoped.css": {
-      "colors": 33,
-      "sizes": 8,
-      "fontSizes": 14,
+      "colors": 28,
+      "sizes": 7,
+      "fontSizes": 13,
       "fonts": 0
     },
     "components/oracle/entry/OracleEntryPage.tsx": {
       "colors": 1,
       "sizes": 5,
-      "fontSizes": 2,
+      "fontSizes": 1,
       "fonts": 0
     },
     "components/oracle/entry/OracleRailTop.tsx": {
@@ -651,7 +633,7 @@
     "components/oracle/ul-energy-panel.css": {
       "colors": 0,
       "sizes": 4,
-      "fontSizes": 3,
+      "fontSizes": 2,
       "fonts": 0
     },
     "components/shared/Toggle.tsx": {
@@ -722,14 +704,14 @@
     },
     "src/mobile/oracle-app.css": {
       "colors": 1,
-      "sizes": 56,
-      "fontSizes": 23,
+      "sizes": 54,
+      "fontSizes": 22,
       "fonts": 0
     },
     "src/mobile/oracle-profile.css": {
-      "colors": 2,
-      "sizes": 38,
-      "fontSizes": 26,
+      "colors": 0,
+      "sizes": 27,
+      "fontSizes": 17,
       "fonts": 0
     },
     "src/mobile/oracle-reading.css": {

@@ -73,7 +73,7 @@ export default function ArtworkPath({ cardNumber, cardName, piece, imageUrl, pal
             </a>
           </li>
           <li>
-            <Link className="artwork-path__step" to={`/piece/${piece.id}`}>
+            <Link className="artwork-path__step" to={`/atlas?piece=${encodeURIComponent(piece.id)}`}>
               <span className="artwork-path__count" aria-hidden="true">2</span>
               <span className="artwork-path__words"><strong>Find its light on the Atlas</strong><span>Every piece has its place on the globe</span></span>
               <span className="artwork-path__go" aria-hidden="true">→</span>

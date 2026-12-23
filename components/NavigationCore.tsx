@@ -16,6 +16,11 @@ import { useAccount } from '../lib/account/useAccount';
 interface NavItem {
   path: string;
   label: string;
+  /** What is behind the name, in a few words. Shown in the phone menu. */
+  hint: string;
+  /** Pages that live under this item without sharing its path, so the bar
+   *  still shows where you are on them. */
+  also?: string[];
   /** Only render this item when the visitor is signed in. */
   signedInOnly?: boolean;
   /**
@@ -39,12 +44,12 @@ interface NavItem {
 // inline with the other codes rather than as a separate corner control, and
 // only renders when accounts are available.
 export const NAV_ITEMS: NavItem[] = [
-  { path: '/universal-language', label: 'Deck' },
-  { path: '/the-systems', label: 'The Systems' },
-  { path: '/learn', label: 'Learn', external: true },
-  { path: '/atlas', label: 'Atlas' },
-  { path: '/about', label: 'About' },
-  { path: '/account', label: 'Account', accountAware: true },
+  { path: '/universal-language', label: 'Deck', hint: 'Draw a card, or open one of the sixty-four' },
+  { path: '/the-systems', label: 'The Systems', hint: 'I Ching, Gene Keys, Human Design' },
+  { path: '/learn', label: 'Learn', hint: 'What mandalas are and where they come from', external: true },
+  { path: '/atlas', label: 'Atlas', hint: 'The artworks, and where each one lives', also: ['/piece', '/wall', '/family'] },
+  { path: '/about', label: 'About', hint: 'The artist and this project', also: ['/artists', '/light-codes'] },
+  { path: '/account', label: 'Account', hint: 'Your birth chart, saved cards and pieces', also: ['/profile'], accountAware: true },
 ];
 
 /**
@@ -105,6 +110,8 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
   // item matches exactly (/atlas/edit) — otherwise both highlight at once.
   const isNavActive = (itemPath: string) => {
     if (pathname === itemPath) return true;
+    const also = NAV_ITEMS.find((item) => item.path === itemPath)?.also ?? [];
+    if (also.some((path) => pathname === path || pathname.startsWith(path + '/'))) return true;
     if (!pathname.startsWith(itemPath + '/')) return false;
     return !NAV_ITEMS.some(
       (other) => other.path !== itemPath && other.path === pathname,
@@ -422,17 +429,25 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
           id="mobile-nav-menu"
           role="navigation"
           aria-label="Mobile navigation"
-          className="absolute top-full left-0 w-full bg-page-paper border-b border-line py-10 px-6 flex flex-col gap-7 items-center shadow-2xl"
+          className="absolute top-full left-0 w-full max-h-[calc(100svh-var(--nav-height))] overflow-y-auto overscroll-contain bg-page-paper border-b border-line px-6 pt-2 pb-6 flex flex-col shadow-2xl"
         >
           {visibleItems.map((item) => {
-            const itemClass = `text-caption font-label uppercase tracking-[0.2em] font-semibold transition-colors ${
-              isNavActive(item.path) ? 'text-accent' : 'text-wood-800 hover:text-ink'
-            }`;
+            const itemClass = 'group block border-b border-line py-3.5 last:border-b-0 focus-visible:outline-2 focus-visible:outline-bronze-500';
+            // The name, and in a few words what is behind it: a first-time
+            // visitor should not have to open a page to learn what it is.
+            const words = (
+              <>
+                <span className={`block font-display text-card-title leading-tight transition-colors ${
+                  isNavActive(item.path) ? 'text-accent' : 'text-ink group-hover:text-accent'
+                }`}>{item.label}</span>
+                <span className="mt-0.5 block font-reading text-caption text-ink-muted">{item.hint}</span>
+              </>
+            );
             const current = isNavActive(item.path) ? 'page' as const : undefined;
             // Real links, so a long press can open one in a new tab.
             return item.external ? (
               <a key={item.path} href={item.path} className={itemClass} aria-current={current}>
-                {item.label}
+                {words}
               </a>
             ) : (
               <LinkComponent
@@ -442,7 +457,7 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
                 className={itemClass}
                 aria-current={current}
               >
-                {item.label}
+                {words}
               </LinkComponent>
             );
           })}

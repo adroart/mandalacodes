@@ -40,20 +40,20 @@ for(const route of ['/atlas/claim?piece=UL-122:2','/atlas/homecoming?piece=UL-12
     const retired:string[]=[];
     page.on('request',r=>{if(r.url().includes('/api/atlas/'))retired.push(r.url());});
     await page.goto(route);
-    await expect(page.getByText(/handled on the artist site|Collector registration is not open/)).toBeVisible();
+    await expect(page.getByText(/handled on the artist site|Caretaker registration is not open/)).toBeVisible();
     await expect(page.locator('input,textarea')).toHaveCount(0);
     expect(retired).toEqual([]);
-    if(route.includes('UL-122'))await expect(page.getByRole('link',{name:'View this artwork on the artist site'})).toHaveAttribute('href','https://adrianrasmussen.com/creations/UL-122?from=mandalacodes&card=1');
+    if(route.includes('UL-122'))await expect(page.getByRole('link',{name:'See the artwork'})).toHaveAttribute('href','https://adrianrasmussen.com/creations/UL-122?from=mandalacodes&card=1');
   });
 }
 test('generic catalogue design is not an issued certificate; unknown edition stays missing', async ({page})=>{
   await page.goto('/piece/UL-122');
-  await expect(page.getByText(/This page shows the artwork design/)).toBeVisible();
+  await expect(page.getByText(/A physical artwork, made by hand by Adrian Rasmussen/)).toBeVisible();
   await expect(page.getByRole('link',{name:'See the artwork'})).toHaveAttribute('href','https://adrianrasmussen.com/creations/UL-122?from=mandalacodes&card=1');
   await page.route('**/api/atlas', route=>route.fulfill({json:{ok:true,state:{schemaVersion:2,pieces:[],cities:[]}}}));
   await page.goto('/piece/UL-122/999');
   await expect(page.getByText(/not.*record|not.*found|not.*arrived/i).first()).toBeVisible();
-  await expect(page.getByText(/This page shows the artwork design/)).toHaveCount(0);
+  await expect(page.getByText(/A physical artwork, made by hand by Adrian Rasmussen/)).toHaveCount(0);
 });
 
 test('city download failure is explicit and the same query can retry', async ({page})=>{

@@ -37,8 +37,9 @@ test('dream prose appears only inside opened records, with wall search and filte
   await expect(page.getByText(DREAM, { exact: true })).toHaveCount(0);
   await expect(wall.getByRole('button', { name: /Open the record of/ }).first()).toBeVisible();
   await expect(wall.getByRole('button', { name: 'the dreams' })).toHaveCount(0);
-  await expect(wall.getByRole('button', { name: 'Stand near' })).toBeVisible();
-  await expect(wall.getByRole('combobox', { name: /kind/i })).toBeVisible();
+  await expect(wall.getByRole('button', { name: 'Large artworks' })).toBeVisible();
+  // Every piece here is the same kind, so there is no kind to choose between.
+  await expect(wall.getByRole('combobox', { name: /kind/i })).toHaveCount(0);
   await expect(wall.getByRole('combobox', { name: /status/i })).toBeVisible();
   const search = wall.getByRole('searchbox');
   await search.fill('luminous shelter');
@@ -57,9 +58,9 @@ test('globe has no dream hopping or timed hints with lenses flag', async ({ page
   await page.setViewportSize({ width: 1440, height: 900 });
   await openFixture(page, '/atlas?lenses=1&piece=UL-122%3A1');
   await expect(page.getByText(DREAM, { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'open the book' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'see this piece', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'dreams', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'open the book' }).click();
+  await page.getByRole('button', { name: 'see this piece', exact: true }).click();
   await expect(page.getByText(DREAM, { exact: true })).toBeVisible();
   const cardReturn = page.locator('[data-atlas-hud]').getByRole('button', { name: 'return', exact: true });
   await expect(cardReturn).toBeVisible();
