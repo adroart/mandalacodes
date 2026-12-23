@@ -62,6 +62,10 @@ function editionNumberFromLabel(label: unknown): number | undefined {
   return Number.isSafeInteger(edition) && edition > 0 ? edition : undefined;
 }
 
+/** The registry's rehearsal pieces (ZZ-901 and on) are real rows made to test
+ * plates and scans. They are not works, so visitors never see them here. */
+const PRACTICE_ARTWORK = /^ZZ-\d+$/;
+
 /** The facet a work files under on the wall and the registry. */
 function kindFor(series: string | undefined): string {
   if (series === 'Universal Language') return 'sixty-four';
@@ -107,6 +111,7 @@ export function adaptCollectorFieldState(state: unknown): PublicAtlasState | nul
 
   for (const light of lights) {
     if (typeof light.artworkId !== 'string' || !light.artworkId) continue;
+    if (PRACTICE_ARTWORK.test(light.artworkId)) continue;
     const identities = Array.isArray(light.identity) ? light.identity : [];
     const series = typeof light.series === 'string' ? light.series : undefined;
     for (const raw of identities) {

@@ -54,6 +54,14 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
     title: 'Terms · Mandala Codes',
     description: 'Plain terms for using Mandala Codes, the oracle, accounts and the intention wall.',
   },
+  '/make': {
+    title: 'Have a Piece Made · Mandala Codes',
+    description: 'Artwork details and inquiries are handled on the artist site.',
+  },
+  '/atlas/claim': {
+    title: 'Your Physical Piece · Mandala Codes',
+    description: 'Collector registration is not open here yet.',
+  },
   '/light-codes': {
     title: 'Light Codes Artwork · Mandala Codes',
     description: 'Browse the artwork of 68 numbered Light Codes.',

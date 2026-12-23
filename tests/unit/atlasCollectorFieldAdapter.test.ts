@@ -122,6 +122,19 @@ describe('collector-field → PublicAtlasState adapter', () => {
     });
   });
 
+  it('never shows a practice piece from the registry rehearsal', () => {
+    const state = collectorFieldFixture();
+    const adapted = adaptCollectorFieldState({
+      ...state,
+      lights: [...state.lights, {
+        artworkId: 'ZZ-901', title: 'NON-PRODUCTION Practice Plate', series: 'Practice',
+        identity: [{ publicCode: 'AR-PRACTICE', editionLabel: 'Original', status: 'unregistered' }],
+      }],
+    });
+    expect(adapted?.pieces.some((piece) => piece.pieceId === 'ZZ-901')).toBe(false);
+    expect(adapted?.pieces).toEqual(adaptCollectorFieldState(state)?.pieces);
+  });
+
   it('resolves cities from the Mandala manifest and keeps chain tips', () => {
     const state = adaptCollectorFieldState(collectorFieldFixture());
     const cities = state?.cities.filter((c) => c.id !== 'bali-id') ?? [];
