@@ -1,3 +1,14 @@
+---
+title: "Speaking the cards: recording and transcribing on the phone"
+kg:
+  id: mandala:voice
+  type: document
+  status: active
+  audience: private
+  relations:
+    depends_on: ["ar-create:words"]
+---
+
 # Oracle card voice: status
 
 Written 2026-11-12, updated 2026-11-21. The work was merged to main as 4cb740f (pull request 401) on 2026-11-12 and Cloudflare deployed it. Checked against the live site on 2026-11-13: the new pickup route for app recordings answers 401 without a key, and the process endpoint answers a signed-out request with the new `code` and `retryable` fields. CI passed on the merged commit, including the voice lane's first run on the CI runner (scripted speech).
