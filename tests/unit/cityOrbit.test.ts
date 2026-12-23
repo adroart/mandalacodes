@@ -63,7 +63,7 @@ describe('city orbit (ruling G30)', () => {
     expect(crowdLightScale(1)).toBe(1);
     expect(crowdLightScale(5)).toBe(1);
     expect(crowdLightScale(40)).toBeLessThan(1);
-    expect(crowdLightScale(174)).toBeGreaterThan(0.3);
+    expect(crowdLightScale(174)).toBeGreaterThan(0.5);
   });
 });
 

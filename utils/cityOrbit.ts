@@ -28,10 +28,10 @@ export const ORBIT_SPACING = 0.95;
 /** The widest an orbit may reach, in light radii. The city is one point on the
  *  map, so a crowd gathers closer instead of reaching over its neighbours: the
  *  works resting at the Bali studio once spread across Indonesia and Australia. */
-export const ORBIT_MAX_RADIUS = 4.5;
+export const ORBIT_MAX_RADIUS = 6;
 
 /** The smallest a light is drawn in a full crowd, as a share of its own size. */
-const CROWD_MIN_SCALE = 0.35;
+const CROWD_MIN_SCALE = 0.6;
 
 function openRadius(count: number): number {
   return ORBIT_SPACING * Math.sqrt(count - 1 + 0.6) * 1.6;

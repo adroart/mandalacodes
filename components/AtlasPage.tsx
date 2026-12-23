@@ -1218,6 +1218,7 @@ const AtlasPage: React.FC = () => {
                   featuredId={null}
                   onFeaturedScreenPos={undefined}
                   playIntro={playIntro}
+                  hideNumerals={overture === 'running'}
                   onBackgroundClick={closeSelection}
                   // Inscription keeps the world centred (no side card yet); the
                   // full card slides it aside as Phase 2 built.
