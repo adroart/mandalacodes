@@ -1,0 +1,5 @@
+{
+  "project": "mandala",
+  "neighbours": ["art"],
+  "pages": ["docs/*.md"]
+}
