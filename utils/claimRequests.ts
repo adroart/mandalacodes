@@ -157,7 +157,7 @@ export function planClaimRequest(
   } = opts;
 
   if (steward?.clerkUserId === requesterRef) {
-    return { ok: false, error: 'You already steward this piece.' };
+    return { ok: false, error: "You are already this piece's caretaker." };
   }
 
   const openByRef = requests.filter(

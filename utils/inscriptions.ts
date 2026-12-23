@@ -316,10 +316,10 @@ const ORDINAL_WORDS = [
   'sixth', 'seventh', 'eighth', 'ninth', 'tenth',
 ];
 
-/** 1 → 'first steward', 2 → 'second steward', 11 → 'steward 11'. */
+/** 1 → 'first caretaker', 2 → 'second caretaker', 11 → 'caretaker 11'. */
 export function stewardOrdinalLabel(generation: number): string {
   const word = ORDINAL_WORDS[generation - 1];
-  return word ? `${word} steward` : `steward ${generation}`;
+  return word ? `${word} caretaker` : `caretaker ${generation}`;
 }
 
 /**
@@ -333,10 +333,10 @@ export function attributionFor(
   chain: readonly LedgerEvent[],
 ): string {
   if (authorRef && authorRef === viewerRef) return 'you';
-  if (!authorRef) return 'a previous steward';
+  if (!authorRef) return 'a previous caretaker';
   const generations = deriveStewardGenerations(chain);
   const idx = generations.indexOf(authorRef);
-  if (idx === -1) return 'a previous steward';
+  if (idx === -1) return 'a previous caretaker';
   return stewardOrdinalLabel(idx + 1);
 }
 

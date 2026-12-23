@@ -141,7 +141,7 @@ const CityListHUD: React.FC<CityListHUDProps> = ({
 
         {hasEmber && (
           <p className="mt-3 font-reading text-[13px] leading-snug text-bronze-300">
-            Ember means a placed piece awaiting its keeper.
+            Ember means a placed piece awaiting its caretaker.
           </p>
         )}
       </div>

@@ -13,7 +13,6 @@ import LegacyBook from './LegacyBook';
 import StewardRequests from './StewardRequests';
 import ArtworkPlate from './ArtworkPlate';
 import BookLightBand from './BookLightBand';
-import { ordinalLabel } from './PieceSidePanel';
 import AccountLayout from '../account/AccountLayout';
 import AtlasMovedNotice from './AtlasMovedNotice';
 import {
@@ -543,7 +542,7 @@ const StewardEdit: React.FC = () => {
               to="/atlas"
               className="font-label text-label uppercase tracking-[0.18em] font-semibold text-link hover:text-accent focus:outline-2 focus:outline-bronze-700 focus:outline-offset-2 transition-colors"
             >
-              Came to it another way? Request stewardship →
+              Came to it another way? Ask to be its caretaker →
             </Link>
             <Link
               to="/atlas/homecoming"
@@ -705,7 +704,7 @@ const StewardEdit: React.FC = () => {
                 {publicOrdinal}
               </p>
               <p className="font-display text-base text-ink-muted mt-2">
-                the {ordinalLabel(publicOrdinal)} light
+                Light {publicOrdinal}
               </p>
             </div>
           )}
@@ -849,7 +848,7 @@ const StewardEdit: React.FC = () => {
           {/* Chart presence — the constellation of keepers, under Let it shine */}
           <div className="mt-8 pt-8 border-t border-line-faint">
             <span className="block font-label text-label uppercase tracking-[0.2em] text-ink-muted font-semibold mb-2">
-              Join the constellation of keepers
+              Join the constellation of caretakers
             </span>
             <p className="font-display text-sm text-stone-600 mb-4">
               Turn this on and your piece joins the kinship constellation; arcs

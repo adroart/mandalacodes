@@ -37,8 +37,8 @@ const placementLine = (placement: CardPlacement | null): string | null => {
     if (placement.status === 'seeking') return 'seeking ground';
     if (placement.status === 'unawakened') {
       return placement.cityLabel
-        ? `at rest in ${placement.cityLabel}, awaiting its keeper`
-        : 'awaiting its keeper';
+        ? `at rest in ${placement.cityLabel}, awaiting its caretaker`
+        : 'awaiting its caretaker';
     }
     return placement.cityLabel ? `rests in ${placement.cityLabel}` : null;
   })();

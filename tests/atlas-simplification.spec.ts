@@ -32,7 +32,7 @@ async function openFixture(page: import('@playwright/test').Page, url = '/atlas'
 test('dream prose appears only inside opened records, with wall search and filters intact', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openFixture(page);
-  const wall = page.getByRole('region', { name: 'The wall' });
+  const wall = page.getByRole('region', { name: 'The artworks' });
   await expect(wall).toBeVisible();
   await expect(page.getByText(DREAM, { exact: true })).toHaveCount(0);
   await expect(wall.getByRole('button', { name: /Open the record of/ }).first()).toBeVisible();
@@ -87,7 +87,7 @@ test('populated phone reading and narrow filter fit', async ({ page }, testInfo)
   const stageHeight = await page.locator('[data-atlas-stage]').evaluate((el) => el.getBoundingClientRect().height);
   expect(stageHeight).toBeLessThanOrEqual(561);
   await page.screenshot({ path: testInfo.outputPath('phone-globe-393.png'), scale: 'css' });
-  const wall = page.getByRole('region', { name: 'The wall' });
+  const wall = page.getByRole('region', { name: 'The artworks' });
   await wall.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath('phone-wall-393.png'), scale: 'css' });
   await wall.getByRole('button', { name: /Open the record of Earth's Breath/ }).getByText("Earth's Breath", { exact: true }).click();

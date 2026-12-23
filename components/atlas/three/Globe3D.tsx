@@ -32,6 +32,7 @@ import * as THREE from 'three';
 import type { KinshipIndex } from '../../../utils/kinship';
 import type { GlobeNode } from '../Globe';
 import GlobeScene from './GlobeScene';
+import { clampZoom, orbitRadius, ZOOM_WHEEL_STEP } from '../../../utils/cityOrbit';
 import {
   CAMERA_NEAR_DIST,
   createRig,
@@ -95,6 +96,8 @@ export interface Globe3DProps {
       overture). False on returning visits and skipped overtures: the lights
       fade in quietly onto the resting sky. Captured once at mount. */
   playIntro?: boolean;
+  /** Keep the city counts out of the way while the arrival words speak. */
+  hideNumerals?: boolean;
   /** A click that lands on no marker while something is selected. */
   onBackgroundClick?: () => void;
   /** Slide the world aside when a piece is held, clearing room for the HUD.
@@ -114,6 +117,12 @@ export interface Globe3DProps {
 
 const EMPTY_PLACED: ReadonlyMap<number, { lat: number; lng: number }> = new Map();
 
+/** How far a city's orbit reaches on screen, in CSS pixels, matching the
+ *  marker shader's light radius. */
+function orbitPx(count: number, camDist: number): number {
+  return orbitRadius(count) * 21 * 0.25 * (4.9 / camDist);
+}
+
 export default function Globe3D({
   nodes,
   selectedId,
@@ -128,6 +137,7 @@ export default function Globe3D({
   featuredId,
   onFeaturedScreenPos,
   playIntro = true,
+  hideNumerals = false,
   onBackgroundClick,
   clearForHud = true,
   focusSeries,
@@ -204,6 +214,9 @@ export default function Globe3D({
   });
   const lastInteraction = useRef(performance.now());
   const hoverRef = useRef(false);
+  // Two fingers on the globe pinch the zoom (ruling G31).
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<number | null>(null);
   const selectedRef = useRef<string | null>(selectedId ?? null);
 
   const engageMandala = useCallback(
@@ -363,8 +376,10 @@ export default function Globe3D({
   /* City-cluster numerals: project every multi-piece city each frame and pin
      its number to the marker. Writes DOM transforms directly (no React state)
      so the label tracks the turning globe without re-rendering. Hidden on the
-     back hemisphere and while the mandala view is engaged (the markers shrink
-     there and fixed-size labels would crowd the weave). */
+     back hemisphere, while the arrival words are on screen, and while the
+     mandala view is engaged (the markers shrink there and fixed-size labels
+     would crowd the weave). The number sits just under the city's orbit, so it
+     never covers the lights it counts. */
   const hasNumerals = useMemo(() => nodes.some((n) => (n.count ?? 1) > 1), [nodes]);
   useEffect(() => {
     if (!hasNumerals) return;
@@ -377,7 +392,7 @@ export default function Globe3D({
       if (inner && wrapper && camera) {
         const r = inner.getBoundingClientRect();
         const w = wrapper.getBoundingClientRect();
-        const hidden = rig.mandala > 0.05;
+        const hidden = hideNumerals || rig.mandala > 0.05;
         for (const n of nodes) {
           if ((n.count ?? 1) <= 1) continue;
           const el = numeralRefs.current.get(n.id);
@@ -386,10 +401,11 @@ export default function Globe3D({
           v.applyAxisAngle(Y_AXIS, -rig.phi);
           v.applyAxisAngle(X_AXIS, rig.theta);
           if (!hidden && v.z > 0.05) {
+            const below = orbitPx(n.count ?? 1, camera.position.distanceTo(v)) + 6;
             v.project(camera);
             const x = (v.x * 0.5 + 0.5) * r.width + (r.left - w.left);
-            const y = (1 - (v.y * 0.5 + 0.5)) * r.height + (r.top - w.top);
-            el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+            const y = (1 - (v.y * 0.5 + 0.5)) * r.height + (r.top - w.top) + below;
+            el.style.transform = `translate(${x}px, ${y}px) translate(-50%, 0)`;
             el.style.opacity = '1';
           } else {
             el.style.opacity = '0';
@@ -400,7 +416,7 @@ export default function Globe3D({
     };
     raf = requestAnimationFrame(update);
     return () => cancelAnimationFrame(raf);
-  }, [hasNumerals, nodes, rig]);
+  }, [hasNumerals, hideNumerals, nodes, rig]);
 
   /* Frameloop gating: stop rendering entirely when scrolled away. */
   useEffect(() => {
@@ -413,6 +429,22 @@ export default function Globe3D({
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  /* ─── Zoom (ruling G31): a trackpad pinch arrives as ctrl+wheel, and a
+     mouse wheel with ctrl or cmd held zooms too. A plain wheel stays the
+     page's scroll, so the page never gets stuck under the globe. React's
+     wheel handler is passive, so this listener is attached by hand. */
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      rig.zoomTarget = clampZoom(rig.zoomTarget - e.deltaY * ZOOM_WHEEL_STEP);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [rig]);
 
   /* ─── Pointer handling: drag-to-rotate + click-to-pick ─────────────────── */
   const pick = useCallback(
@@ -432,11 +464,14 @@ export default function Globe3D({
         v.applyAxisAngle(Y_AXIS, -rig.phi);
         v.applyAxisAngle(X_AXIS, rig.theta);
         if (v.z < 0.05) continue; // back hemisphere (with a little margin)
+        // A city's lights orbit its point: the whole orbit answers the tap.
+        const camDist = Math.max(0.2, camera.position.distanceTo(v));
+        const reach = PICK_THRESHOLD_PX + orbitPx(n.members?.length ?? 1, camDist);
         v.project(camera);
         const px = (v.x * 0.5 + 0.5) * rect.width;
         const py = (1 - (v.y * 0.5 + 0.5)) * rect.height;
         const d = Math.hypot(px - cx, py - cy);
-        if (d < PICK_THRESHOLD_PX && (best === null || d < best.dist)) {
+        if (d < reach && (best === null || d < best.dist)) {
           best = { id: n.id, dist: d };
         }
       }
@@ -514,6 +549,13 @@ export default function Globe3D({
   const onPointerDown = useCallback(
     (e: React.PointerEvent) => {
       noteInteraction();
+      pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.current.size === 2) {
+        const [a, b] = [...pointers.current.values()];
+        pinch.current = Math.hypot(a.x - b.x, a.y - b.y);
+        drag.current.moved = true; // a pinch is never a tap
+        return;
+      }
       drag.current = { x: e.clientX, y: e.clientY, moved: false, active: true };
       rig.paused = true;
       rig.tween = null;
@@ -526,6 +568,18 @@ export default function Globe3D({
     (e: React.PointerEvent) => {
       noteInteraction();
       updateRingHover(e.clientX, e.clientY);
+      if (pointers.current.has(e.pointerId)) {
+        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (pinch.current !== null && pointers.current.size === 2) {
+        const [a, b] = [...pointers.current.values()];
+        const span = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch.current > 0 && span > 0) {
+          rig.zoomTarget = clampZoom(rig.zoomTarget + Math.log(span / pinch.current) * 0.9);
+        }
+        pinch.current = span;
+        return;
+      }
       const d = drag.current;
       if (!d.active) return;
       const dx = e.clientX - d.x;
@@ -534,14 +588,21 @@ export default function Globe3D({
       d.moved = true;
       d.x = e.clientX;
       d.y = e.clientY;
-      rig.phi -= dx * 0.005;
-      rig.theta = Math.max(-1.1, Math.min(1.1, rig.theta + dy * 0.004));
+      // Zoomed in, the surface under the finger moves with it.
+      rig.phi -= dx * 0.005 * rig.turnScale;
+      rig.theta = Math.max(-1.1, Math.min(1.1, rig.theta + dy * 0.004 * rig.turnScale));
     },
     [rig, noteInteraction, updateRingHover],
   );
 
   const onPointerUp = useCallback(
     (e: React.PointerEvent) => {
+      pointers.current.delete(e.pointerId);
+      if (pinch.current !== null) {
+        if (pointers.current.size < 2) pinch.current = null;
+        drag.current.active = false;
+        return;
+      }
       const d = drag.current;
       d.active = false;
       if (!d.moved) {
@@ -564,6 +625,8 @@ export default function Globe3D({
   const onPointerLeave = useCallback(() => {
     hoverRef.current = false;
     drag.current.active = false;
+    pointers.current.clear();
+    pinch.current = null;
     rig.ringHoverTarget = false;
     if (!selectedRef.current && rig.mandalaTarget === 0) rig.paused = false;
   }, [rig]);
@@ -586,6 +649,11 @@ export default function Globe3D({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
+      onPointerCancel={(e) => {
+        pointers.current.delete(e.pointerId);
+        if (pointers.current.size < 2) pinch.current = null;
+        drag.current.active = false;
+      }}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       aria-label="Interactive globe showing where Adrian Rasmussen's artworks are placed in the world."

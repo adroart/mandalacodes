@@ -189,6 +189,12 @@ export interface Rig {
       so an opening flare fires beside a light on the same beat as its marker.
       Empty until the opening is scheduled; empty in reduced motion. */
   ignition: Map<string, number>;
+  /** User zoom (ruling G31): 0 = resting framing, 1 = closest. Eased toward
+      zoomTarget every frame; pinch and ctrl-wheel move the target. */
+  zoom: number;
+  zoomTarget: number;
+  /** How much the idle turn and drag slow at the current zoom (1 at rest). */
+  turnScale: number;
   /** While every light rests in one place (the studio, before the first keeper),
       the idle motion sways around it instead of turning it out of view. */
   home: { phi: number; theta: number } | null;
@@ -222,6 +228,9 @@ export function createRig(lowTier: boolean): Rig {
     ringHoverTarget: false,
     ringHover: 0,
     ignition: new Map(),
+    zoom: 0,
+    zoomTarget: 0,
+    turnScale: 1,
     home: null,
     homeClock: 0,
   };
@@ -253,7 +262,7 @@ export function stepRig(rig: Rig, deltaSeconds: number): void {
     rig.theta += (rig.home.theta - rig.theta) * k;
   } else if (!rig.paused && !rig.reducedMotion) {
     // Reduced motion holds the world still: no idle drift.
-    rig.phi += ROTATION_SPEED * deltaSeconds;
+    rig.phi += ROTATION_SPEED * rig.turnScale * deltaSeconds;
   }
   // Outside a travel tween the dolly eases home.
   if (!tween || !tween.dollyAmp) {
@@ -268,6 +277,11 @@ export function stepRig(rig: Rig, deltaSeconds: number): void {
   const k = 1 - Math.exp(-Math.max(0, deltaSeconds) * 2);
   rig.mandala += (want - rig.mandala) * k;
   if (Math.abs(rig.mandala - want) < 0.002) rig.mandala = want;
+
+  // User zoom eases after its target the same way, a little quicker.
+  const zk = 1 - Math.exp(-Math.max(0, deltaSeconds) * 6);
+  rig.zoom += (rig.zoomTarget - rig.zoom) * zk;
+  if (Math.abs(rig.zoom - rig.zoomTarget) < 0.001) rig.zoom = rig.zoomTarget;
 
   // Ring hover: the same bounded-exponential ease, snappier so the
   // brighten-on-pointer-over affordance feels responsive.

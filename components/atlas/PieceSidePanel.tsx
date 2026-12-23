@@ -50,21 +50,6 @@ function formatPlacedYear(iso?: string): string | null {
   return String(d.getUTCFullYear());
 }
 
-/** Ordinal word for the Founding Lights number: 1 → "1st", 2 → "2nd", … */
-export function ordinalLabel(n: number): string {
-  const mod100 = n % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
-  switch (n % 10) {
-    case 1:
-      return `${n}st`;
-    case 2:
-      return `${n}nd`;
-    case 3:
-      return `${n}rd`;
-    default:
-      return `${n}th`;
-  }
-}
 
 const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
   piece,
@@ -92,8 +77,8 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
     ? 'seeking ground'
     : isUnawakened
     ? piece.cityLabel
-      ? `at rest in ${piece.cityLabel}, awaiting its keeper`
-      : 'awaiting its keeper'
+      ? `at rest in ${piece.cityLabel}, awaiting its caretaker`
+      : 'awaiting its caretaker'
     : piece.cityLabel
     ? `placed in ${piece.cityLabel}`
     : 'placed';
@@ -154,10 +139,10 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
             Founding light
           </p>
           <p className="font-reading text-lg text-ink leading-snug">
-            The {ordinalLabel(piece.claimOrdinal)} light
+            Light {piece.claimOrdinal}
           </p>
           <p className="font-reading text-sm text-ink-muted leading-snug mt-1">
-            A founding light marks the order in which a piece was claimed by its keeper.
+            A founding light marks the order in which a piece was claimed by its caretaker.
           </p>
         </div>
       )}

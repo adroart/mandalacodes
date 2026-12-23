@@ -84,7 +84,7 @@ const RequestStewardship: React.FC<{
   if (sent) {
     return (
       <p className="font-reading text-base text-stone-700 tracking-[0.01em] mt-4 leading-[1.6]">
-        Your request is in. The piece's current keeper, or Adrian, will
+        Your request is in. The piece's current caretaker, or Adrian, will
         review it, and the book opens to you once they approve.
       </p>
     );
@@ -112,7 +112,7 @@ const RequestStewardship: React.FC<{
               type="button"
               className="font-label text-label uppercase tracking-[0.18em] font-semibold text-link hover:text-accent transition-colors"
             >
-              Sign in to request stewardship →
+              Sign in to ask to be its caretaker →
             </button>
           </SignInTrigger>
         </p>
@@ -130,7 +130,7 @@ const RequestStewardship: React.FC<{
               onClick={() => setOpen(true)}
               className="font-label text-label uppercase tracking-[0.18em] font-semibold text-link hover:text-accent transition-colors"
             >
-              Request stewardship →
+              Ask to be its caretaker →
             </button>
           </p>
         ) : (

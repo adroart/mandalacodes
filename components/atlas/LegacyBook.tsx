@@ -92,7 +92,7 @@ const eventLabel = (e: LedgerEvent): string | null => {
     case 'created':
       return 'Created';
     case 'claimed':
-      return 'Claimed — the piece found its steward';
+      return 'Claimed, the piece found its caretaker';
     case 'placed': {
       const p = placeLabel(e.cityId);
       return p ? `Placed in ${p}` : 'Placed';
@@ -102,7 +102,7 @@ const eventLabel = (e: LedgerEvent): string | null => {
       return p ? `Moved to ${p}` : 'Moved';
     }
     case 'transferred':
-      return 'Passed on to a new steward';
+      return 'Passed on to a new caretaker';
     case 'retired':
       return 'Retired';
     default:
