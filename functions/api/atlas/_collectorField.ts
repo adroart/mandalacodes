@@ -1,6 +1,7 @@
 import type { CityCentroid, PublicAtlasState } from '../../../types';
 import { parsePieceLight } from '../../../lib/atlas/pieceLight';
 import { CITIES_BY_ID, STUDIO_CITY_ID } from '../../../data/cities';
+import { GRID_MAX_SIZE, GRID_MIN_SIZE } from '../../../utils/gridLight';
 
 /* Adrian-Website's canonical /api/atlas speaks the collector-field shape
  * (schemaVersion 3): artworks as `lights`, each carrying per-edition
@@ -10,7 +11,7 @@ import { CITIES_BY_ID, STUDIO_CITY_ID } from '../../../data/cities';
  * canonical record stays canonical and Mandala's presentation stays intact.
  *
  * Registered identities cross the seam as lights. Every other identity is a
- * work no keeper has registered yet: it crosses as an ember resting with the
+ * work no caretaker has registered yet: it crosses as an ember resting with the
  * others at the studio in Bali (Adrian, 2026-12-02: "if they're at the art
  * studio in Bali stacked up together, they should begin there"). An ember
  * carries the work's public identity only, never a holder, a sale or a dream. */
@@ -31,6 +32,8 @@ interface CollectorFieldIdentity {
   ordinal?: unknown;
   city?: CollectorFieldCity | null;
   light?: unknown;
+  markerSize?: unknown;
+  brightness?: unknown;
 }
 
 interface CollectorFieldLight {
@@ -92,6 +95,20 @@ function centroidFor(city: CollectorFieldCity): CityCentroid | null {
   };
 }
 
+/* The feed's size and glow for a light (Adrian's rulings G1 and G2): carried
+ * only when they are sane numbers, so readers fall back to the neutral values
+ * otherwise. Never recomputed here. */
+function gridFields(identity: CollectorFieldIdentity): { markerSize?: number; brightness?: number } {
+  const out: { markerSize?: number; brightness?: number } = {};
+  const size = identity.markerSize;
+  if (typeof size === 'number' && Number.isFinite(size) && size >= GRID_MIN_SIZE && size <= GRID_MAX_SIZE) {
+    out.markerSize = size;
+  }
+  const glow = identity.brightness;
+  if (typeof glow === 'number' && Number.isFinite(glow) && glow > 0 && glow <= 1) out.brightness = glow;
+  return out;
+}
+
 /**
  * Project a collector-field state into PublicAtlasState. Returns null when
  * the input does not carry a readable lights array — never a partial guess.
@@ -143,6 +160,7 @@ export function adaptCollectorFieldState(state: unknown): PublicAtlasState | nul
           status: 'unawakened',
           atStudio: true,
           ...(pieceLight ? { light: pieceLight } : {}),
+          ...gridFields(identity),
           kind: kindFor(series),
           pieceType: series === 'Universal Language' ? 'mandala' : 'other',
         });
@@ -169,6 +187,7 @@ export function adaptCollectorFieldState(state: unknown): PublicAtlasState | nul
         pieceType: series === 'Universal Language' ? 'mandala' : 'other',
         ...(ordinal !== undefined ? { claimOrdinal: ordinal } : {}),
         ...(pieceLight ? { light: pieceLight } : {}),
+        ...gridFields(identity),
       });
       const tipKey = `${light.artworkId}:${editionNumber ?? 0}`;
       /* Two edition-less identities of one artwork both key to `:0`. First

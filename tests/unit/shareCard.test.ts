@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildShareCardElement,
-  ordinal,
   type CardNode,
 } from '../../utils/atlas/shareCard';
 
@@ -49,7 +48,7 @@ describe('share card composition', () => {
       buildShareCardElement({ ...BASE, dream: '   ', claimOrdinal: 1 }),
     ).join('\n');
     // The founding-light line is still there, but no dream block.
-    expect(text).toContain('the 1st light');
+    expect(text).toContain('Light 1');
   });
 
   it('shows a PUBLIC dream when one is provided', () => {
@@ -64,12 +63,12 @@ describe('share card composition', () => {
     const claimed = collectText(
       buildShareCardElement({ ...BASE, dream: null, claimOrdinal: 3 }),
     ).join('\n');
-    expect(claimed).toContain('the 3rd light · alive in Denpasar, Indonesia');
+    expect(claimed).toContain('Light 3 · alive in Denpasar, Indonesia');
 
     const seeking = collectText(
       buildShareCardElement({ ...BASE, dream: null, claimOrdinal: null }),
     ).join('\n');
-    expect(seeking).not.toMatch(/light · alive/);
+    expect(seeking).not.toMatch(/Light \d+ · alive/);
     // The seeking card still names the work and carries the seal placeholder.
     expect(seeking).toContain("Earth's Breath");
     expect(seeking).toContain('·');
@@ -84,15 +83,5 @@ describe('share card composition', () => {
     for (const banned of ['claim', 'buy', 'shop', 'begin →', 'mandalacodes', 'sign in', 'visit']) {
       expect(text).not.toContain(banned);
     }
-  });
-
-  it('ordinal() words match the certificate', () => {
-    expect(ordinal(1)).toBe('1st');
-    expect(ordinal(2)).toBe('2nd');
-    expect(ordinal(3)).toBe('3rd');
-    expect(ordinal(11)).toBe('11th');
-    expect(ordinal(12)).toBe('12th');
-    expect(ordinal(21)).toBe('21st');
-    expect(ordinal(100)).toBe('100th');
   });
 });

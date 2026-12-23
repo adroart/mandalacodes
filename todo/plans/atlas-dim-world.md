@@ -60,16 +60,22 @@ dim embers everywhere, lit dreams glowing among them, and understands without a 
   `unawakened` at its known city. Seeking pieces keep current behavior.
   DESIGN RULING NEEDED FROM ADRIAN: hearth city (see Needs-you).
 - Widen the GlobeNode boundary: attach `sizeBand`, `category`, `series`, and (when
-  present) `price` to each node in `AtlasPage.tsx:375-416`. Data is already in scope
+  present) `price` to each node in `AtlasPage.tsx:375-416`. (Superseded 16 December 2026:
+  nodes carry the feed's `markerSize` and `glow` instead; no price reaches a node.) Data is already in scope
   there; this is plumbing only.
 
 ### 1b. The ember and the light (Opus, shader work; Fable reviews live)
 - Honor the ember: `unawakened` and hearth pieces get low-alpha warm ember treatment
   (values exist in `Globe.tsx:91` from the cobe era), slow breathe, no flare.
-- Potency: new `aBright` attribute multiplied into `gl_PointSize` and the energy term.
+- **Superseded 16 December 2026** by Adrian's rulings G1 and G2 (art site repo,
+  `todo/plans/rulings.md`): size band and price set the dot's SIZE, never its brightness,
+  and the glow is the caretaker's feeding (the dream placed, the dream shared, the yearly
+  rituals), read from the feed's `markerSize` and `brightness`. Built in
+  `utils/gridLight.ts` and `components/atlas/three/Markers.tsx`. The old text follows.
+- ~~Potency: new `aBright` attribute multiplied into `gl_PointSize` and the energy term.
   Feed from size band now, price when the data arrives. It must read as a greater fire,
   never a price label: continuous scale, warm hue shift (deep ember toward bright
-  gold-white), no legend that mentions cost.
+  gold-white), no legend that mentions cost.~~
 - Art-type symbols: new `aType` attribute branching the point sprite SDF in `FRAG`
   (`Markers.tsx:82-95`). Start with two glyphs (mandala, other), extend as the non-UL
   catalog lands. Series hue can ride `seriesColor.ts`, subtle, never louder than status.

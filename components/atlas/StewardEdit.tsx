@@ -13,7 +13,6 @@ import LegacyBook from './LegacyBook';
 import StewardRequests from './StewardRequests';
 import ArtworkPlate from './ArtworkPlate';
 import BookLightBand from './BookLightBand';
-import { ordinalLabel } from './PieceSidePanel';
 import AccountLayout from '../account/AccountLayout';
 import AtlasMovedNotice from './AtlasMovedNotice';
 import {
@@ -705,7 +704,7 @@ const StewardEdit: React.FC = () => {
                 {publicOrdinal}
               </p>
               <p className="font-display text-base text-ink-muted mt-2">
-                the {ordinalLabel(publicOrdinal)} light
+                Light {publicOrdinal}
               </p>
             </div>
           )}

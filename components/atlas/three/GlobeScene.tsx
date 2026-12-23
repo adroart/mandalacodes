@@ -8,6 +8,7 @@
  * The quiet kinship arcs stay always-on — they are the connective tissue.
  */
 
+import { zoomTurnScale, zoomedDistance } from '../../../utils/cityOrbit';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
@@ -147,7 +148,11 @@ export default function GlobeScene({
       : Math.max(CAMERA_NEAR_DIST, sphereFit);
 
     const e = easeInOutCubic(rig.mandala);
-    const dist = nearDist + (Math.max(farDist, nearDist) - nearDist) * e + rig.travelDolly;
+    // User zoom (G31) brings the resting view closer; the mandala view
+    // hands the zoom back so its whole ring still fits.
+    const restDist = zoomedDistance(nearDist, rig.zoom * (1 - e));
+    rig.turnScale = zoomTurnScale(nearDist, restDist);
+    const dist = restDist + (Math.max(farDist, nearDist) - nearDist) * e + rig.travelDolly;
     camera.position.z = dist;
 
     // Lift the earth clear of the words. The stage's lower band carries the

@@ -66,23 +66,6 @@ const C = {
   plateText: '#e0d8c6', // --color-paper-200, fallback plate title
 } as const;
 
-/** Ordinal word for the founding-light number: 1 -> "1st", 2 -> "2nd". Mirrors
- *  `ordinalLabel` in components/atlas/PieceSidePanel.tsx, kept local so this
- *  pure module pulls in no component code. */
-export function ordinal(n: number): string {
-  const mod100 = n % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
-  switch (n % 10) {
-    case 1:
-      return `${n}st`;
-    case 2:
-      return `${n}nd`;
-    case 3:
-      return `${n}rd`;
-    default:
-      return `${n}th`;
-  }
-}
 
 export interface ShareCardInput {
   /** Clean title, e.g. "Earth's Breath". */
@@ -307,7 +290,7 @@ export function buildShareCardElement(input: ShareCardInput): CardNode {
   // The founding-light line, only when claimed (the ordinal is the prize).
   if (claimed) {
     const line =
-      `the ${ordinal(input.claimOrdinal as number)} light` +
+      `Light ${input.claimOrdinal as number}` +
       (cityLabel ? ` · alive in ${cityLabel}` : '');
     textChildren.push(
       h(

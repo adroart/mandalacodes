@@ -68,7 +68,10 @@ clustered.
   group visible nodes by `cityId` into `{ cityId, lat, lng, count, memberKeys[],
   anyYours, statusMix }`. Pass clusters to `Globe3D` as the rendered layer; keep the
   per-piece nodes available for selection math once a city is opened.
-- Marker visual: scale `aSize` and brightness with count in `Markers.tsx`. The count
+- Marker visual: scale `aSize` and brightness with count in `Markers.tsx`. (Superseded
+  16 December 2026 by Adrian's rulings G2 and G3, art site `todo/plans/rulings.md`: the
+  count grows the cluster's SIZE only; its brightness is the warmest light in it, never a
+  count multiplier. Nobody is behind.) The count
   numeral cannot live in the point sprite shader cheaply; render numbers as a projected
   HTML overlay, reusing the exact projection pattern of the leader-line effect in
   `Globe3D.tsx` (lines 223 to 250: `latLngToVec3`, apply the two rig rotations, project
