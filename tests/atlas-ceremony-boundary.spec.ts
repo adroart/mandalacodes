@@ -30,7 +30,7 @@ async function assertFourStandardChecks(page: import('@playwright/test').Page, c
 /* The one calm sentence and one working door, and nothing a collector should
  * never see: the raw code, a retry control, or the word "error". */
 async function assertHonestBoundary(page: import('@playwright/test').Page) {
-  await expect(page.getByText('Caretaker registration is not open yet', { exact: false })).toBeVisible();
+  await expect(page.getByText('Keeper registration is not open yet', { exact: false })).toBeVisible();
 
   // The door leads to the artwork, never to the artist site's Atlas page,
   // which before registration opens only points back here.

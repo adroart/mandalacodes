@@ -77,8 +77,8 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
     ? 'seeking ground'
     : isUnawakened
     ? piece.cityLabel
-      ? `at rest in ${piece.cityLabel}, awaiting its caretaker`
-      : 'awaiting its caretaker'
+      ? `at rest in ${piece.cityLabel}, awaiting its keeper`
+      : 'awaiting its keeper'
     : piece.cityLabel
     ? `placed in ${piece.cityLabel}`
     : 'placed';
@@ -142,7 +142,7 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
             Light {piece.claimOrdinal}
           </p>
           <p className="font-reading text-sm text-ink-muted leading-snug mt-1">
-            A founding light marks the order in which a piece was claimed by its caretaker.
+            A founding light marks the order in which a piece was claimed by its keeper.
           </p>
         </div>
       )}

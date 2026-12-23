@@ -360,7 +360,7 @@ const PhysicalPiecePage: React.FC = () => {
     : null;
 
   /* One door out of this page: the artwork on the artist's site, where a
-     finished piece or one like it is arranged. While caretaker registration is
+     finished piece or one like it is arranged. While keeper registration is
      closed the page says so once and never offers a button that leads there. */
   const artHref = catalog?.status === 'available' && catalog.acquireUrl
     ? catalog.acquireUrl
@@ -477,7 +477,7 @@ const PhysicalPiecePage: React.FC = () => {
               <div className="mx-auto max-w-md border-y border-line-strong py-5">
                 <p className="font-display text-card-title sm:text-[1.75rem] text-wood-800 leading-[1.3]">
                   {piece.status === 'unawakened'
-                    ? 'This piece is waiting for its caretaker.'
+                    ? 'This piece is waiting for its keeper.'
                     : 'This design is waiting to be made: your size, your palette, cut layer by layer.'}
                 </p>
                 <a href={artHref} className="btn btn-primary mt-4">See the artwork</a>
@@ -564,11 +564,11 @@ const PhysicalPiecePage: React.FC = () => {
                 className="font-display text-body text-ink leading-none pb-2"
                 style={{ fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}
               >
-                {claimed ? (piece.signedBy?.name ?? 'Its first caretaker') : ' '}
+                {claimed ? (piece.signedBy?.name ?? 'Its first keeper') : ' '}
               </p>
               <Rule />
               <p className={`${LABEL} mt-2`}>
-                {claimed ? 'Caretaker' : 'Awaiting its caretaker'}
+                {claimed ? 'Keeper' : 'Awaiting its keeper'}
               </p>
             </div>
           </div>
@@ -650,7 +650,7 @@ const PhysicalPiecePage: React.FC = () => {
         <section className="mt-10 sm:mt-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8 text-center">
             {[
-              { lead: 'Public record', body: 'What its caretaker has chosen to share.' },
+              { lead: 'Public record', body: 'What its keeper has chosen to share.' },
               { lead: 'Physical identity', body: "Its full record is kept on the artist's site." },
             ].map((item) => (
               <div key={item.lead} className="border-t border-line-strong pt-4">
@@ -832,7 +832,7 @@ const PhysicalPiecePage: React.FC = () => {
                       style={{ transform: 'translateX(-4px)' }}
                     />
                     <span className="font-reading text-body text-ink-faint leading-snug">
-                      A caretaker writes one dream into it
+                      A keeper writes one dream into it
                     </span>
                   </li>
                   <li className="relative pl-6">
@@ -875,7 +875,7 @@ const PhysicalPiecePage: React.FC = () => {
           <div className="mt-14 border border-line bg-band/60 p-6 text-center sm:mt-16 sm:p-7">
             <a href={artHref} className="btn btn-primary">See the artwork</a>
             <p className="mt-4 font-reading text-body leading-[1.6] text-ink-muted">
-              Already hold this piece? Caretaker registration is not open yet.
+              Already hold this piece? Keeper registration is not open yet.
             </p>
           </div>
         </div>

@@ -19,7 +19,7 @@ export default function CollectorBoundaryPage() {
       {piece && <p className="font-reading text-xl mt-4">{piece.title.replace(/\s*-\s*\d+\s*$/, '')}{identity?.[2] ? ` · Edition ${identity[2]}` : ''}</p>}
       <p className="font-reading text-lg leading-relaxed mt-6">{making
         ? 'Artwork details and inquiries are handled on the artist site.'
-        : 'Caretaker registration is not open yet. Until it is, you can see the artwork, find its light on the Atlas, or read its card.'}</p>
+        : 'Keeper registration is not open yet. Until it is, you can see the artwork, find its light on the Atlas, or read its card.'}</p>
       {/* Never the artist site's Atlas page from here: before registration
           opens it only points back to this site, and the two made a circle. */}
       <a className="btn btn-primary mt-7" href={piece ? artDesignHref(piece.id, piece.cardNumber) : `${ART_ORIGIN}/creations`}>

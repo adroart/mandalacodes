@@ -40,7 +40,7 @@ for(const route of ['/atlas/claim?piece=UL-122:2','/atlas/homecoming?piece=UL-12
     const retired:string[]=[];
     page.on('request',r=>{if(r.url().includes('/api/atlas/'))retired.push(r.url());});
     await page.goto(route);
-    await expect(page.getByText(/handled on the artist site|Caretaker registration is not open/)).toBeVisible();
+    await expect(page.getByText(/handled on the artist site|Keeper registration is not open/)).toBeVisible();
     await expect(page.locator('input,textarea')).toHaveCount(0);
     expect(retired).toEqual([]);
     if(route.includes('UL-122'))await expect(page.getByRole('link',{name:'See the artwork'})).toHaveAttribute('href','https://adrianrasmussen.com/creations/UL-122?from=mandalacodes&card=1');

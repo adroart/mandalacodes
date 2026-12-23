@@ -1,6 +1,6 @@
 /* Adrian's rulings for the shared Resonant Grid (art site repo,
  * todo/plans/rulings.md G1 to G3): the dot's SIZE is the piece (its physical
- * size and catalogue price); its GLOW is the caretaker's feeding; nobody is
+ * size and catalogue price); its GLOW is the keeper's feeding; nobody is
  * behind. These tests hold the globe to that. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -20,7 +20,7 @@ import { adaptCollectorFieldState } from '../../functions/api/atlas/_collectorFi
 const BANDS = [undefined, 'small', 'medium', 'large'] as const;
 const PRICES = [undefined, 120, 900, 5000, 48000];
 
-describe('glow is the caretaker feeding, never size or price', () => {
+describe('glow is the keeper feeding, never size or price', () => {
   it('brightness does not change with size band, price or marker size', () => {
     for (const glow of [undefined, 0.6, 0.83, 0.94, 1]) {
       const energies = new Set<number>();

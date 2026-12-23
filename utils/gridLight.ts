@@ -7,7 +7,7 @@
  *   determines the size of the dot." Its physical size and its public
  *   catalogue price, folded into one continuous scale. Never what anyone paid.
  *
- *   GLOW is the caretaker's feeding: "The brightness of the glow is determined
+ *   GLOW is the keeper's feeding: "The brightness of the glow is determined
  *   by how much someone interacts with the piece. And feeds it." The dream
  *   placed, the dream shared, each yearly ritual.
  *
@@ -96,7 +96,7 @@ export function markerScale(node: { markerSize?: number; count?: number }): numb
 
 /** The shader energy for a node on the globe. A piece without a feed glow
  *  rests at the glow for its state; the visitor's birth place and a seeking
- *  marker are not pieces with a caretaker and sit at the neutral 1. Reads
+ *  marker are not pieces with a keeper and sit at the neutral 1. Reads
  *  only the glow and the state: never the size band, the marker size or any
  *  price. */
 export function markerEnergy(node: { status: string; glow?: number }): number {

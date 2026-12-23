@@ -62,14 +62,14 @@ export interface GlobeNode {
   // price, as the art site's feed computes it (0.8 to 1.6, neutral 1). Never
   // what anyone paid. Adrian's ruling G1, art site todo/plans/rulings.md.
   markerSize?: number;
-  // The dot's GLOW is the caretaker's feeding (the dream placed, the dream
+  // The dot's GLOW is the keeper's feeding (the dream placed, the dream
   // shared, the yearly rituals), as the feed gives it: 0.24 for an ember,
   // 0.6 to 1 for a registered light. Continuous, never a tier. Ruling G2.
   glow?: number;
   // Archive category (medium / theme). Passed through for future lensing; the
   // renderer does not read it yet.
   category?: string;
-  // The public dream this lit light carries, when its caretaker shares one. Feeds
+  // The public dream this lit light carries, when its keeper shares one. Feeds
   // the "dreams write the sky" overlay (opening flares + the resting sky). Only
   // set on lit ('placed') pieces; sealed/absent dreams are never present here.
   intention?: string;

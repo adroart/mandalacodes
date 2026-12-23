@@ -591,7 +591,7 @@ const AtlasPage: React.FC = () => {
   const globeNodes: GlobeNode[] = useMemo(() => {
     const visible = seriesFiltered.filter((p) => {
       if (status === 'seeking') return false; // seeking-only filter hides globe markers
-      if (status === 'placed' && p.status !== 'placed') return false; // "with a caretaker" means it
+      if (status === 'placed' && p.status !== 'placed') return false; // "with a keeper" means it
       // Both lit ('placed') and sold-but-unclaimed ('unawakened') pieces have
       // a city and belong on the globe; only the truly unplaced are hidden.
       if (p.status !== 'placed' && p.status !== 'unawakened') return false;
@@ -615,7 +615,7 @@ const AtlasPage: React.FC = () => {
         ordinal: p.claimOrdinal,
         // Size and glow come from the art site's feed (Adrian's rulings G1, G2):
         // the dot's size is the piece (its physical size and catalogue price),
-        // its glow is the caretaker's feeding. An older feed without them
+        // its glow is the keeper's feeding. An older feed without them
         // falls back to the neutral size and the resting glow.
         markerSize: gridMarkerSize(p.markerSize),
         glow: gridGlow(p.brightness, p.status === 'placed'),
@@ -1355,7 +1355,7 @@ const AtlasPage: React.FC = () => {
                       <>
                         {atStudioCount} {atStudioCount === 1 ? 'piece' : 'pieces'}
                         <span className="ml-2 normal-case tracking-normal text-caption text-ink-faint">
-                          each waiting for its caretaker
+                          each waiting for its keeper
                         </span>
                       </>
                     ) : (

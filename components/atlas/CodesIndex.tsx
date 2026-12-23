@@ -78,11 +78,11 @@ interface CodeRow {
 function tally(row: CodeRow): string {
   if (row.pieces.length === 0) return 'no public placements';
   const parts: string[] = [];
-  if (row.placed > 0) parts.push(`${row.placed} with a caretaker`);
+  if (row.placed > 0) parts.push(`${row.placed} with a keeper`);
   if (row.seeking > 0) parts.push(`${row.seeking} seeking ground`);
   if (row.unawakened > 0)
     parts.push(row.pieces.some((p) => p.status === 'unawakened' && !p.atStudio)
-      ? `${row.unawakened} waiting for a caretaker`
+      ? `${row.unawakened} waiting for a keeper`
       : 'in Bali, available');
   return parts.join(', ');
 }
