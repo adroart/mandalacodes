@@ -245,12 +245,15 @@ export default function Globe3D({
     if (!mandala) engageMandala(false);
   }, [mandala, engageMandala]);
 
-  /* Idle watcher: engages the Mandala View after stillness. */
+  /* Idle watcher: engages the Mandala View after stillness. Never on a phone:
+     the stage is shared with the words there, and the pull-back would slide the
+     globe down behind them and hide the city counts. */
   useEffect(() => {
     const id = window.setInterval(() => {
       if (mandala) return; // already engaged manually
       if (selectedRef.current) return;
       if (document.hidden || !inView) return;
+      if ((wrapperRef.current?.clientWidth ?? 0) < 768) return;
       if (performance.now() - lastInteraction.current > IDLE_MANDALA_MS) {
         engageMandala(true);
       }
