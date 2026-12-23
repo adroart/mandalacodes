@@ -28,6 +28,7 @@ import KinshipLayer from './atlas/KinshipLayer';
 import { useIdleFade } from './atlas/useIdleFade';
 import { seriesColor } from './atlas/seriesColor';
 import PieceHUD from './atlas/PieceHUD';
+import RecordViews from './atlas/RecordViews';
 import CityListHUD, { type CityMember } from './atlas/CityListHUD';
 import PhoneHudSheet from './atlas/PhoneHudSheet';
 import AtlasOverture from './atlas/AtlasOverture';
@@ -486,6 +487,11 @@ const AtlasPage: React.FC = () => {
     [seriesFiltered],
   );
 
+  const waitingCount = useMemo(
+    () => seriesFiltered.filter((p) => p.status === 'unawakened').length,
+    [seriesFiltered],
+  );
+
   /* Low-density framing: this is Adrian's body of work, not a constellation
      of strangers. A "light" is a claimed piece (carries an ordinal); the
      collective framing earns its place as density grows. */
@@ -521,7 +527,9 @@ const AtlasPage: React.FC = () => {
     if (state.kind !== 'ready' || overture !== 'pending') return;
     if (typeof window === 'undefined') return;
     const supported = use3D && !USE_GL_GLOBE;
-    if (!supported) {
+    // Someone sent here for one piece ("Find its light on the Atlas") meets that
+    // piece, not the vision over the top of it. The vision keeps for next time.
+    if (!supported || searchParams.get('piece')) {
       setOverture('done');
       setOvertureRevealed(true);
       setPlayIntro(false);
@@ -559,6 +567,7 @@ const AtlasPage: React.FC = () => {
       setOvertureRevealed(false);
       setPlayIntro(true);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.kind, overture, use3D, reduced]);
 
   /* The vision, on demand: a quiet standing `the vision` link (below) replays
@@ -582,6 +591,7 @@ const AtlasPage: React.FC = () => {
   const globeNodes: GlobeNode[] = useMemo(() => {
     const visible = seriesFiltered.filter((p) => {
       if (status === 'seeking') return false; // seeking-only filter hides globe markers
+      if (status === 'placed' && p.status !== 'placed') return false; // "with a caretaker" means it
       // Both lit ('placed') and sold-but-unclaimed ('unawakened') pieces have
       // a city and belong on the globe; only the truly unplaced are hidden.
       if (p.status !== 'placed' && p.status !== 'unawakened') return false;
@@ -888,6 +898,15 @@ const AtlasPage: React.FC = () => {
     );
   };
 
+  /* Arriving with a reading already chosen (from the registry's switch) lands
+     on the record itself, not on the globe above it. Once, on arrival. */
+  const arrivedForRecord = useRef(!!searchParams.get('view') && !searchParams.get('piece'));
+  useEffect(() => {
+    if (state.kind !== 'ready' || !arrivedForRecord.current) return;
+    arrivedForRecord.current = false;
+    document.getElementById('record')?.scrollIntoView({ block: 'start' });
+  }, [state.kind]);
+
   /* Selecting a piece from the index re-selects it on the globe above and
      brings the globe back into view (the index lives below the fold). */
   const selectPieceOnGlobe = (pieceId: string, editionNumber?: number) => {
@@ -1122,11 +1141,21 @@ const AtlasPage: React.FC = () => {
     !!selectedKey &&
     selectedKey !== BIRTH_KEY &&
     !!selectedPiece;
+  /* On a phone the piece opens over the whole screen (PhoneHudSheet), so
+     someone who followed "Find its light on the Atlas" never saw the light.
+     On arrival, and only then, the globe holds for a moment with the light on
+     it before the piece opens. A tap on a light still opens at once. */
+  const [showingLight, setShowingLight] = useState(() => !!searchParams.get('piece'));
+  useEffect(() => {
+    if (!showingLight || state.kind !== 'ready') return undefined;
+    const timer = window.setTimeout(() => setShowingLight(false), isPhone && use3D ? 2200 : 0);
+    return () => window.clearTimeout(timer);
+  }, [showingLight, state.kind, isPhone, use3D]);
   /* The phone selection half-sheet is up (a real piece or city, not the
      birth-place one-liner). While it is, the sheet header carries `return`, so
      the bottom control cluster hides its copy and rests quieter (law 6). */
   const phoneSheetOpen =
-    isPhone && ((selectedKey != null && selectedKey !== BIRTH_KEY) || selectedCity != null);
+    isPhone && !showingLight && ((selectedKey != null && selectedKey !== BIRTH_KEY) || selectedCity != null);
   /* Write the inscription on the side away from the light: when the light sits
      on the right hemisphere, write on the left. */
   const inscriptionAwayLeft = markerRightHalf;
@@ -1443,6 +1472,7 @@ const AtlasPage: React.FC = () => {
                   onStatusChange={setStatus}
                   placedCount={placedCount}
                   seekingCount={seekingCount}
+                  waitingCount={waitingCount}
                   threadsShown={kinshipIndex?.pairs.length}
                   threadsTotal={kinshipIndex?.totalPairs}
                 />
@@ -1523,10 +1553,10 @@ const AtlasPage: React.FC = () => {
           {/* Desktop selection names the piece and opens its full card. */}
           {showInscription && selectedPiece && (
             <SelectionInscription
-              title={selectedPiece.title}
+              title={selectedPiece.title.replace(/\s*-\s*\d+\s*$/, '')}
               // Place, ordinal, and code identify the selected piece.
               standing={[
-                selectedCityName ? `alive in ${selectedCityName}` : null,
+                selectedCityName ? `${selectedPiece.status === 'unawakened' ? 'resting in' : 'alive in'} ${selectedCityName}` : null,
                 typeof selectedPiece.claimOrdinal === 'number'
                   ? `Light ${selectedPiece.claimOrdinal}`
                   : null,
@@ -1581,6 +1611,7 @@ const AtlasPage: React.FC = () => {
               // with a close button (Adrian, 2026-07-26). See PhoneHudSheet for
               // why it is no longer a half-sheet riding inside this section.
               if (isPhone) {
+                if (showingLight) return null;
                 return (
                   <PhoneHudSheet
                     key="hud"
@@ -1660,6 +1691,7 @@ const AtlasPage: React.FC = () => {
                 onStatusChange={setStatus}
                 placedCount={placedCount}
                 seekingCount={seekingCount}
+                  waitingCount={waitingCount}
                 threadsShown={kinshipIndex?.pairs.length}
                 threadsTotal={kinshipIndex?.totalPairs}
               />
@@ -1705,17 +1737,10 @@ const AtlasPage: React.FC = () => {
 
         {state.kind === 'ready' && (
           <>
-            {/* One record, two readings below the globe: the wall (the
-                exploratory card field, default) and the ledger (the full
-                written record). Filters (lk / ls / lq) persist across both. */}
-            {/* One record, two readings. This used to read as a heading
-                followed by two links: a 10px letterspaced label against 18px
-                serif options, with the active state carried by the only
-                underline on the row, so nothing said the two words were a pair
-                or that either was pressable. Now both options always carry the
-                rail (faint when resting, lit when chosen), a divider binds them
-                into one switch, and the size gap between label and options is
-                closed enough that they read as parts of the same control. */}
+            {/* One record, three readings, one switch (RecordViews): the wall
+                (the exploratory card field, default), the ledger (the full
+                written record) and the registry, a page of its own. Filters
+                (lk / ls / lq) persist across them. */}
             {todaysPiece && (
               <button
                 type="button"
@@ -1728,50 +1753,16 @@ const AtlasPage: React.FC = () => {
                 <span className="font-reading text-caption text-ink-muted">See its light on the globe <span aria-hidden="true">↑</span></span>
               </button>
             )}
-            <div className="mb-8 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-line pt-10">
-              <span className="shrink-0 font-label text-label uppercase tracking-[0.22em] text-ink-faint">
-                read it as
-              </span>
-              <div className="flex items-baseline gap-4">
-                <button
-                  type="button"
-                  aria-pressed={!ledgerView}
-                  onClick={() => setLedgerView(false)}
-                  className={`font-display text-[17px] leading-none pb-1 border-b transition-colors ${
-                    !ledgerView
-                      ? 'text-ink border-bronze-600'
-                      : 'text-ink-faint border-[rgba(196,170,124,0.3)] hover:text-wood-800 hover:border-atlas-gold'
-                  }`}
-                >
-                  the artworks
-                </button>
-                <span aria-hidden className="text-wood-400 text-[13px] leading-none">
-                  /
-                </span>
-                <button
-                  type="button"
-                  aria-pressed={ledgerView}
-                  onClick={() => setLedgerView(true)}
-                  className={`font-display text-[17px] leading-none pb-1 border-b transition-colors ${
-                    ledgerView
-                      ? 'text-ink border-bronze-600'
-                      : 'text-ink-faint border-line hover:text-link hover:border-bronze-700'
-                  }`}
-                >
-                  the ledger
-                </button>
-              </div>
-              {/* The third reading is a page of its own (the whole record as
-                  one table, no globe), so it is a quiet door held away from
-                  the switch rather than a third option inside it. */}
-              <Link
-                to="/atlas/registry"
-                className="ml-auto font-label text-[12px] lowercase tracking-[0.06em] text-link hover:text-accent transition-colors"
-              >
-                the registry →
-              </Link>
+            <div id="record" className="mb-8 scroll-mt-12 border-t border-line pt-8">
+              <RecordViews
+                current={ledgerView ? 'ledger' : 'artworks'}
+                onSelect={(view) => setLedgerView(view === 'ledger')}
+              />
             </div>
 
+            {/* The floor keeps the page from collapsing, and the reader from being
+                thrown back up to the globe, while the other reading loads. */}
+            <div className="min-h-screen">
             {ledgerView ? (
               <TheLedger
                 codeEntries={codeEntries}
@@ -1781,6 +1772,7 @@ const AtlasPage: React.FC = () => {
             ) : (
               <TheWall cards={wallCards} onSelectOnGlobe={selectPieceOnGlobe} />
             )}
+            </div>
 
             {/* Generated-at footer note. */}
             <p className="mt-16 font-label text-label uppercase tracking-[0.18em] text-ink-muted">

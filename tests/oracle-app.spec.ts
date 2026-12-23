@@ -33,7 +33,7 @@ test('bundled deck, drawing, and reading work without external network', async (
 test('Birthday searches local places, calculates and retains a profile after reopening', async ({ page }) => {
   await page.goto('/profile');
   await page.locator('input[type="date"]').fill('1990-06-15');
-  await page.getByPlaceholder('HH:MM').fill('14:30');
+  await page.getByPlaceholder('2:30 pm or 14:30').fill('14:30');
   await page.getByPlaceholder('Type a city, then pick from the list').fill('Jakarta');
   await page.getByRole('option').first().click();
   await page.getByRole('button', { name: 'Build my profile', exact: true }).click();
@@ -143,7 +143,7 @@ for (const width of [375, 430]) {
     await page.setViewportSize({width,height:932});
     await page.goto('/profile');
     await page.locator('input[type="date"]').fill('1990-06-15');
-    await page.getByPlaceholder('HH:MM').fill('14:30');
+    await page.getByPlaceholder('2:30 pm or 14:30').fill('14:30');
     await page.getByPlaceholder('Type a city, then pick from the list').fill('Jakarta');
     await page.getByRole('option').first().click();
     await page.getByRole('button',{name:'Build my profile',exact:true}).click();
@@ -305,9 +305,14 @@ test('the reading leads to the artwork, its piece page, its wall and the Atlas, 
   await expect(path).toBeVisible();
   await expect(path.getByRole('link', { name: /See the artwork/ })).toHaveAttribute('href', /^https:\/\/adrianrasmussen\.com\/creations\/UL-127/);
   await path.getByRole('link', { name: /Find its light on the Atlas/ }).click();
-  await expect(page).toHaveURL(/\/piece\/UL-127$/);
-  await expect(page.getByRole('heading', { name: /Petals of Freedom/ }).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/\/atlas\?piece=UL-127$/);
+  // The light first, then the piece over the whole screen, closed by its own button.
+  const sheet = page.getByRole('dialog', { name: 'The piece' });
+  await expect(sheet.getByRole('heading', { name: 'Petals of Freedom' })).toBeVisible();
+  await expect(sheet.getByRole('link', { name: /See this piece/ })).toHaveAttribute('href', /\/piece\/UL-127$/);
+  await sheet.getByRole('button', { name: /close/ }).click();
+  await expect(sheet).toHaveCount(0);
+  await page.goBack();
   await expect(page).toHaveURL(/\/universal-language\/12$/);
   await path.getByRole('link', { name: /Place your intention/ }).click();
   await expect(page).toHaveURL(/\/wall\/UL-127$/);

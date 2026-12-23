@@ -18,7 +18,7 @@ import {
   type PublicPiece,
 } from '../lib/atlas/state';
 import ArtworkDesignPage from './ArtworkDesignPage';
-import { artDesignHref, artInstanceHref, ART_ORIGIN } from '../lib/atlas/artSite';
+import { artDesignHref, artInstanceHref } from '../lib/atlas/artSite';
 import type { PublicCatalogEntry } from '../utils/catalog';
 import { buildKinshipIndex } from '../utils/kinship';
 import type { PieceContent } from '../utils/pieceContent';
@@ -38,7 +38,7 @@ import type { Artwork, LedgerEvent, PublicAtlasState } from '../types';
  * statements, and everything else hangs on ONE connected ledger line ("The
  * life of this piece"): what has happened, what it carries (code, kin), and
  * what is still unwritten — the hollow marks that carry the invitations.
- * The page ends on one band with two doors (claim it / have one made).
+ * The page ends on one door: the artwork on the artist's site.
  * It NEVER shows private events,
  * notes, or holder identity: everything comes from Adrian-Website's canonical
  * public projection. When that source is unavailable, the page says so
@@ -61,9 +61,6 @@ import type { Artwork, LedgerEvent, PublicAtlasState } from '../types';
 const LABEL = 'font-label text-label uppercase tracking-[0.2em] text-ink-muted';
 const LINK =
   'font-label text-label uppercase tracking-[0.2em] font-semibold text-accent hover:text-bronze-500 transition-colors';
-const CARD = 'border border-line bg-band/60';
-const BUTTON =
-  'inline-block font-label text-label uppercase tracking-[0.2em] font-semibold text-ink-inverse bg-wood-900 hover:bg-wood-800 transition-colors px-6 py-3';
 
 /** The hairline rule the certificate is ruled with. */
 const Rule: React.FC<{ className?: string }> = ({ className = '' }) => (
@@ -307,15 +304,12 @@ const PhysicalPiecePage: React.FC = () => {
           This physical piece could not be found
         </h1>
         <p className="font-reading text-body text-ink-soft max-w-md leading-[1.6] mb-8">
-          This link does not resolve to a public physical record. Collector
-          registration is not open here.
+          This link does not match a piece on the public record.
         </p>
         <div className="flex flex-col items-center gap-4">
-          <Link to="/atlas/claim" className={LINK}>
-            Registration information →
+          <Link to="/atlas" className="btn btn-primary">
+            See the artworks on the Atlas
           </Link>
-          {/* The homecoming door — the single highest-leverage line in the
-              redesign: the launch letter will send exactly these people here. */}
           <Link to="/atlas/homecoming" className={LINK}>
             About an unlisted piece →
           </Link>
@@ -365,17 +359,12 @@ const PhysicalPiecePage: React.FC = () => {
     ? `In the hands of its ${stewardOrdinalLabel(1)}`
     : null;
 
-  const claimHref = `/atlas/claim?piece=${encodeURIComponent(piece.pieceId)}${
-    typeof piece.editionNumber === 'number' ? `:${piece.editionNumber}` : ''
-  }`;
-  // The two doors. A catalog row marked 'available' means a finished piece is
-  // waiting in the studio: its acquire link is the "take it home" door. In
-  // every other unclaimed state the door is the making journey.
-  const acquireUrl =
-    catalog?.status === 'available' ? catalog.acquireUrl : undefined;
-  const makeHref = `/make?piece=${encodeURIComponent(piece.pieceId)}${
-    cardNumber != null ? `&code=${cardNumber}` : ''
-  }`;
+  /* One door out of this page: the artwork on the artist's site, where a
+     finished piece or one like it is arranged. While caretaker registration is
+     closed the page says so once and never offers a button that leads there. */
+  const artHref = catalog?.status === 'available' && catalog.acquireUrl
+    ? catalog.acquireUrl
+    : artDesignHref(piece.pieceId, cardNumber);
   const atlasHref = `/atlas?piece=${encodeURIComponent(
     `${piece.pieceId}${
       typeof piece.editionNumber === 'number' ? `:${piece.editionNumber}` : ''
@@ -476,8 +465,8 @@ const PhysicalPiecePage: React.FC = () => {
             {/* The stranger's first ground: one plain sentence that names the
                 maker and what this page is, before any invented word lands. */}
             <p className="font-reading text-body text-ink-muted leading-[1.6] max-w-md mx-auto mt-5">
-              Made by hand by Adrian Rasmussen. This is a public summary of
-              this physical piece. Its canonical Piece Record is held on the artist site.
+              Made by hand by Adrian Rasmussen. This is the page of
+              one physical piece.
             </p>
           </div>
 
@@ -486,43 +475,12 @@ const PhysicalPiecePage: React.FC = () => {
           {seeking && (
             <div className="mt-8 text-center">
               <div className="mx-auto max-w-md border-y border-line-strong py-5">
-                {acquireUrl ? (
-                  <>
-                    <p className="font-display text-card-title sm:text-[1.75rem] text-wood-800 leading-[1.3]">
-                      This piece is finished and waiting in the studio. It can
-                      be on your wall within the week.{' '}
-                      <a
-                        href={acquireUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-accent hover:text-bronze-500 transition-colors whitespace-nowrap"
-                      >
-                        Take it home →
-                      </a>
-                    </p>
-                    <p className="font-reading text-body text-ink-muted leading-[1.5] mt-4">
-                      Not the right size or palette?{' '}
-                      <Link
-                        to={makeHref}
-                        className="text-accent hover:text-bronze-500 transition-colors whitespace-nowrap"
-                      >
-                        Have yours made →
-                      </Link>
-                    </p>
-                  </>
-                ) : (
-                  <p className="font-display text-card-title sm:text-[1.75rem] text-wood-800 leading-[1.3]">
-                    This design is waiting to be made. Yours would be cut layer
-                    by layer: your size, your palette, your dream sealed into
-                    it.{' '}
-                    <Link
-                      to={makeHref}
-                      className="text-accent hover:text-bronze-500 transition-colors whitespace-nowrap"
-                    >
-                      Begin your piece →
-                    </Link>
-                  </p>
-                )}
+                <p className="font-display text-card-title sm:text-[1.75rem] text-wood-800 leading-[1.3]">
+                  {piece.status === 'unawakened'
+                    ? 'This piece is waiting for its caretaker.'
+                    : 'This design is waiting to be made: your size, your palette, cut layer by layer.'}
+                </p>
+                <a href={artHref} className="btn btn-primary mt-4">See the artwork</a>
               </div>
             </div>
           )}
@@ -577,7 +535,7 @@ const PhysicalPiecePage: React.FC = () => {
             <div className="mt-9 sm:mt-11 text-center space-y-1.5">
               {anchoredCity && (
                 <p className="font-display text-card-title text-wood-800">
-                  alive in {anchoredCity}
+                  {piece.status === 'unawakened' ? 'resting in' : 'alive in'} {anchoredCity}
                 </p>
               )}
               {lineageLine && (
@@ -644,12 +602,14 @@ const PhysicalPiecePage: React.FC = () => {
             )}
           </div>
 
-          <div className="mt-10 text-center">
-            <p className="font-reading text-body text-ink-muted">Private collector records are managed on the artist site.</p>
-            <a className={LINK} href={artInstanceHref(piece.pieceId, piece.publicCode) ?? `${ART_ORIGIN}/atlas`}>
-              {piece.publicCode ? 'View this physical Piece Record' : 'View the public artwork atlas'} →
-            </a>
-          </div>
+          {/* Only a piece with its own public code has a record to open. */}
+          {artInstanceHref(piece.pieceId, piece.publicCode) && (
+            <div className="mt-10 text-center">
+              <a className={LINK} href={artInstanceHref(piece.pieceId, piece.publicCode)!}>
+                View this physical Piece Record →
+              </a>
+            </div>
+          )}
 
           {/* ── How it is made, in the certificate's own voice: the human
               sentence that reads before the engraved particulars below it.
@@ -691,7 +651,7 @@ const PhysicalPiecePage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8 text-center">
             {[
               { lead: 'Public record', body: 'What its caretaker has chosen to share.' },
-              { lead: 'Physical identity', body: 'The artist site holds the canonical Piece Record.' },
+              { lead: 'Physical identity', body: "Its full record is kept on the artist's site." },
             ].map((item) => (
               <div key={item.lead} className="border-t border-line-strong pt-4">
                 <p className="font-display text-card-title text-ink font-semibold leading-snug">
@@ -872,10 +832,7 @@ const PhysicalPiecePage: React.FC = () => {
                       style={{ transform: 'translateX(-4px)' }}
                     />
                     <span className="font-reading text-body text-ink-faint leading-snug">
-                      A caretaker writes one dream into it{' '}
-                      <Link to={claimHref} className={`${LINK} whitespace-nowrap`}>
-                        Become its caretaker →
-                      </Link>
+                      A caretaker writes one dream into it
                     </span>
                   </li>
                   <li className="relative pl-6">
@@ -913,36 +870,13 @@ const PhysicalPiecePage: React.FC = () => {
             </Link>
           </div>
 
-          {/* ═══════════════════ THE TWO DOORS ═══════════════════
-              One band, two short doors: the holder's and the maker's. */}
-          <div className={`${CARD} grid sm:grid-cols-2 mt-14 sm:mt-16`}>
-            <div className="p-6 sm:p-7 border-b sm:border-b-0 sm:border-r border-line">
-              <p className={`${LABEL} mb-3`}>Hold this piece?</p>
-              <p className="font-reading text-body text-ink-soft leading-[1.6] mb-5">
-                Collector registration is not open here.
-              </p>
-              <Link to={claimHref} className={BUTTON}>
-                Registration information
-              </Link>
-              <p className="font-reading text-caption text-ink-muted mt-3 leading-[1.6]">
-                The artist site manages physical ownership records.
-              </p>
-
-            </div>
-            <div className="p-6 sm:p-7">
-              <p className={`${LABEL} mb-3`}>Want one made?</p>
-              <p className="font-reading text-body text-ink-soft leading-[1.6] mb-5">
-                {claimed
-                  ? 'This design can be made again: your size, your palette.'
-                  : 'Your size, your palette, cut layer by layer for you.'}
-              </p>
-              <Link to={makeHref} className={BUTTON}>
-                Begin your piece
-              </Link>
-              <p className="font-reading text-caption text-ink-muted mt-3 leading-[1.6]">
-                A short note to the studio. Adrian replies himself.
-              </p>
-            </div>
+          {/* The last word: the artwork, and an honest line for whoever
+              already holds this piece. */}
+          <div className="mt-14 border border-line bg-band/60 p-6 text-center sm:mt-16 sm:p-7">
+            <a href={artHref} className="btn btn-primary">See the artwork</a>
+            <p className="mt-4 font-reading text-body leading-[1.6] text-ink-muted">
+              Already hold this piece? Caretaker registration is not open yet.
+            </p>
           </div>
         </div>
       </div>

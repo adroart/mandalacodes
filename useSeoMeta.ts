@@ -46,6 +46,14 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
     title: 'Your Account · Mandala Codes',
     description: 'Your chart, your pieces and your saved cards in one place.',
   },
+  '/account/pieces': {
+    title: 'Your Pieces · Mandala Codes',
+    description: 'The artwork you hold, where it rests and the intention it carries.',
+  },
+  '/account/collections': {
+    title: 'Your Collections · Mandala Codes',
+    description: 'Cards you have saved, gathered into groups you can return to.',
+  },
   '/privacy': {
     title: 'Privacy · Mandala Codes',
     description: 'What Mandala Codes collects, why, where it is kept, and how to ask for access or deletion.',

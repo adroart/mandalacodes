@@ -24,7 +24,7 @@ export function LedgerSearchField({
   value,
   onChange,
   ariaLabel,
-  placeholder = 'search titles, cities, dreams',
+  placeholder = 'Search by name or city',
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -68,15 +68,17 @@ export function LedgerSelect<T extends string>({
   emphasis?: boolean;
 }) {
   const id = `ledger-select-${label.replace(/\s+/g, '-')}`;
+  // "Any" and one single answer is not a choice: every piece already is it.
+  if (value === options[0]?.value && options.length <= 2 && options[0]?.value === ('all' as T)) return null;
   return (
-    <span className="inline-flex items-center gap-2 h-11 shrink-0">
+    <span className="inline-flex min-w-0 max-w-full items-center gap-2 h-11">
       <label
         htmlFor={id}
         className="font-label text-label uppercase tracking-[0.16em] text-ink-faint"
       >
         {label}
       </label>
-      <span className="relative inline-flex items-center">
+      <span className="relative inline-flex min-w-0 items-center">
         <select
           id={id}
           value={value}
@@ -84,7 +86,7 @@ export function LedgerSelect<T extends string>({
           /* h-11 on the SELECT, not on a wrapper: the wrapper is not what you
              tap. Same height as the search field, so the two underlines line
              up and every control clears the 44px minimum. */
-          className={`appearance-none h-11 bg-transparent border-b pr-5 font-reading text-[15px] cursor-pointer focus:outline-none focus:border-bronze-600 transition-colors ${
+          className={`min-w-0 max-w-full appearance-none text-ellipsis h-11 bg-transparent border-b pr-5 font-reading text-[15px] cursor-pointer focus:outline-none focus:border-bronze-600 transition-colors ${
             emphasis
               ? 'text-link border-bronze-600'
               : 'text-ink-soft border-line-strong hover:text-link'

@@ -4,7 +4,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { FULL_ARCHIVE } from '../data/mockData';
 import { CARD_BY_NUMBER } from '../data/oracleData';
 import { img } from '../utils/media';
-import { artDesignHref } from '../lib/atlas/artSite';
+import { todaysEnergy } from '../lib/astrology/today';
 import {
   VISITOR_INTENTION_MAX,
   VISITOR_NAME_MAX,
@@ -27,13 +27,12 @@ import {
  * Adrian can hide one afterwards from the admin page. After sending, the
  * visitor is shown ways further into the oracle. (Adrian, 2026-12-02.)
  *
- * Buying, requesting and contact stay on the art site, which owns sales:
- * this page only opens its doors (lib/atlas/artSite.ts).
+ * Buying, requesting and contact stay on the art site, which owns sales: this
+ * page leads to the piece's own page, and that page opens the door.
  */
 
 const LABEL = 'font-label text-label uppercase tracking-[0.2em] text-ink-muted';
-const LINK =
-  'font-label text-label uppercase tracking-[0.2em] font-semibold text-accent hover:text-bronze-500 transition-colors';
+const ONWARD = 'flex items-center justify-between gap-4 min-h-11 py-3 border-b border-line font-reading text-body text-ink hover:text-link transition-colors';
 const BUTTON = 'btn btn-primary';
 
 /** The visitor's signature, kept only on their own phone for next time. */
@@ -177,7 +176,7 @@ const GoDeeper: React.FC<{ cardNumber?: number }> = ({ cardNumber }) => {
             Read this piece's card
           </Link>
         )}
-        <Link to="/universal-language" className={card ? 'btn btn-secondary' : BUTTON}>
+        <Link to="/universal-language?draw=1" className={card ? 'btn btn-secondary' : BUTTON}>
           Draw a card for yourself
         </Link>
       </div>
@@ -185,19 +184,15 @@ const GoDeeper: React.FC<{ cardNumber?: number }> = ({ cardNumber }) => {
   );
 };
 
-/** The one way out: the piece's own page on the art site (credit, not sales). */
-const Doors: React.FC<{ pieceId?: string; cardNumber?: number }> = ({ pieceId, cardNumber }) =>
-  pieceId ? (
-    <section aria-label="Artwork" className="mt-14">
-      <a href={artDesignHref(pieceId, cardNumber)} className={`${LINK} inline-block`}>
-        See the artwork →
-      </a>
-    </section>
-  ) : null;
-
 const IntentionWall: React.FC = () => {
   const { pieceId } = useParams<{ pieceId?: string }>();
   const art = pieceId ? ARCHIVE_BY_ID.get(pieceId) : undefined;
+  // The all-pieces wall has no form of its own, so while it is empty it offers
+  // one piece to begin with: the one behind today's card.
+  const todaysPiece = useMemo(() => {
+    const today = todaysEnergy().gate;
+    return FULL_ARCHIVE.find((a) => a.series === 'Universal Language' && a.cardNumber === today);
+  }, []);
   const [items, setItems] = useState<PublicVisitorIntention[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   // Arriving from a reading, the question that was asked waits in the box.
@@ -297,7 +292,7 @@ const IntentionWall: React.FC = () => {
     <div className="min-h-screen bg-band text-ink overflow-x-hidden">
       <div className="px-5 sm:px-6 pb-32 max-w-2xl mx-auto pt-[calc(var(--nav-height)+1.5rem)] sm:pt-[calc(var(--nav-height)+2.5rem)]">
         <header className="text-center">
-          <div className="relative mx-auto w-64 sm:w-80 aspect-square flex items-center justify-center">
+          <div className={`relative mx-auto flex items-center justify-center ${art?.coverImage ? 'aspect-square w-64 sm:w-80' : 'h-32 w-32'}`}>
             <span aria-hidden className="iwall-halo absolute -inset-10 rounded-full" />
             {art?.coverImage ? (
               <img
@@ -319,7 +314,6 @@ const IntentionWall: React.FC = () => {
           <p className={`${LABEL} mt-8`}>{pieceId ? 'Intention wall' : 'Every piece'}</p>
           <h1
             className="font-display text-page-title text-ink font-medium leading-[1.05] mt-3"
-            style={{ fontFamily: 'var(--font-brand)', letterSpacing: '0.04em' }}
           >
             {heading}
           </h1>
@@ -444,8 +438,13 @@ const IntentionWall: React.FC = () => {
             ) : (
               /* The all-pieces wall has no form of its own: point to where an intention is left. */
               <div className="text-center">
-                <p className="font-reading text-body text-ink-muted">No intentions yet. Each one is left inside a piece.</p>
-                <Link to="/atlas" className="btn btn-secondary mt-5">Choose a piece on the Atlas</Link>
+                <p className="font-reading text-body text-ink-muted">
+                  No intentions yet. Each one is left inside a piece
+                  {todaysPiece ? `. Today's is ${pieceTitle(todaysPiece.id)}.` : '.'}
+                </p>
+                {todaysPiece
+                  ? <Link to={`/wall/${todaysPiece.id}`} className="btn btn-primary mt-5">Leave the first intention</Link>
+                  : null}
               </div>
             )
           ) : (
@@ -453,19 +452,18 @@ const IntentionWall: React.FC = () => {
           )}
         </section>
 
-        <Doors pieceId={pieceId} cardNumber={art?.cardNumber} />
-
-        <div className="mt-10 text-center">
+        {/* The ways onward, one line each, the same shape as the piece page. */}
+        <nav aria-label="Ways onward" className="mt-12 border-t border-line">
           {pieceId ? (
-            <Link to="/wall" className={LINK}>
-              See every piece's wall →
-            </Link>
+            <>
+              <Link className={ONWARD} to={`/piece/${encodeURIComponent(pieceId)}`}>See this piece<span aria-hidden="true">→</span></Link>
+              {art?.cardNumber && <Link className={ONWARD} to={`/universal-language/${art.cardNumber}`}>Read its Oracle card<span aria-hidden="true">→</span></Link>}
+              <Link className={ONWARD} to="/wall">See every piece's wall<span aria-hidden="true">→</span></Link>
+            </>
           ) : (
-            <Link to="/atlas" className={LINK}>
-              Explore the Atlas →
-            </Link>
+            <Link className={ONWARD} to="/atlas?view=artworks">Choose a piece from the artworks<span aria-hidden="true">→</span></Link>
           )}
-        </div>
+        </nav>
       </div>
     </div>
   );

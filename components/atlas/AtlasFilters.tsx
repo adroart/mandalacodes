@@ -10,6 +10,8 @@ export interface AtlasFiltersProps {
   onStatusChange: (next: AtlasStatusFilter) => void;
   placedCount: number;
   seekingCount: number;
+  /** Works that exist and rest at the studio, no caretaker yet. */
+  waitingCount?: number;
   threadsShown?: number;
   threadsTotal?: number;
   variant?: 'paper' | 'stage';
@@ -24,9 +26,19 @@ const SEEKING_HELP = 'Seeking ground means a piece has no public place on the ma
 
 const AtlasFilters: React.FC<AtlasFiltersProps> = ({
   series, selectedSeries, onSeriesChange, status, onStatusChange,
-  placedCount, seekingCount, threadsShown, threadsTotal, variant = 'paper',
+  placedCount, seekingCount, waitingCount = 0, threadsShown, threadsTotal, variant = 'paper',
 }) => {
   const dark = variant === 'stage';
+  // A status nothing stands in is not a choice worth offering; one that is
+  // already chosen stays, so it can always be let go.
+  const counts = { all: placedCount + seekingCount + waitingCount, placed: placedCount, seeking: seekingCount };
+  const options = STATUS_OPTIONS.filter((o) => o.value === 'all' || counts[o.value] > 0 || o.value === status);
+  const tally = [
+    `${counts.all} ${counts.all === 1 ? 'piece' : 'pieces'}`,
+    placedCount > 0 && `${placedCount} placed`,
+    waitingCount > 0 && `${waitingCount} waiting for a caretaker`,
+    seekingCount > 0 && `${seekingCount} seeking ground`,
+  ].filter(Boolean).join(' · ');
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -43,8 +55,8 @@ const AtlasFilters: React.FC<AtlasFiltersProps> = ({
           {series.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
       </div>
-      <div role="group" aria-label="Status filter" className="flex flex-wrap gap-2">
-        {STATUS_OPTIONS.map((option) => (
+      {options.length > 1 && <div role="group" aria-label="Status filter" className="flex flex-wrap gap-2">
+        {options.map((option) => (
           <button
             key={option.value}
             type="button"
@@ -55,7 +67,7 @@ const AtlasFilters: React.FC<AtlasFiltersProps> = ({
             {option.label}
           </button>
         ))}
-      </div>
+      </div>}
       {status === 'seeking' && seekingCount > 0 && (
         <p className={`font-reading text-sm leading-snug ${dark ? 'text-[#d6c38a]' : 'text-ink-soft'}`}>{SEEKING_HELP}</p>
       )}
@@ -66,7 +78,7 @@ const AtlasFilters: React.FC<AtlasFiltersProps> = ({
         </p>
       )}
       <p className={`font-label text-label uppercase tracking-[0.16em] ${dark ? 'text-[#d6c38a]' : 'text-ink-muted'}`} aria-live="polite">
-        {placedCount + seekingCount} pieces · {placedCount} placed · {seekingCount} seeking ground
+        {tally}
       </p>
     </div>
   );

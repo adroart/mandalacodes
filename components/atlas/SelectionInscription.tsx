@@ -16,7 +16,7 @@ export default function SelectionInscription({ title, standing, awayLeft, onOpen
       <h3 className="font-display text-[24px] leading-tight text-ink-inverse">{title}</h3>
       <p className="mt-3 font-label text-label uppercase tracking-[0.14em] text-bronze-300">{standing}</p>
       <button type="button" onClick={onOpenBook} className="pointer-events-auto mt-6 min-h-[44px] font-label text-[12px] uppercase tracking-[0.2em] text-bronze-200 underline underline-offset-4 hover:text-ink-inverse">
-        open the book
+        see this piece
       </button>
     </div>
   );

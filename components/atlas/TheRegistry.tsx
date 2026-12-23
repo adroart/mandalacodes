@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import DreamSignature from './DreamSignature';
+import RecordViews from './RecordViews';
 import {
   LedgerControlRow,
   LedgerSearchField,
@@ -83,7 +84,10 @@ const RegistryLine: React.FC<{
   onToggle: (key: string) => void;
 }> = React.memo(({ row, open, onToggle }) => {
   const place = ledgerPlaceLabel(row);
-  const stateLine = ledgerStateLabel(ledgerStateOf(row));
+  /* The place column already says Bali; the status beside it only has to add
+     what the place does not. */
+  const state = ledgerStateOf(row);
+  const stateLine = state === 'at-studio' ? 'available' : ledgerStateLabel(state);
   const piecePath = `/piece/${row.pieceId}${
     typeof row.editionNumber === 'number' ? `/${row.editionNumber}` : ''
   }`;
@@ -96,7 +100,7 @@ const RegistryLine: React.FC<{
         <span className="shrink-0 font-label text-label uppercase tracking-[0.16em] text-ink-faint tabular-nums">
           {row.sigil}
         </span>
-        <span className="min-w-0 font-reading text-[15px] leading-snug text-ink md:truncate">
+        <span className="min-w-0 font-reading text-body leading-snug text-ink md:truncate group-hover:text-link">
           {row.title}
         </span>
       </span>
@@ -134,7 +138,15 @@ const RegistryLine: React.FC<{
   );
 
   if (!row.dream) {
-    return <li className="border-b border-line/50">{line}</li>;
+    /* No dream to unfold, so the whole line opens the piece itself. These rows
+       used to do nothing when touched. */
+    return (
+      <li className="border-b border-line/50">
+        <Link to={piecePath} className="group block no-underline transition-colors hover:bg-wood-100/40 focus-visible:outline-2 focus-visible:outline-bronze-400">
+          {line}
+        </Link>
+      </li>
+    );
   }
 
   return (
@@ -330,12 +342,12 @@ const TheRegistry: React.FC = () => {
             The registry
           </h1>
           <p className="mt-3 font-reading text-base text-ink-soft leading-[1.7]">
-            The whole record, one line per work.
+            The whole record, one line per work. Open any line to see the piece.
           </p>
-          <Link to="/atlas" className={`${linkClass} mt-5 inline-block`}>
-            the atlas →
-          </Link>
         </header>
+        <div className="mt-6">
+          <RecordViews current="registry" />
+        </div>
 
         {status === 'loading' && (
           <p
@@ -358,7 +370,7 @@ const TheRegistry: React.FC = () => {
         {status === 'ready' && (
           <>
             {pool.length > 0 && (
-            <div className="mt-10 mb-8 flex flex-col gap-4">
+            <div className="mt-6 mb-8 flex flex-col gap-4">
               <LedgerControlRow>
                 <LedgerSearchField
                   value={typed}
@@ -410,10 +422,10 @@ const TheRegistry: React.FC = () => {
                   aria-hidden
                   className={`hidden border-b border-line-strong/60 pb-2 font-label text-label lowercase tracking-[0.1em] text-ink-faint ${COLUMNS}`}
                 >
-                  <span>sigil</span>
+                  <span>number</span>
                   <span>work</span>
                   <span>place</span>
-                  <span>the dream it carries</span>
+                  <span>{dreamsRiding > 0 ? 'the dream it carries' : 'status'}</span>
                 </div>
                 <ul className="flex flex-col">
                   {rows.map((row) => (

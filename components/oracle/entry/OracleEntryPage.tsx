@@ -9,7 +9,7 @@
    Everything visible is the generated design; this file is the wiring. */
 import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDarkMode } from '../../../DarkModeContext';
 import { INDEX_CARDS as ALL_CARDS, INDEX_BY_NUMBER as CARD_BY_NUMBER, type OracleIndexCard as OracleCard } from '../../../data/oracleIndex';
 import { ulCardImageUrl } from '../../../utils/universalLanguage';
@@ -112,7 +112,18 @@ const OracleEntryPage: React.FC = () => {
   const { record: recordJournal } = useJournal();
   const { profile } = useProfile();
   const account = useAccount();
+  /* A "Draw a card" link anywhere on the site lands with ?draw=1 and the draw
+     already open, so the promise on the link is what the visitor gets. The
+     mark is taken off the address at once: Back and refresh show the deck. */
+  const [searchParams, setSearchParams] = useSearchParams();
+  const drawAsked = searchParams.has('draw');
   const [drawOpen, setDrawOpen] = useState(false);
+  useEffect(() => {
+    if (!drawAsked) return;
+    if (import.meta.env.VITE_ORACLE_APP) { navigate('/draw', { replace: true, state: { returnTo: '/universal-language' } }); return; }
+    setDrawOpen(true);
+    setSearchParams((prev) => { const next = new URLSearchParams(prev); next.delete('draw'); return next; }, { replace: true });
+  }, [drawAsked, navigate, setSearchParams]);
   const closeDraw = useCallback(() => setDrawOpen(false), []);
   const [systemsOpen, setSystemsOpen] = useState(false);
   const [gridOpen, setGridOpen] = useState(false);

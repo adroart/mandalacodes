@@ -53,17 +53,21 @@ const AboutPage: React.FC = () => {
 
         <nav aria-label="Explore Mandala Codes" className="mt-7 border-y border-line-strong py-4 sm:mt-12 sm:py-8">
           <p className="mb-3 font-label text-label font-semibold uppercase tracking-[0.12em] text-link sm:mb-4">Explore</p>
-          <div className="grid gap-x-9 gap-y-2.5 sm:grid-cols-3 sm:gap-y-4">
+          <div className="grid gap-x-9 gap-y-2.5 sm:grid-cols-2 sm:gap-y-6 lg:grid-cols-4">
             <Link to="/universal-language" className="group block border-b border-line pb-2 no-underline hover:border-bronze-600 sm:border-b-0 sm:pb-0">
-              <span className="block font-display text-[25px] leading-tight text-ink group-hover:text-link">The Oracle</span>
+              <span className="block font-display text-card-title leading-tight text-ink group-hover:text-link">The Oracle</span>
               <span className="mt-1 block font-reading text-body leading-[1.5] text-ink-soft">Open the 64-card reader.</span>
             </Link>
             <Link to="/the-systems" className="group block border-b border-line pb-2 no-underline hover:border-bronze-600 sm:border-b-0 sm:pb-0">
-              <span className="block font-display text-[25px] leading-tight text-ink group-hover:text-link">The Systems</span>
+              <span className="block font-display text-card-title leading-tight text-ink group-hover:text-link">The Systems</span>
               <span className="mt-1 block font-reading text-body leading-[1.5] text-ink-soft">Meet the traditions behind the deck.</span>
             </Link>
+            <Link to="/atlas" className="group block border-b border-line pb-2 no-underline hover:border-bronze-600 sm:border-b-0 sm:pb-0">
+              <span className="block font-display text-card-title leading-tight text-ink group-hover:text-link">The Atlas</span>
+              <span className="mt-1 block font-reading text-body leading-[1.5] text-ink-soft">See where each artwork rests.</span>
+            </Link>
             <a href="/learn/" className="group block pb-1 no-underline hover:border-bronze-600 sm:pb-0">
-              <span className="block font-display text-[25px] leading-tight text-ink group-hover:text-link">Learn</span>
+              <span className="block font-display text-card-title leading-tight text-ink group-hover:text-link">Learn</span>
               <span className="mt-1 block font-reading text-body leading-[1.5] text-ink-soft">Read the library.</span>
             </a>
           </div>
@@ -89,12 +93,6 @@ const AboutPage: React.FC = () => {
             <a className="mt-5 inline-flex min-h-11 items-center font-label text-body font-semibold text-link underline underline-offset-4 hover:text-accent" href="https://adrianrasmussen.com/">Visit Adrian’s site <span aria-hidden="true" className="ml-1">↗</span></a>
           </section>
         </div>
-
-        <p className="mt-6 font-reading text-caption text-ink-faint">
-          <Link to="/privacy" className="underline underline-offset-4 hover:text-link">Privacy</Link>
-          {' · '}
-          <Link to="/terms" className="underline underline-offset-4 hover:text-link">Terms</Link>
-        </p>
       </div>
     </article>
   );

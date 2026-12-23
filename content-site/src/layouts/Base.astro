@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css'
 import '../styles/site-bar.css'
-import NavigationStatic from '../../../components/NavigationStatic'
+import NavigationStatic, { Anchor as FooterAnchor } from '../../../components/NavigationStatic'
+import SiteFooter from '../../../components/SiteFooter'
 import { absoluteUrl, serializeJsonLd } from '../lib/metadata'
 
 interface Props {
@@ -146,13 +147,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '')
       <div class="lp-grain" data-r="grain"></div>
 
       <slot />
-
-      <footer class="lp-site-footer">
-        Part of the <a href="/universal-language">Universal Language</a> ·
-        64 mandalas · <a href="/light-codes">Light Codes</a> ·
-        <a href="/artists">Artists</a> · <a href={`${base}/rss.xml`}>RSS</a>
-      </footer>
     </div>
+
+    {/* The app's own footer, rendered at build time with no script. */}
+    <SiteFooter LinkComponent={FooterAnchor} />
 
     <script is:inline>
       (function () {

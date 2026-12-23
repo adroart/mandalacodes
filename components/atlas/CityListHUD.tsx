@@ -5,15 +5,17 @@
  * marker; tapping it opens this list in the HUD slot instead of a single
  * piece's card. It borrows PieceHUD's instrument shell (corner brackets, the
  * bronze-on-near-black gradient) so the two read as one instrument in two
- * states. Each row identifies a piece by title and status ("kept" / "ember" /
- * "seeking"); choosing one hands off to the normal PieceHUD, and that card's
+ * states. Each row identifies a piece by title and status ("kept" / "waiting" /
+ * "seeking"), and only when the city holds more than one kind; choosing one hands off to the normal PieceHUD, and that card's
  * "back" affordance returns here.
  */
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { ATLAS_GOLD } from './stageColors';
 
 const BRONZE = ATLAS_GOLD;
+const PARCHMENT = '#f6f1e8';
+const QUIET = 'rgba(196,170,124,0.85)';
 
 export interface CityMember {
   key: string;
@@ -33,10 +35,10 @@ export interface CityListHUDProps {
 }
 
 /* The voice for a piece's state, kept to Adrian's register: a placed-and-
-   claimed piece is "kept", a sold-but-unclaimed one is an "ember", an
-   unplaced one is still "seeking". */
+   claimed piece is "kept", one with no caretaker yet is "waiting", an unplaced
+   one is still "seeking". */
 function statusWord(status: CityMember['status']): string {
-  return status === 'placed' ? 'kept' : status === 'unawakened' ? 'ember' : 'seeking';
+  return status === 'placed' ? 'kept' : status === 'unawakened' ? 'waiting' : 'seeking';
 }
 
 const CityListHUD: React.FC<CityListHUDProps> = ({
@@ -46,7 +48,23 @@ const CityListHUD: React.FC<CityListHUDProps> = ({
   onRelease,
   inSheet = false,
 }) => {
-  const hasEmber = members.some((m) => m.status === 'unawakened');
+  /* When every piece here stands the same way, the heading says it once. Bali
+     holds every work without a caretaker, and the list used to repeat the same
+     word beside each of them. */
+  const allWaiting = members.every((m) => m.status === 'unawakened');
+  const mixed = new Set(members.map((m) => m.status)).size > 1;
+  const long = members.length > 20;
+  const [find, setFind] = useState('');
+  const groups = useMemo(() => {
+    const term = find.trim().toLowerCase();
+    const bySeries = new Map<string, CityMember[]>();
+    for (const m of members) {
+      if (term && !m.title.toLowerCase().includes(term)) continue;
+      const name = m.series ?? 'Other works';
+      bySeries.set(name, [...(bySeries.get(name) ?? []), m]);
+    }
+    return Array.from(bySeries).sort((a, b) => b[1].length - a[1].length);
+  }, [members, find]);
 
   const scrollCap = inSheet
     ? 'h-full'
@@ -54,7 +72,7 @@ const CityListHUD: React.FC<CityListHUDProps> = ({
 
   const Label: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <p
-      className="font-label text-label uppercase tracking-[0.2em] mb-1.5"
+      className="font-label text-label uppercase tracking-[0.12em] leading-snug mb-1.5 pr-16"
       style={{ color: 'rgba(196,170,124,0.65)' }}
     >
       {children}
@@ -94,13 +112,13 @@ const CityListHUD: React.FC<CityListHUDProps> = ({
 
       <div className={`p-5 sm:p-6 ${scrollCap}`}>
         <Label>
-          {members.length} {members.length === 1 ? 'piece rests here' : 'pieces rest here'}
+          {members.length} {members.length === 1 ? 'piece rests here' : 'pieces rest here'}{allWaiting ? ', each waiting for its caretaker' : ''}
         </Label>
 
         {/* City name */}
         <h3
           className="font-display text-2xl sm:text-[1.7rem] font-semibold leading-tight"
-          style={{ color: '#f6f1e8' }}
+          style={{ color: PARCHMENT }}
         >
           {cityLabel}
         </h3>
@@ -110,39 +128,52 @@ const CityListHUD: React.FC<CityListHUDProps> = ({
           style={{ backgroundColor: 'rgba(196,170,124,0.14)' }}
         />
 
-        {/* The pieces, each a row: title · status. */}
-        <ul className="space-y-3">
-          {members.map((m) => {
-            const title = m.title.replace(/\s*-\s*\d+\s*$/, '');
-            return (
-              <li key={m.key}>
-                <button
-                  type="button"
-                  onClick={() => onSelectMember(m.key)}
-                  className="group block w-full text-left"
-                >
-                  <span
-                    className="font-reading text-lg leading-snug transition-colors group-hover:text-bronze-300"
-                    style={{ color: '#f6f1e8' }}
-                  >
-                    {title}
-                  </span>
-                  <span
-                    className="ml-2 font-label text-label uppercase tracking-[0.18em]"
-                    style={{ color: 'rgba(196,170,124,0.7)' }}
-                  >
-                    · {statusWord(m.status)}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {long && (
+          <input
+            type="search"
+            value={find}
+            onChange={(e) => setFind(e.target.value)}
+            placeholder="Find a piece by name"
+            aria-label="Find a piece by name"
+            style={{ color: PARCHMENT }}
+            className="mb-4 h-11 w-full border-b border-bronze-400/40 bg-transparent font-reading text-base placeholder:text-wood-400 focus:border-bronze-300 focus:outline-none"
+          />
+        )}
 
-        {hasEmber && (
-          <p className="mt-3 font-reading text-[13px] leading-snug text-bronze-300">
-            Ember means a placed piece awaiting its caretaker.
-          </p>
+        {/* The pieces under their series, each a row. */}
+        {groups.map(([series, rows]) => (
+          <section key={series} className="mb-5 last:mb-0">
+            {long && <h4 className="mb-1 font-label text-label uppercase tracking-[0.16em]" style={{ color: QUIET }}>{series}</h4>}
+            <ul>
+              {rows.map((m) => (
+                <li key={m.key}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectMember(m.key)}
+                    className="group flex min-h-11 w-full items-center text-left"
+                  >
+                    <span
+                      className="font-reading text-lg leading-snug transition-colors group-hover:text-bronze-300"
+                      style={{ color: PARCHMENT }}
+                    >
+                      {m.title.replace(/\s*-\s*\d+\s*$/, '')}
+                    </span>
+                    {mixed && (
+                      <span
+                        className="ml-2 font-label text-label uppercase tracking-[0.18em]"
+                        style={{ color: QUIET }}
+                      >
+                        · {statusWord(m.status)}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        {groups.length === 0 && (
+          <p className="font-reading text-base" style={{ color: QUIET }}>No piece here by that name.</p>
         )}
       </div>
 

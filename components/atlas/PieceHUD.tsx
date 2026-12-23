@@ -154,8 +154,8 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
     ? 'seeking ground'
     : isUnawakened
       ? piece.cityLabel
-        ? `at rest in ${piece.cityLabel}, awaiting its caretaker`
-        : 'awaiting its caretaker'
+        ? `Resting in ${piece.cityLabel}, waiting for its caretaker`
+        : 'Waiting for its caretaker'
       : piece.cityLabel
         ? `alive in ${piece.cityLabel}`
         : 'alive';
@@ -165,7 +165,7 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
     !isSeeking && !isUnawakened && typeof piece.claimOrdinal === 'number'
       ? `Light ${piece.claimOrdinal}`
       : null,
-    restingCount > 1 ? `one of ${restingCount} resting here` : null,
+    !isUnawakened && restingCount > 1 ? `one of ${restingCount} resting here` : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -327,9 +327,11 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
     );
   }
 
-  // ─── Piece card: the vessel, one action ────────────────────────────────────
-  // The plate, the dream in full, one quiet standing line, and exactly one door:
-  // open the book. The card scrolls itself (scrollbar hidden) for a long dream.
+  const doorClass = 'flex min-h-12 items-center justify-between font-reading text-[17px] transition-colors hover:text-bronze-300';
+
+  // ─── Piece card: the vessel ────────────────────────────────────
+  // The plate, the dream in full, one quiet standing line, and two doors: the
+  // piece's page and its card. The card scrolls itself (scrollbar hidden) for a long dream.
   // The desktop card carries its own return so the action remains reachable
   // when a tall card covers the globe's corner control. The phone sheet owns
   // its close button. The kin, the read-code row and the also-resting list
@@ -433,12 +435,14 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
           <DreamSignature signedBy={signedBy} tone="stage" align="left" className="mt-4" />
         </section>
       ) : (
-        <section className="px-[26px] pt-[26px] pb-[20px] text-center">
-          <p className="font-reading text-[17px] leading-[1.45]" style={{ color: MUTED }}>
-            no dream is kept here yet.
-          </p>
-          <p className="font-reading text-[17px] leading-[1.45]" style={{ color: MUTED }}>
-            this vessel waits for a caretaker.
+        /* A piece with no dream yet is introduced by its own name. It used to
+           open with two lines about what it lacks and never say what it was. */
+        <section className="px-[26px] pt-[24px] pb-[10px]">
+          <h3 className="font-display text-[28px] font-medium leading-tight" style={{ color: PARCHMENT }}>
+            {title.replace(/\s*-\s*\d+\s*$/, '')}
+          </h3>
+          <p className="mt-1 font-reading text-body leading-[1.5]" style={{ color: MUTED }}>
+            Made by hand by Adrian Rasmussen
           </p>
         </section>
       )}
@@ -450,7 +454,7 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
             sub-line. Leading with the code put an unexplained initialism in
             front of the one human fact on the line ("alive in London"), which
             is the fact a reader is actually here for. */}
-        <p className="font-reading text-[16px] leading-[1.5]" style={{ color: MUTED }}>
+        <p className="font-reading text-body leading-[1.5]" style={{ color: MUTED }}>
           {standingRest}
           {code && (
             <>
@@ -482,19 +486,30 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
         )}
       </div>
 
-      {/* The one action: open the book. */}
+      {/* The two ways on: the piece's own page, where the artwork is, and the
+          card it carries. The Atlas used to end at one door named for the book. */}
       <footer
-        className="mt-6 flex flex-col gap-3 px-[26px] pt-[22px] pb-[26px]"
+        className="mt-6 flex flex-col px-[26px] pt-[10px] pb-[20px]"
         style={{ borderTop: '1px solid rgba(196,170,124,0.12)' }}
       >
         <Link
           to={bookHref}
-          className="flex items-center justify-between font-reading text-[17px] transition-colors hover:text-bronze-300"
+          className={doorClass}
           style={{ color: PARCHMENT }}
         >
-          open the book
+          See this piece
           <span style={{ color: BRONZE }}>→</span>
         </Link>
+        {typeof piece.cardNumber === 'number' && (
+          <Link
+            to={`/universal-language/${piece.cardNumber}`}
+            className={doorClass}
+            style={{ color: PARCHMENT }}
+          >
+            Read its Oracle card
+            <span style={{ color: BRONZE }}>→</span>
+          </Link>
+        )}
       </footer>
       </div>
     </>,

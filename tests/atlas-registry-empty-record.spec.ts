@@ -18,7 +18,7 @@ test('registry shows a true empty record and counts searchable real entries only
   // An empty record has nothing to search or filter, so no controls show.
   await expect(page.getByText('0 pieces', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('searchbox')).toHaveCount(0);
-  await expect(page.locator('li')).toHaveCount(0);
+  await expect(page.locator('#main-content li')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('registry-empty.png'), scale: 'css' });
 
   pieces = [{

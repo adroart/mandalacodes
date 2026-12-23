@@ -72,12 +72,12 @@ const OracleSystems: React.FC = () => {
           The Universal Language reads through three lenses, three vocabularies for the same shape of energy. The I Ching arrives from ancient China. Human Design emerged in 1987; the Gene Keys began in 2002, drawing on both earlier systems. None of this is mine. The cards are an offering of gratitude.
         </p>
 
-        <nav aria-label="Explore systems" className="mt-12 sm:mt-14 flex flex-wrap gap-x-6 gap-y-2 border-y border-line py-5">
+        <nav aria-label="Explore systems" className="mt-12 sm:mt-14 flex justify-between gap-x-4 border-y border-line py-1 sm:justify-start sm:gap-x-8">
           {SECTIONS.map((s) => (
             <a
               key={s.id}
               href={`#${s.id}`}
-              className="font-label text-label uppercase tracking-[0.28em] text-ink-muted hover:text-link transition-colors"
+              className="inline-flex min-h-11 items-center whitespace-nowrap font-reading text-body text-ink-soft hover:text-link transition-colors"
             >
               {s.label}
             </a>

@@ -2,30 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useProfile } from '../../lib/profile/context';
 import { searchPlaces, type Place } from '../../lib/astrology/places';
 import type { ProfileInputs } from '../../lib/profile/storage';
+import { parseBirthTime, sayBirthTime } from '../../lib/profile/birthTime';
 
 interface ProfileFormProps {
   initial?: ProfileInputs | null;
   onSaved?: () => void;
   /** The birth-time card: short labels, no hints, "Show my cards". */
   compact?: boolean;
-}
-
-/* 24-hour time entry as plain text. Strip non-digits, cap at 4 digits, and
-   insert the colon after the hour so typing "2345" becomes "23:45" and "9" can
-   grow into "09:00". No coercion while typing — the value only settles when the
-   user has entered it, so typing "23" never jumps to "02". */
-function formatTimeInput(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 4);
-  if (digits.length <= 2) return digits;
-  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
-}
-
-function isValidTime(value: string): boolean {
-  const m = /^(\d{2}):(\d{2})$/.exec(value);
-  if (!m) return false;
-  const h = Number(m[1]);
-  const min = Number(m[2]);
-  return h >= 0 && h <= 23 && min >= 0 && min <= 59;
 }
 
 const ProfileForm: React.FC<ProfileFormProps> = ({ initial, onSaved, compact = false }) => {
@@ -100,15 +83,30 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ initial, onSaved, compact = f
     };
   }, [placeQuery, place, searchRetry]);
 
-  const canSubmit = !!date && isValidTime(time) && !!place && !submitting;
+  /* The button is never a dead grey block: pressed early, it says what is still
+     needed and goes to the first field that needs it. */
+  const birthTime = parseBirthTime(time);
+  const missing: Array<{ id: string; text: string }> = [];
+  if (!date) missing.push({ id: 'profile-date', text: 'Add your birth date.' });
+  if (!birthTime) missing.push({ id: 'profile-time', text: time.trim() ? 'That time could not be read. Try 2:30 pm or 14:30.' : 'Add your birth time, like 2:30 pm or 14:30.' });
+  if (!place) missing.push({ id: 'profile-place', text: placeQuery.trim() ? 'Choose your birth place from the list.' : 'Add the city you were born in.' });
+  const [tried, setTried] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(false);
+  const missingFor = (id: string) => (tried ? missing.find((m) => m.id === id)?.text : undefined);
+  const timeProblem = missingFor('profile-time') ?? (timeLeft && time.trim() && !birthTime ? 'That time could not be read. Try 2:30 pm or 14:30.' : undefined);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit || !place) return;
+    if (submitting) return;
+    if (missing.length > 0 || !place || !birthTime) {
+      setTried(true);
+      if (missing[0]) document.getElementById(missing[0].id)?.focus();
+      return;
+    }
     setError(null);
     setSubmitting(true);
     try {
-      await save({ date, time, place });
+      await save({ date, time: birthTime, place });
       onSaved?.();
     } catch (err) {
       setError(
@@ -150,33 +148,38 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ initial, onSaved, compact = f
           className="field profile-form__input"
           required
           autoComplete="bday"
+          aria-invalid={!!missingFor('profile-date')}
+          aria-describedby={missingFor('profile-date') ? 'profile-date-note' : undefined}
         />
+        {missingFor('profile-date') && <p id="profile-date-note" className="profile-form__error">{missingFor('profile-date')}</p>}
       </div>
 
       <div className="profile-form__field">
         <label htmlFor="profile-time" className="field-label profile-form__label">
           {compact ? 'Time' : 'Birth time'}
         </label>
-        {/* Plain text field rather than type=time: the native picker fights
-           free 24-hour typing (typing "23" in the hour column gets coerced).
-           This accepts digits, auto-inserts the colon, and keeps the same
-           HH:MM string the rest of the pipeline expects. */}
+        {/* Plain text, read the way people write a time (lib/profile/birthTime).
+           Nothing is rewritten while typing; the time is said back in words
+           beneath, so a morning typed for an afternoon is seen at once. */}
         <input
           id="profile-time"
           type="text"
-          inputMode="numeric"
           value={time}
-          onChange={(e) => setTime(formatTimeInput(e.target.value))}
+          onChange={(e) => { setTime(e.target.value); setTimeLeft(false); }}
+          onBlur={() => setTimeLeft(true)}
           className="field profile-form__input"
-          placeholder={compact ? '23:45' : 'HH:MM'}
-          maxLength={5}
+          placeholder="2:30 pm or 14:30"
+          maxLength={12}
           autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
           required
-          aria-invalid={!!time && !isValidTime(time)}
+          aria-invalid={!!timeProblem}
+          aria-describedby="profile-time-note"
         />
-        {!compact && <p className="profile-form__help">
-          24-hour time, e.g. 23:45. As exact as possible: every minute matters for the moving positions.
-        </p>}
+        <p id="profile-time-note" className={timeProblem ? 'profile-form__error' : 'profile-form__help'} aria-live="polite">
+          {timeProblem ?? (birthTime ? sayBirthTime(birthTime) : compact ? '' : 'As exact as you can: every minute matters for the moving positions.')}
+        </p>
       </div>
 
       <div className="profile-form__field">
@@ -203,7 +206,10 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ initial, onSaved, compact = f
           aria-controls="profile-place-list"
           aria-activedescendant={activeIndex >= 0 ? `profile-place-opt-${activeIndex}` : undefined}
           required
+          aria-invalid={!!missingFor('profile-place')}
+          aria-describedby={missingFor('profile-place') ? 'profile-place-note' : undefined}
         />
+        {missingFor('profile-place') && !(showSuggestions && hasQuery) && <p id="profile-place-note" className="profile-form__error">{missingFor('profile-place')}</p>}
         {showSuggestions && hasQuery && (
           suggestions.length > 0 ? (
             <ul
@@ -243,15 +249,15 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ initial, onSaved, compact = f
         )}
         {place && !compact && (
           <p className="profile-form__help">
-            {place.tzId} resolved from {place.label}
+            Time zone found: {place.tzId.replace(/_/g, ' ')}
           </p>
         )}
       </div>
 
       {error && <p className="profile-form__error" role="alert">{error}</p>}
 
-      <button type="submit" className="btn btn-primary profile-form__submit" disabled={!canSubmit}>
-        {submitting ? 'Building...' : compact ? 'Show my cards' : 'Build my profile'}
+      <button type="submit" className="btn btn-primary profile-form__submit" disabled={submitting}>
+        {submitting ? 'Building' : compact ? 'Show my cards' : 'Build my profile'}
       </button>
 
       <style>{`
@@ -274,12 +280,15 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ initial, onSaved, compact = f
         }
         .profile-form__help {
           font-family: var(--font-ui);
-          font-size: 11px;
-          color: var(--color-wood-600);
+          font-size: var(--text-caption);
+          margin: 0;
+          color: var(--color-ink-muted);
         }
+        .profile-form__help:empty { display: none; }
         .profile-form__error {
           font-family: var(--font-ui);
-          font-size: 12px;
+          font-size: var(--text-caption);
+          margin: 0;
           color: var(--color-danger-text);
         }
         .profile-form__suggestions {

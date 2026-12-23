@@ -74,7 +74,7 @@ export function LightCodesPage() {
         <h1 className="mt-3 font-display text-[clamp(2.8rem,8vw,5.5rem)] leading-[0.95]">Light Codes</h1>
         <p className="mt-5 font-reading text-card-title leading-[1.5] text-wood-800 sm:text-card-title">Browse 68 numbered works from the Light Codes series.</p>
       </header>
-      <div className="mt-6 flex flex-wrap gap-2 border-y border-line-strong py-3" role="group" aria-label="Filter artwork by category">
+      <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap border-y border-line-strong py-3" role="group" aria-label="Filter artwork by category">
         {(['all', 'frequency-foundation', 'embodied-vibration', 'resonant-formations'] as const).map((value) => <button
           key={value} type="button" aria-label={`${value === 'all' ? 'All artwork' : categoryLabels[value]} (${value === 'all' ? lightCodes.length : counts[value]})`} aria-pressed={category === value} onClick={() => setCategory(value)}
           className="btn btn-chip">

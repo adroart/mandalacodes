@@ -44,14 +44,15 @@ async function visibleSharedNavigationLabel(page: Page, scope = '.site-bar-root'
   const menuButton = navigation.getByRole('button', { name: 'Open menu' });
   if (await menuButton.isVisible()) {
     await menuButton.click();
-    const mobileLabel = page.getByRole('navigation', { name: 'Mobile navigation' }).locator('.font-label').first();
-    await expect(mobileLabel).toBeVisible();
-    return mobileLabel;
+    // The phone menu sets each place's name in the display face, over a plain line.
+    const label = page.getByRole('navigation', { name: 'Mobile navigation' }).locator('.font-display').first();
+    await expect(label).toBeVisible();
+    return { label, role: '--font-display' as FontRole };
   }
 
   const inlineLabel = navigation.locator('.font-label').first();
   await expect(inlineLabel).toBeVisible();
-  return inlineLabel;
+  return { label: inlineLabel, role: '--font-ui' as FontRole };
 }
 
 test('the oracle reading resolves typography through the shared roles', async ({ page }) => {
@@ -71,7 +72,7 @@ test('the oracle reading resolves typography through the shared roles', async ({
   // shorter fallback list; the contract is the selected shared face.
   await expectComputedFontRoleFace(visibleTitle, '--font-display');
   await expectComputedFontRole(prose, '--font-reading');
-  await expectComputedFontRole(navigation, '--font-ui');
+  await expectComputedFontRole(navigation.label, navigation.role);
 });
 
 test('the learn article resolves typography through the same shared roles', async ({ page }) => {
@@ -87,5 +88,5 @@ test('the learn article resolves typography through the same shared roles', asyn
 
   await expectComputedFontRole(title, '--font-display');
   await expectComputedFontRole(prose, '--font-reading');
-  await expectComputedFontRole(navigation, '--font-ui');
+  await expectComputedFontRole(navigation.label, navigation.role);
 });
