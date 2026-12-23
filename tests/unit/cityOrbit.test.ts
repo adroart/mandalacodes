@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   clampZoom,
+  crowdLightScale,
+  ORBIT_MAX_RADIUS,
   orbitOffset,
   orbitRadius,
   zoomedDistance,
@@ -15,7 +17,7 @@ describe('city orbit (ruling G30)', () => {
   });
 
   it('every piece of a city gets its own place on the orbit', () => {
-    const pts = Array.from({ length: 12 }, (_, i) => orbitOffset(i, 12, 0));
+    const pts = Array.from({ length: 8 }, (_, i) => orbitOffset(i, 8, 0));
     for (let i = 0; i < pts.length; i++) {
       for (let j = i + 1; j < pts.length; j++) {
         const d = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]);
@@ -48,9 +50,20 @@ describe('city orbit (ruling G30)', () => {
     expect(turn(0)).toBeGreaterThan(turn(29));
   });
 
-  it('the orbit grows with the crowd, softly', () => {
-    expect(orbitRadius(10)).toBeGreaterThan(orbitRadius(3));
-    expect(orbitRadius(40) / orbitRadius(10)).toBeLessThan(2.2);
+  it('grows with the crowd, then stays on its city', () => {
+    expect(orbitRadius(6)).toBeGreaterThan(orbitRadius(3));
+    expect(orbitRadius(174)).toBe(ORBIT_MAX_RADIUS);
+    for (let i = 0; i < 174; i++) {
+      const [x, y] = orbitOffset(i, 174, 2);
+      expect(Math.hypot(x, y)).toBeLessThanOrEqual(ORBIT_MAX_RADIUS + 1e-9);
+    }
+  });
+
+  it('draws a crowd as finer lights, and leaves a small city alone', () => {
+    expect(crowdLightScale(1)).toBe(1);
+    expect(crowdLightScale(5)).toBe(1);
+    expect(crowdLightScale(40)).toBeLessThan(1);
+    expect(crowdLightScale(174)).toBeGreaterThan(0.3);
   });
 });
 

@@ -16,14 +16,37 @@
  * only brings the whole orbit closer.
  *
  * Offsets are in units of one light's on-screen radius, so the orbit keeps its
- * shape at every camera distance and the lights never pile on top of each
- * other. Pure, so the renderer, the pick and the tests share one layout. */
+ * shape at every camera distance. A small city keeps the wide spiral; a crowd
+ * draws in, with finer lights, so it never covers its neighbours. Pure, so the renderer, the pick and the tests share one layout. */
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
 /** Distance between neighbouring orbits, in light radii. Wide on purpose:
  *  Adrian picked the wider spiral. */
 export const ORBIT_SPACING = 0.95;
+
+/** The widest an orbit may reach, in light radii. The city is one point on the
+ *  map, so a crowd gathers closer instead of reaching over its neighbours: the
+ *  works resting at the Bali studio once spread across Indonesia and Australia. */
+export const ORBIT_MAX_RADIUS = 4.5;
+
+/** The smallest a light is drawn in a full crowd, as a share of its own size. */
+const CROWD_MIN_SCALE = 0.35;
+
+function openRadius(count: number): number {
+  return ORBIT_SPACING * Math.sqrt(count - 1 + 0.6) * 1.6;
+}
+
+/** How much a crowd's spiral is drawn in to stay on its city (1 = not at all). */
+function crowdSqueeze(count: number): number {
+  return count <= 1 ? 1 : Math.min(1, ORBIT_MAX_RADIUS / openRadius(count));
+}
+
+/** Each light shrinks with the spiral, so a crowd reads as many fine lights
+ *  and not one bright blot. Relative sizes between pieces are kept. */
+export function crowdLightScale(count: number): number {
+  return Math.max(CROWD_MIN_SCALE, crowdSqueeze(count));
+}
 
 /** Turns per second of the innermost light; outer lights turn slower. */
 export const ORBIT_SPEED = 0.16;
@@ -38,12 +61,13 @@ export function orbitOffset(index: number, count: number, seconds: number): [num
   const r = ORBIT_SPACING * Math.sqrt(index + 0.6) * 1.6;
   const turn = seconds * ORBIT_SPEED * Math.PI * 2 * (1 / (1 + r / 3));
   const a = index * GOLDEN + turn;
-  return [Math.cos(a) * r, Math.sin(a) * r];
+  const reach = r * crowdSqueeze(count);
+  return [Math.cos(a) * reach, Math.sin(a) * reach];
 }
 
 /** The outer radius of an orbit of `count` lights, in light radii (0 for one). */
 export function orbitRadius(count: number): number {
-  return count <= 1 ? 0 : ORBIT_SPACING * Math.sqrt(count - 1 + 0.6) * 1.6;
+  return count <= 1 ? 0 : Math.min(ORBIT_MAX_RADIUS, openRadius(count));
 }
 
 /* User zoom (G31). 0 = the resting framing, 1 = closest. The camera moves

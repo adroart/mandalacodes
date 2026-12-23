@@ -77,8 +77,8 @@ const PieceSidePanel: React.FC<PieceSidePanelProps> = ({
     ? 'seeking ground'
     : isUnawakened
     ? piece.cityLabel
-      ? `at rest in ${piece.cityLabel}, awaiting its keeper`
-      : 'awaiting its keeper'
+      ? `at rest in ${piece.cityLabel}, awaiting its caretaker`
+      : 'awaiting its caretaker'
     : piece.cityLabel
     ? `placed in ${piece.cityLabel}`
     : 'placed';

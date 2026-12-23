@@ -24,7 +24,7 @@ import {
   useRig,
 } from './rig';
 import { gridMarkerSize, markerEnergy } from '../../../utils/gridLight';
-import { orbitOffset } from '../../../utils/cityOrbit';
+import { crowdLightScale, orbitOffset } from '../../../utils/cityOrbit';
 
 const CAPACITY = 2048;
 const MARKER_LIFT = 1.012;
@@ -414,6 +414,7 @@ export default function Markers({
       // orbit around the city's one point; a single piece is its own unit.
       const units = n.members && n.members.length > 1 ? n.members : [n];
       const isCity = units.length > 1;
+      const crowd = crowdLightScale(units.length);
       const citySelected = n.id === selectedRef.current;
       for (let k = 0; k < units.length && write < CAPACITY; k++) {
         const u = units[k];
@@ -425,7 +426,7 @@ export default function Markers({
         // Base color stays plain; glow rides aBright below and the ember dims
         // via alphaScaleFor. Size is the piece's own marker size (G1).
         col.setXYZ(write, c.r, c.g, c.b);
-        size.setX(write, sizeFor(u.status) * gridMarkerSize(u.markerSize));
+        size.setX(write, sizeFor(u.status) * gridMarkerSize(u.markerSize) * crowd);
         // Inside a lens a city's own lights answer one by one: the pieces
         // outside it recede while the matching ones stay lit.
         let a = entry.alpha;

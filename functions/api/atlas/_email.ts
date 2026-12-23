@@ -98,7 +98,7 @@ export function claimInviteEmailSubject(kind: ClaimInviteKind): string {
     case 'sale':
       return 'Your piece has a living book · come claim it';
     case 'request-approved':
-      return 'Your stewardship request was approved · the book opens to you';
+      return 'Your request to care for a piece was approved · the book opens to you';
   }
 }
 
@@ -126,7 +126,7 @@ export function claimInviteEmailBody(
   }
   const title = pieceTitle ?? 'this piece';
   return (
-    `Your request to steward ${title} was approved. The book is open\n` +
+    `Your request to be the caretaker of ${title} was approved. The book is open\n` +
     `to you now.\n\n` +
     `Sign in with this email address to complete the claim:\n\n` +
     `${CLAIM_PAGE_URL}\n\n` +

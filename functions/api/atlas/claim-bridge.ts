@@ -231,7 +231,7 @@ export async function onRequestPost(
       // refused when their claim is, in fact, pending.
       const status: BridgeResult['status'] = plan.error.includes('at most')
         ? 'rate_limited'
-        : plan.error.includes('already steward')
+        : plan.error.includes('already this piece')
           ? 'self'
           : 'duplicate';
       return { next: [...requests], result: { status } };

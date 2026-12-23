@@ -362,7 +362,7 @@ const PhysicalPiecePage: React.FC = () => {
   // ("first steward"…) softened to the keeper's voice. Public state carries no
   // transfer count, so the certificate names the founding keeper honestly.
   const lineageLine = claimed
-    ? `In the hands of its ${stewardOrdinalLabel(1).replace('steward', 'caretaker')}`
+    ? `In the hands of its ${stewardOrdinalLabel(1)}`
     : null;
 
   const claimHref = `/atlas/claim?piece=${encodeURIComponent(piece.pieceId)}${

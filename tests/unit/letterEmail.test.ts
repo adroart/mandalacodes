@@ -66,7 +66,7 @@ describe('claimInviteEmailSubject', () => {
       'Your piece has a living book · come claim it',
     );
     expect(claimInviteEmailSubject('request-approved')).toBe(
-      'Your stewardship request was approved · the book opens to you',
+      'Your request to care for a piece was approved · the book opens to you',
     );
   });
 
@@ -93,14 +93,14 @@ describe('claimInviteEmailBody', () => {
 
   it('names the piece and links the claim page (request-approved, with a title)', () => {
     const body = claimInviteEmailBody('request-approved', 'Emergence');
-    expect(body).toContain('Your request to steward Emergence was approved.');
+    expect(body).toContain('Your request to be the caretaker of Emergence was approved.');
     expect(body).toContain('https://mandalacodes.com/atlas/claim');
     expect(body).toContain('Adrian Rasmussen');
   });
 
   it('falls back gracefully when no title resolves (request-approved)', () => {
     const body = claimInviteEmailBody('request-approved');
-    expect(body).toContain('Your request to steward this piece was approved.');
+    expect(body).toContain('Your request to be the caretaker of this piece was approved.');
     expect(body).toContain('https://mandalacodes.com/atlas/claim');
   });
 

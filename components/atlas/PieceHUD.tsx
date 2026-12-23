@@ -154,8 +154,8 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
     ? 'seeking ground'
     : isUnawakened
       ? piece.cityLabel
-        ? `at rest in ${piece.cityLabel}, awaiting its keeper`
-        : 'awaiting its keeper'
+        ? `at rest in ${piece.cityLabel}, awaiting its caretaker`
+        : 'awaiting its caretaker'
       : piece.cityLabel
         ? `alive in ${piece.cityLabel}`
         : 'alive';
@@ -438,7 +438,7 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
             no dream is kept here yet.
           </p>
           <p className="font-reading text-[17px] leading-[1.45]" style={{ color: MUTED }}>
-            this vessel waits for a keeper.
+            this vessel waits for a caretaker.
           </p>
         </section>
       )}

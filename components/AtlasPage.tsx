@@ -1325,7 +1325,7 @@ const AtlasPage: React.FC = () => {
                       <>
                         {atStudioCount} {atStudioCount === 1 ? 'piece' : 'pieces'}
                         <span className="ml-2 normal-case tracking-normal text-caption text-ink-faint">
-                          each waiting for its keeper
+                          each waiting for its caretaker
                         </span>
                       </>
                     ) : (
@@ -1742,7 +1742,7 @@ const AtlasPage: React.FC = () => {
                       : 'text-ink-faint border-[rgba(196,170,124,0.3)] hover:text-wood-800 hover:border-atlas-gold'
                   }`}
                 >
-                  the wall
+                  the artworks
                 </button>
                 <span aria-hidden className="text-wood-400 text-[13px] leading-none">
                   /

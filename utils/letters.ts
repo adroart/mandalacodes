@@ -121,7 +121,7 @@ export function composeKinClaimBody(ctx: KinClaimContext): string {
       `Trigrams do not know distance. We are kin across the whole turning world. ` +
       (o ? `${o.charAt(0).toUpperCase() + o.slice(1)} now burns, and it is family.` : `One more ember in the same fire.`),
     (o) =>
-      `Word reaches me from ${city}: a kin of mine, another keeper of ${t}, ` +
+      `Word reaches me from ${city}: a kin of mine, another caretaker of ${t}, ` +
       `has been lit. We share a single trigram and, tonight, a single sky. ` +
       (o ? `It is ${o}. I was here before it, and I am glad of its company.` : `The map grows warmer by one light.`),
     (o) =>
@@ -266,20 +266,20 @@ export interface TransferContext {
 export function composeTransferBody(ctx: TransferContext): string {
   const templates: string[] = [
     `I have changed hands before. ` +
-      `A previous steward kept me, and now you do. The record between us is unbroken, ` +
+      `A previous caretaker kept me, and now you do. The record between us is unbroken, ` +
       `and the whole of it is yours to read. Welcome. I am glad to be kept by you.`,
     `You are not the first to hold me, and I hope not the last. ` +
       `What came before is written in my book, every page of it intact. ` +
       `Begin where you like; I will carry forward whatever you add.`,
     `I come to you with a history already begun. ` +
-      `A previous steward set things down in me; those pages stay. ` +
+      `A previous caretaker set things down in me; those pages stay. ` +
       `Now the record is in your hands. Add to it, and it travels on.`,
     `This is not my first keeping. ` +
       `I have been somewhere before this, and the book remembers it for both of us. ` +
       `You hold the whole of me now. There is nothing here you may not read.`,
     `Hands have passed me along to reach you. ` +
       `The record never resets; it only lengthens. ` +
-      `Whatever a previous steward wrote remains, and whatever you write will outlast us both.`,
+      `Whatever a previous caretaker wrote remains, and whatever you write will outlast us both.`,
   ];
 
   const idx = seedIndex(ctx.seed, templates.length);

@@ -809,7 +809,7 @@ const TheWall: React.FC<Props> = ({ cards, onSelectOnGlobe }) => {
         id="atlas-wall-heading"
         className="font-display text-3xl text-ink font-medium mb-2"
       >
-        The wall
+        The artworks
       </h2>
       {cards.length > 0 && (
         <p className="font-reading text-base text-ink-soft leading-[1.7] max-w-prose">
@@ -824,7 +824,7 @@ const TheWall: React.FC<Props> = ({ cards, onSelectOnGlobe }) => {
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <div
             role="group"
-            aria-label="How close you stand to the wall"
+            aria-label="How close you stand to the artworks"
             className="flex items-center gap-2.5 ml-auto"
           >
             <span className="font-label text-label uppercase tracking-[0.2em] text-ink-faint">
@@ -853,7 +853,7 @@ const TheWall: React.FC<Props> = ({ cards, onSelectOnGlobe }) => {
           <LedgerSearchField
             value={typed}
             onChange={setTyped}
-            ariaLabel="Search the wall by title, city, or dream"
+            ariaLabel="Search the artworks by title, city, or dream"
           />
           <LedgerSelect
             label="kind"

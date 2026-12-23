@@ -129,7 +129,7 @@ const StewardRequests: React.FC<StewardRequestsProps> = ({
         Requests
       </span>
       <p className="font-reading text-base text-stone-700 leading-[1.6] mb-4">
-        Someone has asked to become this piece's steward. Only you can pass
+        Someone has asked to become this piece's caretaker. Only you can pass
         it on — approving hands them the book.
       </p>
 
