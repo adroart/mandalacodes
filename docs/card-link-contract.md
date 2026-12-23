@@ -1,3 +1,14 @@
+---
+title: "How each of the 64 cards joins its artwork on the art site"
+kg:
+  id: mandala:card-links
+  type: document
+  status: active
+  audience: private
+  relations:
+    depends_on: ["art:part:work"]
+---
+
 # Universal Language cross-project identity check
 
 From an installed Mandala Codes checkout, run:
