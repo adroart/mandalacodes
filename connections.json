@@ -1,5 +1,8 @@
 {
   "project": "mandala",
   "neighbours": ["art"],
-  "pages": ["docs/*.md"]
+  "pages": ["docs/*.md"],
+  "series": [
+    { "files": ["oracle/cards/*.md"], "kind": "card", "key": "number", "title": "card_name" }
+  ]
 }
