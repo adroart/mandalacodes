@@ -35,7 +35,7 @@ export interface CityListHUDProps {
 }
 
 /* The voice for a piece's state, kept to Adrian's register: a placed-and-
-   claimed piece is "kept", one with no caretaker yet is "waiting", an unplaced
+   claimed piece is "kept", one with no keeper yet is "waiting", an unplaced
    one is still "seeking". */
 function statusWord(status: CityMember['status']): string {
   return status === 'placed' ? 'kept' : status === 'unawakened' ? 'waiting' : 'seeking';
@@ -49,7 +49,7 @@ const CityListHUD: React.FC<CityListHUDProps> = ({
   inSheet = false,
 }) => {
   /* When every piece here stands the same way, the heading says it once. Bali
-     holds every work without a caretaker, and the list used to repeat the same
+     holds every work without a keeper, and the list used to repeat the same
      word beside each of them. */
   const allWaiting = members.every((m) => m.status === 'unawakened');
   const mixed = new Set(members.map((m) => m.status)).size > 1;
@@ -112,7 +112,7 @@ const CityListHUD: React.FC<CityListHUDProps> = ({
 
       <div className={`p-5 sm:p-6 ${scrollCap}`}>
         <Label>
-          {members.length} {members.length === 1 ? 'piece rests here' : 'pieces rest here'}{allWaiting ? ', each waiting for its caretaker' : ''}
+          {members.length} {members.length === 1 ? 'piece rests here' : 'pieces rest here'}{allWaiting ? ', each waiting for its keeper' : ''}
         </Label>
 
         {/* City name */}

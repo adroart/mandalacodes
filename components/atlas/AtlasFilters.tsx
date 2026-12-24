@@ -10,7 +10,7 @@ export interface AtlasFiltersProps {
   onStatusChange: (next: AtlasStatusFilter) => void;
   placedCount: number;
   seekingCount: number;
-  /** Works that exist and rest at the studio, no caretaker yet. */
+  /** Works that exist and rest at the studio, no keeper yet. */
   waitingCount?: number;
   threadsShown?: number;
   threadsTotal?: number;
@@ -36,7 +36,7 @@ const AtlasFilters: React.FC<AtlasFiltersProps> = ({
   const tally = [
     `${counts.all} ${counts.all === 1 ? 'piece' : 'pieces'}`,
     placedCount > 0 && `${placedCount} placed`,
-    waitingCount > 0 && `${waitingCount} waiting for a caretaker`,
+    waitingCount > 0 && `${waitingCount} waiting for a keeper`,
     seekingCount > 0 && `${seekingCount} seeking ground`,
   ].filter(Boolean).join(' · ');
   return (

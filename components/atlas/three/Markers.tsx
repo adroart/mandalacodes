@@ -86,7 +86,7 @@ const VERT = /* glsl */ `
     float own = 1.0 + aOwned * 0.25;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     // aSize carries the piece's marker size (its physical size and catalogue
-    // price) and nothing else: a city never grows for its count. aBright, the caretaker's
+    // price) and nothing else: a city never grows for its count. aBright, the keeper's
     // feeding, never touches the size (Adrian's rulings G1, G2).
     float perspective = uPixelRatio * (4.9 / -mv.z);
     gl_PointSize = aSize * pulse * sel * flash * own * perspective;
@@ -141,7 +141,7 @@ const FRAG = /* glsl */ `
     float orr = 0.66 + 0.04 * sin(uTime * 1.4);
     float oring = vOwned * smoothstep(0.08, 0.0, abs(d - orr)) * 0.85;
     float energy = (core * 1.7 + halo + flare + ring + wave + yring + oring) * (1.0 + vFlash * 1.3 + vOwned * 0.25);
-    // Glow, the caretaker's feeding: a continuous warm scale lifts the
+    // Glow, the keeper's feeding: a continuous warm scale lifts the
     // fragment energy. Applied at 75% so dense clusters keep their shape
     // under additive blending instead of stacking to white.
     energy *= mix(1.0, vBright, 0.75);
@@ -189,7 +189,7 @@ function alphaScaleFor(status: GlobeNode['status']): number {
 /* Size and glow (Adrian's rulings G1 to G3, art site todo/plans/rulings.md):
    the marker's size is the piece (its physical size and catalogue price, as
    the feed gives `markerSize`) times the city count growth, soft capped
-   (Adrian's answer 2). Its glow is the caretaker's feeding alone; a city
+   (Adrian's answer 2). Its glow is the keeper's feeding alone; a city
    glows as its warmest light. Neither size band nor price ever brightens a
    light, and a count never does. Both live in utils/gridLight.ts. */
 

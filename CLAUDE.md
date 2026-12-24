@@ -1,6 +1,6 @@
 # Mandala Codes
 
-Adrian's rulings for the shared Resonant Grid, the globe, caretakers and wording live in the art site repo. Start at its front door, https://github.com/adroart/Adrian-Website/blob/v2/canon/README.md , and read https://github.com/adroart/Adrian-Website/blob/v2/canon/rulings.md . A row there beats any default here. The globe: dot size is the piece (size and cost); glow is the caretaker's feeding.
+Adrian's rulings for the shared Resonant Grid, the globe, keepers and wording live in the art site repo. Start at its front door, https://github.com/adroart/Adrian-Website/blob/v2/canon/README.md , and read https://github.com/adroart/Adrian-Website/blob/v2/canon/rulings.md . A row there beats any default here. The globe: dot size is the piece (size and cost); glow is the keeper's feeding. The word visitors read is "keeper" (ruling G64).
 
 Oracle deck reader and site at mandalacodes.com (Universal Language cards, readings, atlas, learn pages).
 

@@ -126,7 +126,7 @@ export function claimInviteEmailBody(
   }
   const title = pieceTitle ?? 'this piece';
   return (
-    `Your request to be the caretaker of ${title} was approved. The book is open\n` +
+    `Your request to be the keeper of ${title} was approved. The book is open\n` +
     `to you now.\n\n` +
     `Sign in with this email address to complete the claim:\n\n` +
     `${CLAIM_PAGE_URL}\n\n` +

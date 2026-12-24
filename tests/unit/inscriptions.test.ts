@@ -377,17 +377,17 @@ describe('role + generation attribution', () => {
     ]);
     expect(deriveStewardGenerations(chain)).toEqual([STEWARD_A, STEWARD_B]);
     // The second steward reads the first's entry attributed by role only:
-    expect(attributionFor(STEWARD_A, STEWARD_B, chain)).toBe('first caretaker');
+    expect(attributionFor(STEWARD_A, STEWARD_B, chain)).toBe('first keeper');
     expect(attributionFor(STEWARD_B, STEWARD_B, chain)).toBe('you');
-    expect(attributionFor('user_unknown', STEWARD_B, chain)).toBe('a previous caretaker');
-    expect(attributionFor(null, STEWARD_B, chain)).toBe('a previous caretaker');
+    expect(attributionFor('user_unknown', STEWARD_B, chain)).toBe('a previous keeper');
+    expect(attributionFor(null, STEWARD_B, chain)).toBe('a previous keeper');
   });
 
   it('ordinal labels degrade gracefully past ten', () => {
-    expect(stewardOrdinalLabel(1)).toBe('first caretaker');
-    expect(stewardOrdinalLabel(2)).toBe('second caretaker');
-    expect(stewardOrdinalLabel(10)).toBe('tenth caretaker');
-    expect(stewardOrdinalLabel(11)).toBe('caretaker 11');
+    expect(stewardOrdinalLabel(1)).toBe('first keeper');
+    expect(stewardOrdinalLabel(2)).toBe('second keeper');
+    expect(stewardOrdinalLabel(10)).toBe('tenth keeper');
+    expect(stewardOrdinalLabel(11)).toBe('keeper 11');
   });
 });
 

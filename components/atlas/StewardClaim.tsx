@@ -958,7 +958,7 @@ const StewardClaim: React.FC = () => {
             <div className="text-left">
               <p className="font-display text-sm text-stone-600">
                 If this piece came to you another way, an auction, a gift, an
-                inheritance, ask here to be its caretaker. The current caretaker,
+                inheritance, ask here to be its keeper. The current keeper,
                 or Adrian, will approve it.
               </p>
               <RequestStewardship
@@ -970,7 +970,7 @@ const StewardClaim: React.FC = () => {
           ) : (
             <p className="font-display text-sm text-stone-600 mb-5">
               If you hold one of Adrian&apos;s pieces, scan the code on its
-              back, or find it on the map, and ask to be its caretaker from
+              back, or find it on the map, and ask to be its keeper from
               the piece&apos;s own page.
             </p>
           )}

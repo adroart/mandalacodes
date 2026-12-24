@@ -542,7 +542,7 @@ const StewardEdit: React.FC = () => {
               to="/atlas"
               className="font-label text-label uppercase tracking-[0.18em] font-semibold text-link hover:text-accent focus:outline-2 focus:outline-bronze-700 focus:outline-offset-2 transition-colors"
             >
-              Came to it another way? Ask to be its caretaker →
+              Came to it another way? Ask to be its keeper →
             </Link>
             <Link
               to="/atlas/homecoming"
@@ -848,7 +848,7 @@ const StewardEdit: React.FC = () => {
           {/* Chart presence — the constellation of keepers, under Let it shine */}
           <div className="mt-8 pt-8 border-t border-line-faint">
             <span className="block font-label text-label uppercase tracking-[0.2em] text-ink-muted font-semibold mb-2">
-              Join the constellation of caretakers
+              Join the constellation of keepers
             </span>
             <p className="font-display text-sm text-stone-600 mb-4">
               Turn this on and your piece joins the kinship constellation; arcs

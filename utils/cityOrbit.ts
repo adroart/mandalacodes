@@ -8,7 +8,7 @@
  *   wider spiral."
  *
  * Every piece keeps its own light at its own size (the piece's size and cost,
- * ruling G1) and its own glow (its caretaker's feeding, G2). The city never
+ * ruling G1) and its own glow (its keeper's feeding, G2). The city never
  * grows into one bigger dot for its count. The lights sit on a wide golden
  * angle spiral around the city's single point and turn slowly, the inner ones
  * a little faster, like a planetary system. The city is the finest place the

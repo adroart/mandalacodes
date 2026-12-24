@@ -11,7 +11,7 @@ import { GRID_MAX_SIZE, GRID_MIN_SIZE } from '../../../utils/gridLight';
  * canonical record stays canonical and Mandala's presentation stays intact.
  *
  * Registered identities cross the seam as lights. Every other identity is a
- * work no caretaker has registered yet: it crosses as an ember resting with the
+ * work no keeper has registered yet: it crosses as an ember resting with the
  * others at the studio in Bali (Adrian, 2026-12-02: "if they're at the art
  * studio in Bali stacked up together, they should begin there"). An ember
  * carries the work's public identity only, never a holder, a sale or a dream. */

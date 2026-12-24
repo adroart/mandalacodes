@@ -154,8 +154,8 @@ const PieceHUD: React.FC<PieceHUDProps> = ({
     ? 'seeking ground'
     : isUnawakened
       ? piece.cityLabel
-        ? `Resting in ${piece.cityLabel}, waiting for its caretaker`
-        : 'Waiting for its caretaker'
+        ? `Resting in ${piece.cityLabel}, waiting for its keeper`
+        : 'Waiting for its keeper'
       : piece.cityLabel
         ? `alive in ${piece.cityLabel}`
         : 'alive';
