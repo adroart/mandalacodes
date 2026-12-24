@@ -58,7 +58,7 @@ type TimelineItem =
   | { type: 'inscription'; date: string; view: InscriptionView };
 
 const KIND_LABELS: Record<InscriptionKind, string> = {
-  intention: 'Intention',
+  intention: 'Dream',
   story: 'Story',
   dedication: 'Dedication',
 };

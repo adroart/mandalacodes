@@ -32,7 +32,7 @@ const SIGNED_OUT_FEATURES: Array<{
     to: '/account/pieces',
     kicker: 'Your pieces',
     title: 'The artwork you hold',
-    body: 'If you own a piece, see where it rests and the intention it carries.',
+    body: 'If you own a piece, see where it rests and the dream it carries.',
   },
   {
     to: '/account/collections',

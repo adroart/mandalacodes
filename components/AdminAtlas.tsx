@@ -612,7 +612,7 @@ const IssueStewardKeySection: React.FC<{ onIssued: () => void }> = ({
         // With a claim code, email is optional: the printed code is the
         // credential and the collector's account anchors the bind at claim.
         if (!form.mintClaimCode && !form.email.trim()) {
-            setError('Email is required — the collector signs in with it. (Or mint a claim code.)');
+            setError('Email is required — the keeper signs in with it. (Or mint a claim code.)');
             return;
         }
         setSaving(true);
@@ -653,7 +653,7 @@ const IssueStewardKeySection: React.FC<{ onIssued: () => void }> = ({
                 setForm(EMPTY_STEWARD);
                 onIssued();
             } else {
-                setError(atlasFailureMessage(res.status, data, 'Could not add steward.'));
+                setError(atlasFailureMessage(res.status, data, 'Could not add keeper.'));
             }
         } catch {
             setError('Network error. Check your connection.');
@@ -668,9 +668,9 @@ const IssueStewardKeySection: React.FC<{ onIssued: () => void }> = ({
 
     return (
         <div className="bg-card border border-line p-5">
-            <h2 className={sectionTitle}>Add Steward</h2>
+            <h2 className={sectionTitle}>Add Keeper</h2>
             <p className={sectionLead}>
-                Bind a piece to a collector's email. They sign in to
+                Bind a piece to a keeper's email. They sign in to
                 mandalacodes with that email and the record claims itself on
                 first visit to /atlas/claim.
             </p>
@@ -694,7 +694,7 @@ const IssueStewardKeySection: React.FC<{ onIssued: () => void }> = ({
             {success && (
                 <div className="mb-6 border border-bronze-400 bg-bronze-50 px-4 py-4">
                     <p className="font-label text-label uppercase tracking-[0.15em] text-link font-semibold mb-2">
-                        Steward added
+                        Keeper added
                     </p>
                     <p className="font-reading text-caption text-ink mb-2 not-italic">
                         {success.email
@@ -803,7 +803,7 @@ const IssueStewardKeySection: React.FC<{ onIssued: () => void }> = ({
                     disabled={saving}
                     className="btn btn-primary btn-block"
                 >
-                    {saving ? 'Adding...' : 'Add steward'}
+                    {saving ? 'Adding...' : 'Add keeper'}
                 </button>
             </div>
         </div>
@@ -1010,7 +1010,7 @@ const PendingSalesSection: React.FC = () => {
             <h2 className={sectionTitle}>Pending Sales</h2>
             <p className={sectionLead}>
                 Checkouts reported by adrianrasmussen.com, waiting for your
-                confirmation. Confirming issues the steward record (and the
+                confirmation. Confirming issues the keeper record (and the
                 genesis event for a new piece, or a transfer for a claimed
                 one) — nothing fires automatically.
             </p>
@@ -1191,7 +1191,7 @@ const TendingSection: React.FC = () => {
         <div className="bg-card border border-line p-5">
             <h2 className={sectionTitle}>Tending</h2>
             <p className={sectionLead}>
-                Entries a steward has let ride the map of dreams. Sorting, not
+                Entries a keeper has let ride the map of dreams. Sorting, not
                 approval: a live entry is already public, and tending is
                 quality assurance afterward, not a gate.
             </p>
@@ -1433,9 +1433,9 @@ const ClaimRequestsSection: React.FC = () => {
         <div className="bg-card border border-line p-5">
             <h2 className={sectionTitle}>Claim Requests</h2>
             <p className={sectionLead}>
-                Self-serve stewardship requests. Approving an unclaimed piece
+                Self-serve keeper requests. Approving an unclaimed piece
                 binds it to the requester (consent still happens on their next
-                visit). Requests on claimed pieces route to the current holder
+                visit). Requests on claimed pieces route to the current keeper
                 — resolving one here is an adjudication, recorded as a
                 transfer.
             </p>
@@ -1466,7 +1466,7 @@ const ClaimRequestsSection: React.FC = () => {
                                 }`}
                             >
                                 {r.routedTo === 'holder'
-                                    ? 'routed to holder'
+                                    ? 'routed to keeper'
                                     : 'yours to decide'}
                             </span>
                         </div>
@@ -1834,7 +1834,7 @@ const HomecomingSection: React.FC = () => {
 };
 
 // ───────────────────────────────────────────────────────────────────────────
-// Steward Roster
+// Keeper Roster
 // ───────────────────────────────────────────────────────────────────────────
 
 /** Every outreachStatus an admin may pick from the roster. `claimed` is
@@ -1949,9 +1949,9 @@ const StewardRoster: React.FC<{
 
     return (
         <div className="bg-card border border-line p-5">
-            <h2 className={sectionTitle}>Steward Roster</h2>
+            <h2 className={sectionTitle}>Keeper Roster</h2>
             <p className={sectionLead}>
-                Bound and pending collectors. Status flips from "invited" to
+                Bound and pending keepers. Status flips from "invited" to
                 "claimed" on their first signed-in visit to /atlas/claim;
                 that step is machine-only. Every other status can be set by
                 hand below.
@@ -1985,7 +1985,7 @@ const StewardRoster: React.FC<{
 
             {!loading && !error && stewards.length === 0 && (
                 <p className="font-reading text-caption text-wood-400">
-                    No stewards issued yet.
+                    No keepers issued yet.
                 </p>
             )}
 
@@ -3046,7 +3046,7 @@ const AdminAtlas: React.FC = () => {
                         Atlas
                     </h1>
                     <p className="font-reading text-caption text-ink-faint mb-6">
-                        Seed ledger events and add stewards for the world map.
+                        Seed ledger events and add keepers for the world map.
                     </p>
 
                     {/* Two columns on a wide screen: catalogue and forms on the
