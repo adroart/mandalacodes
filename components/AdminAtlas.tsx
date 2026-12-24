@@ -1246,20 +1246,24 @@ const IntentionWallSection: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [busyId, setBusyId] = useState<string | null>(null);
+    const [next, setNext] = useState<string | null>(null);
     const adminFetch = useAdminFetch();
 
-    const load = async () => {
+    /** The newest words, or with `after`, the ones before those already shown. */
+    const load = async (after?: string) => {
         setLoading(true);
         setError(null);
         try {
-            const res = await adminFetch('/api/wall/admin');
+            const res = await adminFetch(after ? `/api/wall/admin?after=${encodeURIComponent(after)}` : '/api/wall/admin');
             if (res.status === 401 || res.status === 403) {
                 window.location.href = '/admin/login';
                 return;
             }
             const data = await res.json();
-            if (data?.ok) setItems(data.intentions || []);
-            else setError('Could not load the intention wall.');
+            if (data?.ok) {
+                setItems((prev) => (after ? [...prev, ...(data.intentions || [])] : data.intentions || []));
+                setNext(data.next ?? null);
+            } else setError('Could not load the intention wall.');
         } catch {
             setError('Could not load the intention wall.');
         } finally {
@@ -1314,8 +1318,7 @@ const IntentionWallSection: React.FC = () => {
                 <p className="font-reading text-caption text-wood-400">Nobody has left words yet.</p>
             )}
 
-            {!loading &&
-                items.map((i) => (
+            {items.map((i) => (
                     <div
                         key={i.id}
                         className={`border p-4 mb-3 ${i.hidden ? 'border-line-faint opacity-60' : 'border-line'}`}
@@ -1358,6 +1361,14 @@ const IntentionWallSection: React.FC = () => {
                         </button>
                     </div>
                 ))}
+            {next && !loading && (
+                <button
+                    onClick={() => load(next)}
+                    className="font-label text-label uppercase tracking-[0.15em] text-ink-soft font-semibold hover:text-link transition-colors"
+                >
+                    Show earlier
+                </button>
+            )}
         </div>
     );
 };

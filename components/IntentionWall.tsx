@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { apiUrl } from '../lib/apiOrigin';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { FULL_ARCHIVE } from '../data/mockData';
@@ -87,11 +87,18 @@ function when(iso: string): string {
   return new Date(then).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-async function fetchWall(pieceId?: string): Promise<PublicVisitorIntention[]> {
-  const res = await fetch(apiUrl(pieceId ? `/api/wall?pieceId=${encodeURIComponent(pieceId)}` : '/api/wall'));
+interface WallPage {
+  items: PublicVisitorIntention[];
+  /** Where the words before these begin; null at the first word ever left. */
+  next: string | null;
+}
+
+async function fetchWall(pieceId?: string, after?: string): Promise<WallPage> {
+  const query = new URLSearchParams({ ...(pieceId ? { pieceId } : {}), ...(after ? { after } : {}) }).toString();
+  const res = await fetch(apiUrl(query ? `/api/wall?${query}` : '/api/wall'));
   if (!res.ok) throw new Error(`wall ${res.status}`);
-  const body = (await res.json()) as { ok?: boolean; intentions?: PublicVisitorIntention[] };
-  return Array.isArray(body.intentions) ? body.intentions : [];
+  const body = (await res.json()) as { ok?: boolean; intentions?: PublicVisitorIntention[]; next?: string | null };
+  return { items: Array.isArray(body.intentions) ? body.intentions : [], next: body.next ?? null };
 }
 
 /** The small eight-point mark that seals each card, drawn from the deck's
@@ -195,6 +202,11 @@ const IntentionWall: React.FC = () => {
   }, []);
   const [items, setItems] = useState<PublicVisitorIntention[] | null>(null);
   const [loadError, setLoadError] = useState(false);
+  /** Older pages, each its own list so the words already on screen never move. */
+  const [older, setOlder] = useState<PublicVisitorIntention[][]>([]);
+  const [next, setNext] = useState<string | null>(null);
+  const [olderState, setOlderState] = useState<'idle' | 'loading' | 'failed'>('idle');
+  const wallShown = useRef(pieceId);
   // Arriving from a reading, the question that was asked waits in the box.
   // Nothing is sent until the visitor reads it over and sends it themselves.
   const carried = useLocation().state as { intention?: unknown } | null;
@@ -213,8 +225,16 @@ const IntentionWall: React.FC = () => {
     let active = true;
     setItems(null);
     setLoadError(false);
+    setOlder([]);
+    setNext(null);
+    setOlderState('idle');
+    wallShown.current = pieceId;
     fetchWall(pieceId)
-      .then((list) => active && setItems(list))
+      .then((page) => {
+        if (!active) return;
+        setItems(page.items);
+        setNext(page.next);
+      })
       .catch(() => {
         if (active) {
           setItems([]);
@@ -225,6 +245,20 @@ const IntentionWall: React.FC = () => {
       active = false;
     };
   }, [pieceId]);
+
+  const showOlder = async () => {
+    if (!next || olderState === 'loading') return;
+    setOlderState('loading');
+    try {
+      const page = await fetchWall(pieceId, next);
+      if (wallShown.current !== pieceId) return;
+      setOlder((prev) => [...prev, page.items]);
+      setNext(page.next);
+      setOlderState('idle');
+    } catch {
+      if (wallShown.current === pieceId) setOlderState('failed');
+    }
+  };
 
   const length = useMemo(() => [...text.trim()].length, [text]);
   const tooLong = length > VISITOR_INTENTION_MAX;
@@ -276,17 +310,18 @@ const IntentionWall: React.FC = () => {
   };
 
   const heading = pieceId ? pieceTitle(pieceId) : 'The intention wall';
-  const count = items?.length ?? 0;
+  const count = older.reduce((sum, page) => sum + page.length, items?.length ?? 0);
+  const counted = `${count.toLocaleString()}${next ? '+' : ''}`;
   const countLine =
     items === null || loadError
       ? ''
       : pieceId
         ? count === 0
           ? 'Waiting for its first words'
-          : `${count === 200 ? '200+' : count} ${count === 1 ? 'intention' : 'intentions'} held in this piece`
+          : `${counted} ${count === 1 ? 'intention' : 'intentions'} held in this piece`
         : count === 0
           ? ''
-          : `${count === 200 ? '200+' : count} ${count === 1 ? 'intention' : 'intentions'} left so far`;
+          : `${counted} ${count === 1 ? 'intention' : 'intentions'} left so far`;
 
   return (
     <div className="min-h-screen bg-band text-ink overflow-x-hidden">
@@ -448,7 +483,22 @@ const IntentionWall: React.FC = () => {
               </div>
             )
           ) : (
-            <WallList items={items} showPiece={!pieceId} freshId={sentId} />
+            <>
+              <WallList items={items} showPiece={!pieceId} freshId={sentId} />
+              {older.map((page, n) => (
+                <WallList key={n} items={page} showPiece={!pieceId} freshId={null} />
+              ))}
+              {next && (
+                <div className="text-center mt-4">
+                  <button type="button" className="btn btn-secondary" onClick={showOlder} disabled={olderState === 'loading'}>
+                    {olderState === 'loading' ? 'Opening' : 'Show earlier words'}
+                  </button>
+                  <p className="font-reading text-caption text-accent mt-3 min-h-[1.5em]" aria-live="polite">
+                    {olderState === 'failed' ? 'Those did not open. Please try again.' : ''}
+                  </p>
+                </div>
+              )}
+            </>
           )}
         </section>
 
