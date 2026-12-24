@@ -42,7 +42,7 @@ const AccountDashboard: React.FC = () => {
             The artwork you hold
           </div>
           <p className="font-reading text-caption text-ink-soft">
-            See where each piece rests, its inscribed intention, and its reading.
+            See where each piece rests, its inscribed dream, and its reading.
           </p>
         </Link>
 

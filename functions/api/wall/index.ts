@@ -47,7 +47,7 @@ async function notifyOwner(env: WallEnv, entry: VisitorIntention): Promise<void>
     const piece = FULL_ARCHIVE.find((a) => a.id === entry.pieceId)?.title ?? entry.pieceId;
     const lines = [
       `Piece: ${piece}`,
-      `Intention: ${entry.text}`,
+      `Words: ${entry.text}`,
       ...(entry.name ? [`Name: ${entry.name}`] : []),
       `Date: ${entry.createdAt}`,
       '',
@@ -59,7 +59,7 @@ async function notifyOwner(env: WallEnv, entry: VisitorIntention): Promise<void>
       body: JSON.stringify({
         from: `Mandala Codes <${env.RESEND_FROM_EMAIL || 'noreply@mandalacodes.com'}>`,
         to: [to],
-        subject: 'New intention on the wall',
+        subject: 'New words on the wall',
         text: lines.join('\n'),
       }),
     });

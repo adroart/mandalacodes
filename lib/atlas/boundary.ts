@@ -32,10 +32,10 @@ export const ATLAS_BOUNDARY_DESTINATION = 'https://adrianrasmussen.com/atlas';
 
 /** The one sentence. Calm, factual, no apology and no blame. */
 export const ATLAS_BOUNDARY_SENTENCE =
-  'The collector record now lives on the artist site.';
+  'The keeper record now lives on the artist site.';
 
 /** The one door label. Text only, and it goes somewhere. */
-export const ATLAS_BOUNDARY_LINK_LABEL = 'Open the collector record';
+export const ATLAS_BOUNDARY_LINK_LABEL = 'Open the keeper record';
 
 export interface AtlasBoundary {
   code: AtlasBoundaryCode;

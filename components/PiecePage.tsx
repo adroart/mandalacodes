@@ -866,7 +866,7 @@ const PhysicalPiecePage: React.FC = () => {
               words in it, no sign in (Adrian, 2026-12-02). */}
           <div className="mt-14 sm:mt-16 text-center">
             <Link to={`/wall/${encodeURIComponent(piece.pieceId)}`} className={LINK}>
-              Leave your intention in this piece →
+              Leave your words in this piece →
             </Link>
           </div>
 

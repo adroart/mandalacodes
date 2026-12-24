@@ -317,7 +317,7 @@ const IntentionWall: React.FC = () => {
       ? ''
       : pieceId
         ? count === 0
-          ? 'Waiting for its first intention'
+          ? 'Waiting for its first words'
           : `${counted} ${count === 1 ? 'intention' : 'intentions'} held in this piece`
         : count === 0
           ? ''
@@ -373,7 +373,7 @@ const IntentionWall: React.FC = () => {
               </p>
             )}
             <label htmlFor="intention" className="block font-display text-card-title text-ink text-center leading-[1.3]">
-              Leave your intention in this piece
+              Leave your words in this piece
             </label>
             <p className="font-reading text-caption text-ink-muted text-center mt-2">
               What you feel, what you hope for. It joins the wall right away.
@@ -458,7 +458,7 @@ const IntentionWall: React.FC = () => {
           </form>
         )}
 
-        <section className="mt-12" aria-label="Intentions">
+        <section className="mt-12" aria-label="Words">
           {items === null ? (
             <p className={`${LABEL} text-center`} aria-live="polite">
               Opening the wall
@@ -478,7 +478,7 @@ const IntentionWall: React.FC = () => {
                   {todaysPiece ? `. Today's is ${pieceTitle(todaysPiece.id)}.` : '.'}
                 </p>
                 {todaysPiece
-                  ? <Link to={`/wall/${todaysPiece.id}`} className="btn btn-primary mt-5">Leave the first intention</Link>
+                  ? <Link to={`/wall/${todaysPiece.id}`} className="btn btn-primary mt-5">Leave the first words</Link>
                   : null}
               </div>
             )

@@ -48,7 +48,7 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
   },
   '/account/pieces': {
     title: 'Your Pieces · Mandala Codes',
-    description: 'The artwork you hold, where it rests and the intention it carries.',
+    description: 'The artwork you hold, where it rests and the dream it carries.',
   },
   '/account/collections': {
     title: 'Your Collections · Mandala Codes',
@@ -68,7 +68,7 @@ const ROUTE_META: Record<string, { title: string; description: string }> = {
   },
   '/atlas/claim': {
     title: 'Your Physical Piece · Mandala Codes',
-    description: 'Collector registration is not open here yet.',
+    description: 'Keeper registration is not open here yet.',
   },
   '/light-codes': {
     title: 'Light Codes Artwork · Mandala Codes',

@@ -7,7 +7,7 @@ const SECTIONS: LegalSection[] = [
     heading: 'Just looking around',
     body: [
       'You can read the deck, the atlas and the library without an account. The pages carry no advertising. Cloudflare Web Analytics counts visits, without cookies and without identifying you. There are no other analytics or tracking scripts.',
-      'Some things stay on your own device, in your browser storage: your chart if you are not signed in, a name you chose to sign wall intentions with, and display settings.',
+      'Some things stay on your own device, in your browser storage: your chart if you are not signed in, a name you chose to sign wall words with, and display settings.',
     ],
   },
   {

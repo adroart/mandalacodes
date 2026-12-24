@@ -75,7 +75,7 @@ export interface ShareEligibilityFailure {
 const ELIGIBILITY_MESSAGES: Record<ShareEligibilityError, string> = {
   'not-found': 'No such entry in the book.',
   'wrong-kind':
-    'Only an intention may ride the map. Words about a business, a place, or a name have their own homes.',
+    'Only a dream may ride the map. Words about a business, a place, or a name have their own homes.',
   'not-author': 'Only the entry’s author may share it.',
   sealed: 'A sealed entry stays private until it opens.',
   erased: 'This entry has been removed and cannot be shared.',

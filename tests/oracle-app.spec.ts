@@ -316,7 +316,7 @@ test('the reading leads to the artwork, its piece page, its wall and the Atlas, 
   await expect(page).toHaveURL(/\/universal-language\/12$/);
   await path.getByRole('link', { name: /Place your intention/ }).click();
   await expect(page).toHaveURL(/\/wall\/UL-127$/);
-  await expect(page.getByText('Leave your intention in this piece')).toBeVisible();
+  await expect(page.getByText('Leave your words in this piece')).toBeVisible();
   const bar = page.getByRole('navigation', { name: 'Oracle' });
   await expect(bar.getByRole('link')).toHaveText(['Index', 'Birthday', 'Explore', 'Atlas']);
   await bar.getByRole('link', { name: 'Atlas' }).click();
