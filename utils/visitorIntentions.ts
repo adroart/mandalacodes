@@ -4,8 +4,10 @@
  *
  * Kept apart from the keepers' map of dreams (utils/intentions.ts): these are
  * strangers standing in front of a piece, not the people who hold it, so they
- * live in their own R2 array (atlas/visitorIntentions.json) and never touch a
+ * live in their own storage (functions/api/wall/_store.ts) and never touch a
  * steward record, the ledger, or the globe.
+ *
+ * Every word is kept for good (Adrian, 2026-12-24). Nothing trims the wall.
  *
  * Shown at once, tended afterward (Adrian, 2026-12-02, matching the
  * 2026-07-04 rule for the map of dreams): a post is live the moment it is
@@ -22,11 +24,7 @@ export const VISITOR_INTENTION_MAX = 500;
 export const VISITOR_NAME_MAX = 40;
 export const VISITOR_EMAIL_MAX = 120;
 
-/** The stored array is trimmed to this many entries, oldest first out, so the
- *  R2 object stays small enough to read on every page view. */
-export const VISITOR_INTENTION_STORE_CAP = 5000;
-
-/** How many live entries one public read returns. */
+/** How many live entries one public read returns; the next read goes on from there. */
 export const VISITOR_INTENTION_PAGE = 200;
 
 export interface VisitorIntention {
@@ -151,53 +149,16 @@ export function isPlausiblePieceId(id: unknown): id is string {
   return typeof id === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id);
 }
 
-/** Append a new entry, trimming the oldest past the store cap. */
-export function appendVisitorIntention(
-  current: readonly VisitorIntention[],
-  entry: VisitorIntention,
-  cap = VISITOR_INTENTION_STORE_CAP,
-): VisitorIntention[] {
-  const next = [...current, entry];
-  return next.length > cap ? next.slice(next.length - cap) : next;
+/** What the public may see of a live entry: never the email. */
+export function publicIntention(e: VisitorIntention): PublicVisitorIntention {
+  const pub: PublicVisitorIntention = { id: e.id, pieceId: e.pieceId, text: e.text, createdAt: e.createdAt };
+  if (e.name) pub.name = e.name;
+  if (e.instagram) pub.instagram = e.instagram;
+  return pub;
 }
 
-/** Live entries, newest first, optionally for one piece. */
-export function publicWall(
-  all: readonly VisitorIntention[],
-  pieceId?: string,
-  limit = VISITOR_INTENTION_PAGE,
-): PublicVisitorIntention[] {
-  const out: PublicVisitorIntention[] = [];
-  for (let i = all.length - 1; i >= 0 && out.length < limit; i--) {
-    const e = all[i];
-    if (e.hidden) continue;
-    if (pieceId && e.pieceId !== pieceId) continue;
-    const pub: PublicVisitorIntention = { id: e.id, pieceId: e.pieceId, text: e.text, createdAt: e.createdAt };
-    if (e.name) pub.name = e.name;
-    if (e.instagram) pub.instagram = e.instagram;
-    out.push(pub);
-  }
-  return out;
-}
-
-/** Hide or show one entry. Returns null when the id is unknown. */
-export function planSetHidden(
-  current: readonly VisitorIntention[],
-  id: string,
-  hidden: boolean,
-  now: string,
-): { next: VisitorIntention[]; entry: VisitorIntention } | null {
-  const idx = current.findIndex((e) => e.id === id);
-  if (idx === -1) return null;
-  const entry: VisitorIntention = { ...current[idx] };
-  if (hidden) {
-    entry.hidden = true;
-    entry.hiddenAt = now;
-  } else {
-    delete entry.hidden;
-    delete entry.hiddenAt;
-  }
-  const next = current.slice();
-  next[idx] = entry;
-  return { next, entry };
+/** The entry hidden, or shown again. */
+export function withHidden(entry: VisitorIntention, hidden: boolean, now: string): VisitorIntention {
+  const { hidden: _was, hiddenAt: _when, ...rest } = entry;
+  return hidden ? { ...rest, hidden: true, hiddenAt: now } : rest;
 }

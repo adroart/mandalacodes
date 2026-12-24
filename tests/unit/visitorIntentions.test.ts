@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
-  appendVisitorIntention,
   cleanIntentionText,
   containsLink,
   isPlausiblePieceId,
-  planSetHidden,
-  publicWall,
+  publicIntention,
   VISITOR_INTENTION_MAX,
+  withHidden,
   type VisitorIntention,
 } from '../../utils/visitorIntentions';
 import { onRequestGet, onRequestPost } from '../../functions/api/wall/index';
-import { WALL_KEY } from '../../functions/api/wall/_store';
+import { memoryWallBucket as memoryBucket } from './helpers/wallBucket';
 
 function entry(id: string, pieceId: string, extra: Partial<VisitorIntention> = {}): VisitorIntention {
   return { id, pieceId, text: `words ${id}`, createdAt: `2026-12-02T00:00:0${id.length}Z`, ...extra };
@@ -39,47 +38,18 @@ describe('isPlausiblePieceId', () => {
 });
 
 describe('wall rules', () => {
-  const all = [entry('a', 'UL-1'), entry('b', 'UL-2'), entry('c', 'UL-1', { hidden: true }), entry('d', 'UL-1')];
-
-  it('shows live entries newest first, without moderation fields', () => {
-    expect(publicWall(all).map((e) => e.id)).toEqual(['d', 'b', 'a']);
-    expect(publicWall(all, 'UL-1').map((e) => e.id)).toEqual(['d', 'a']);
-    expect(Object.keys(publicWall(all)[0]).sort()).toEqual(['createdAt', 'id', 'pieceId', 'text']);
+  it('shows the public no email and no moderation fields', () => {
+    const shown = publicIntention(entry('a', 'UL-1', { email: 'a@b.co', hiddenAt: 'x', name: 'Ana' }));
+    expect(Object.keys(shown).sort()).toEqual(['createdAt', 'id', 'name', 'pieceId', 'text']);
   });
 
-  it('caps the store, dropping the oldest', () => {
-    const next = appendVisitorIntention(all, entry('e', 'UL-3'), 3);
-    expect(next.map((e) => e.id)).toEqual(['c', 'd', 'e']);
-  });
-
-  it('hides and shows again without deleting', () => {
-    const hid = planSetHidden(all, 'a', true, 'now');
-    expect(hid?.entry.hidden).toBe(true);
-    expect(hid?.next).toHaveLength(4);
-    const shown = planSetHidden(hid!.next, 'a', false, 'later');
-    expect(shown?.entry.hidden).toBeUndefined();
-    expect(planSetHidden(all, 'missing', true, 'now')).toBeNull();
+  it('hides and shows again without losing anything', () => {
+    const word = entry('a', 'UL-1', { email: 'a@b.co' });
+    const hid = withHidden(word, true, 'now');
+    expect(hid).toEqual({ ...word, hidden: true, hiddenAt: 'now' });
+    expect(withHidden(hid, false, 'later')).toEqual(word);
   });
 });
-
-function memoryBucket() {
-  let stored: { body: string; etag: string } | null = null;
-  let n = 0;
-  return {
-    async get(key: string) {
-      expect(key).toBe(WALL_KEY);
-      if (!stored) return null;
-      const s = stored;
-      return { etag: s.etag, text: async () => s.body };
-    },
-    async put(_key: string, value: string, opts?: { onlyIf?: { etagMatches?: string; etagDoesNotMatch?: string } }) {
-      if (opts?.onlyIf?.etagMatches && stored?.etag !== opts.onlyIf.etagMatches) return null;
-      if (opts?.onlyIf?.etagDoesNotMatch === '*' && stored) return null;
-      stored = { body: value, etag: `e${++n}` };
-      return {};
-    },
-  };
-}
 
 describe('/api/wall', () => {
   it('posts to a known piece and shows it at once', async () => {
