@@ -4,6 +4,7 @@
  *                             Answers { intentions, next }: ask again with
  *                             &after=<next> for the words before those, until
  *                             next is null at the first word ever left.
+ *                             lastingSince: see utils/lastingLine.ts.
  * POST /api/wall              Public, no sign in. Body { pieceId, text, name?, instagram?, email? }.
  *                             The email is stored privately and never returned.
  *                             Live at once (shown first, tended after,
@@ -21,6 +22,7 @@ import {
   VISITOR_INTENTION_PAGE,
   type VisitorIntention,
 } from '../../../utils/visitorIntentions';
+import { lastingSince } from '../../../utils/lastingLine';
 import { FULL_ARCHIVE } from '../../../data/mockData';
 import { checkRateLimit, clientIp, tooManyRequests } from '../_lib/rate-limit.js';
 import { carryOldWall, isKnownPiece, isWallPosition, json, keepWord, readWallPage, type WallEnv } from './_store';
@@ -79,7 +81,7 @@ export async function onRequestGet({ request, env }: WallContext): Promise<Respo
   if (after !== undefined && !isWallPosition(after)) return json({ ok: false, error: 'Unknown place on the wall' }, 400);
   await carryOldWall(env.ORACLE_PRIVATE);
   const page = await readWallPage(env.ORACLE_PRIVATE, { limit: VISITOR_INTENTION_PAGE, pieceId, after });
-  return json({ ok: true, intentions: page.entries.map(publicIntention), next: page.next });
+  return json({ ok: true, intentions: page.entries.map(publicIntention), next: page.next, lastingSince: lastingSince() });
 }
 
 export async function onRequestPost({ request, env, waitUntil }: WallContext): Promise<Response> {

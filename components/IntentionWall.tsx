@@ -4,6 +4,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { FULL_ARCHIVE } from '../data/mockData';
 import { CARD_BY_NUMBER } from '../data/oracleData';
 import { img } from '../utils/media';
+import { LASTING_LINE } from '../utils/lastingLine';
 import { todaysEnergy } from '../lib/astrology/today';
 import {
   VISITOR_INTENTION_MAX,
@@ -378,6 +379,9 @@ const IntentionWall: React.FC = () => {
             <p className="font-reading text-caption text-ink-muted text-center mt-2">
               What you feel, what you hope for. It joins the wall right away.
             </p>
+            {LASTING_LINE && (
+              <p className="font-reading text-caption text-ink-muted text-center mt-2">{LASTING_LINE}</p>
+            )}
             <textarea
               id="intention"
               value={text}
