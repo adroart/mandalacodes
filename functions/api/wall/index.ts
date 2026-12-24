@@ -1,13 +1,15 @@
 /**
  * GET  /api/wall[?pieceId=…]  Public. Live intentions, newest first: one
  *                             piece's wall, or every piece's when no id.
+ *                             Answers { intentions, next }: ask again with
+ *                             &after=<next> for the words before those, until
+ *                             next is null at the first word ever left.
  * POST /api/wall              Public, no sign in. Body { pieceId, text, name?, instagram?, email? }.
  *                             The email is stored privately and never returned.
  *                             Live at once (shown first, tended after,
  *                             Adrian 2026-12-02). Limited per visitor.
  */
 import {
-  appendVisitorIntention,
   cleanIntentionText,
   cleanSignature,
   cleanInstagram,
@@ -15,18 +17,23 @@ import {
   containsLink,
   genVisitorIntentionId,
   isPlausiblePieceId,
-  publicWall,
+  publicIntention,
+  VISITOR_INTENTION_PAGE,
   type VisitorIntention,
 } from '../../../utils/visitorIntentions';
 import { FULL_ARCHIVE } from '../../../data/mockData';
 import { checkRateLimit, clientIp, tooManyRequests } from '../_lib/rate-limit.js';
-import { isKnownPiece, json, mutateWall, readWall, type WallEnv } from './_store';
+import { carryOldWall, isKnownPiece, isWallPosition, json, keepWord, readWallPage, type WallEnv } from './_store';
 
 interface WallContext {
   request: Request;
   env: WallEnv;
   waitUntil?: (p: Promise<unknown>) => void;
 }
+
+/** Everyone at an exhibition can share one wifi address, so this has room for a
+ *  crowd at a piece while still stopping a machine that floods the wall. */
+const POSTS_PER_HOUR = 120;
 
 const ADMIN_URL = 'https://mandalacodes.com/admin/atlas';
 
@@ -62,13 +69,17 @@ async function notifyOwner(env: WallEnv, entry: VisitorIntention): Promise<void>
 }
 
 export async function onRequestGet({ request, env }: WallContext): Promise<Response> {
-  if (!env.ORACLE_PRIVATE) return json({ ok: true, intentions: [] });
-  const pieceId = new URL(request.url).searchParams.get('pieceId') ?? undefined;
+  if (!env.ORACLE_PRIVATE) return json({ ok: true, intentions: [], next: null });
+  const params = new URL(request.url).searchParams;
+  const pieceId = params.get('pieceId') ?? undefined;
+  const after = params.get('after') ?? undefined;
   if (pieceId !== undefined && !isPlausiblePieceId(pieceId)) {
     return json({ ok: false, error: 'Unknown piece' }, 400);
   }
-  const all = await readWall(env.ORACLE_PRIVATE);
-  return json({ ok: true, intentions: publicWall(all, pieceId) });
+  if (after !== undefined && !isWallPosition(after)) return json({ ok: false, error: 'Unknown place on the wall' }, 400);
+  await carryOldWall(env.ORACLE_PRIVATE);
+  const page = await readWallPage(env.ORACLE_PRIVATE, { limit: VISITOR_INTENTION_PAGE, pieceId, after });
+  return json({ ok: true, intentions: page.entries.map(publicIntention), next: page.next });
 }
 
 export async function onRequestPost({ request, env, waitUntil }: WallContext): Promise<Response> {
@@ -78,7 +89,7 @@ export async function onRequestPost({ request, env, waitUntil }: WallContext): P
   const { ok: within, retryAfterSec } = await checkRateLimit(
     env,
     `wall:post:${clientIp(request)}`,
-    { limit: 6, windowMs: 60 * 60 * 1000 },
+    { limit: POSTS_PER_HOUR, windowMs: 60 * 60 * 1000 },
   );
   if (!within) return tooManyRequests(retryAfterSec);
 
@@ -137,20 +148,14 @@ export async function onRequestPost({ request, env, waitUntil }: WallContext): P
   if (signed.name) entry.name = signed.name;
   if (insta.value) entry.instagram = insta.value;
   if (email.value) entry.email = email.value;
-  const outcome = await mutateWall(bucket, (current) => ({
-    next: appendVisitorIntention(current, entry),
-    result: entry,
-  }));
-  if (outcome instanceof Response) return outcome;
-  const mail = notifyOwner(env, outcome.result);
+  try {
+    await keepWord(bucket, entry);
+  } catch (error) {
+    console.error('wall: a word could not be kept', error);
+    return json({ ok: false, error: 'That did not go through. Please send again.' }, 503);
+  }
+  const mail = notifyOwner(env, entry);
   if (waitUntil) waitUntil(mail);
   else await mail;
-  const { id, createdAt, text, name, instagram } = outcome.result;
-  return json(
-    {
-      ok: true,
-      intention: { id, pieceId, text, createdAt, ...(name ? { name } : {}), ...(instagram ? { instagram } : {}) },
-    },
-    201,
-  );
+  return json({ ok: true, intention: publicIntention(entry) }, 201);
 }

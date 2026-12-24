@@ -1,17 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { onRequestPost } from '../../functions/api/wall/index';
+import { memoryWallBucket as bucket } from './helpers/wallBucket';
 import { FULL_ARCHIVE } from '../../data/mockData';
 
-function bucket() {
-  let stored: string | null = null;
-  return {
-    get: async () => (stored === null ? null : { etag: 'e', text: async () => stored as string }),
-    put: async (_k: string, v: string) => {
-      stored = v;
-      return {};
-    },
-  };
-}
 const pieceId = FULL_ARCHIVE[0].id;
 const baseEnv = () => ({
   ORACLE_PRIVATE: bucket(),
