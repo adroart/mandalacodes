@@ -51,7 +51,7 @@ export default function ArtworkDesignPage({ art }: { art: Artwork }) {
           <nav aria-label="This piece" className="mt-6 border-t border-line">
             {art.cardNumber && <Link className={quiet} to={`/universal-language/${art.cardNumber}`}>Read its Oracle card<span aria-hidden="true">→</span></Link>}
             <Link className={quiet} to={`/atlas?piece=${encodeURIComponent(art.id)}`}>See where it rests on the Atlas<span aria-hidden="true">→</span></Link>
-            <Link className={quiet} to={`/wall/${encodeURIComponent(art.id)}`}>Leave your intention in this piece<span aria-hidden="true">→</span></Link>
+            <Link className={quiet} to={`/wall/${encodeURIComponent(art.id)}`}>Leave your words in this piece<span aria-hidden="true">→</span></Link>
           </nav>
         </div>
       </div>

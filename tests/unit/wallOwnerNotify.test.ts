@@ -42,7 +42,7 @@ describe('wall owner notification', () => {
     const init = (f.mock.calls[0] as any)[1];
     const sent = JSON.parse(init.body);
     expect(sent.to).toEqual(['owner@example.com']);
-    expect(sent.subject).toBe('New intention on the wall');
+    expect(sent.subject).toBe('New words on the wall');
     expect(sent.text).toContain('May the light stay');
     expect(sent.text).toContain('Ana');
     expect(sent.text).toContain('https://mandalacodes.com/admin/atlas');

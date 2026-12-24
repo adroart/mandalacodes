@@ -28,7 +28,7 @@ const SECTIONS: LegalSection[] = [
     heading: 'The intention wall',
     body: [
       'What you leave on the wall is public and appears at once. You are responsible for your words, and you confirm they are yours to share.',
-      'Please keep to kind, honest intentions. No links, no advertising, nothing hateful or unlawful. Adrian may hide or remove any entry.',
+      'Please keep to kind, honest words. No links, no advertising, nothing hateful or unlawful. Adrian may hide or remove any entry.',
     ],
   },
   {

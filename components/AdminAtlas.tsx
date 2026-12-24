@@ -1311,7 +1311,7 @@ const IntentionWallSection: React.FC = () => {
             {error && <p className="font-reading text-caption text-stone-600 mb-4">{error}</p>}
             {loading && <p className="font-reading text-caption text-wood-400">Loading...</p>}
             {!loading && !error && items.length === 0 && (
-                <p className="font-reading text-caption text-wood-400">Nobody has left an intention yet.</p>
+                <p className="font-reading text-caption text-wood-400">Nobody has left words yet.</p>
             )}
 
             {!loading &&
