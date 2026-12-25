@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import type { ProfileInputs } from '../../lib/profile/storage';
 import ProfileForm from './ProfileForm';
 import SignInPanel from '../account/SignInPanel';
+import DialogClose from '../shared/DialogClose';
 import { useAccount } from '../../lib/account/useAccount';
 
 /**
@@ -111,6 +112,9 @@ const BirthTimeModal: React.FC<{
     >
       <div
         className="oracle-birth-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Your birth time"
         style={{
           width: '100%', maxWidth: 420, maxHeight: '92vh', overflowY: 'auto',
           background: C.surface, borderRadius: 20,
@@ -119,7 +123,9 @@ const BirthTimeModal: React.FC<{
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {import.meta.env.VITE_ORACLE_APP === 'true' && <button type="button" className="oracle-birth-close" aria-label="Close birth time" onClick={onClose}><X size={20} aria-hidden="true" /></button>}
+        {import.meta.env.VITE_ORACLE_APP === 'true'
+          ? <button type="button" className="oracle-birth-close" aria-label="Close birth time" onClick={onClose}><X size={20} aria-hidden="true" /></button>
+          : <DialogClose label="Close birth time" onClose={onClose} />}
         {step === 'form' && (
           <>
             {canSignIn && (

@@ -86,7 +86,7 @@ const jsonLd = articleMetadata(article, view.heroWide)
           <div class="inner"></div>
         </div>
         {(!article.data.coverImage || view.coverCaption || view.coverCredit) && <figcaption class="lp-figcaption">
-          {view.coverCaption || view.coverCredit ? <>{view.coverCaption && <span>{view.coverCaption}</span>}{view.coverCaption && view.coverCredit && <> &nbsp;·&nbsp; </>}{view.coverCredit}</> : <><span class="acc">Plate {view.plate}</span> &nbsp;·&nbsp; {view.culture} &nbsp;·&nbsp; Universal Language</>}
+          {view.coverCaption || view.coverCredit ? <>{view.coverCaption && <span>{view.coverCaption}</span>}{view.coverCaption && view.coverCredit && <> &nbsp;·&nbsp; </>}{view.coverCredit}</> : <><span class="acc">Plate {view.plate}</span> &nbsp;·&nbsp; {view.culture !== 'Universal' && <>{view.culture} &nbsp;·&nbsp; </>}Universal Language</>}
         </figcaption>}
       </figure>
 
@@ -117,8 +117,8 @@ const jsonLd = articleMetadata(article, view.heroWide)
           {related.map(r => (
             <a class="lp-rel-card" href={`${base}/${r.id}/`}>
               <div class="frame"><img class="lp-rel-img" src={r.cover} alt="" /></div>
-              <div class="lp-rel-field" style={`color:${r.tint}`}>{r.field}</div>
-              <h3 class="lp-rel-title">{r.title}</h3>
+              <div class="lp-rel-field" style={`--tint:${r.tint}`}>{r.field}</div>
+              <h2 class="lp-rel-title">{r.title}</h2>
               <div class="lp-rel-read">{r.read} read</div>
             </a>
           ))}

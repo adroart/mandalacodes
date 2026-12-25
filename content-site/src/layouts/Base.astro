@@ -143,11 +143,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '')
       <NavigationStatic client:load />
     </div>
 
-    <div class="lp-page" data-r="page" data-motion="on" style={accent ? `--field-accent: ${accent}` : undefined}>
+    <main id="main-content" class="lp-page" data-r="page" data-motion="on" style={accent ? `--field-accent: ${accent}` : undefined}>
       <div class="lp-grain" data-r="grain"></div>
 
       <slot />
-    </div>
+    </main>
 
     {/* The app's own footer, rendered at build time with no script. */}
     <SiteFooter LinkComponent={FooterAnchor} />

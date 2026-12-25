@@ -21,7 +21,7 @@ import { useSignInActions, type SignInActions } from './signInActions';
 // in dark mode with everything else.
 const C = {
   ink: 'var(--color-wood-900)',
-  sub: 'var(--color-wood-500)',
+  sub: 'var(--color-ink-muted)',
   faint: 'var(--color-wood-400)',
   bronze: 'var(--color-bronze-600)',
   accent: 'var(--color-bronze-600)',
@@ -135,7 +135,7 @@ const SignInPanel: React.FC<SignInPanelProps> = ({ onSignedIn, bare = false, hor
   const labelCls = 'block mb-1.5';
   const labelStyle: React.CSSProperties = {
     fontFamily: 'var(--font-ui)', fontSize: 'var(--text-label)', letterSpacing: 'var(--tracking-caps)',
-    textTransform: 'uppercase', color: C.faint, fontWeight: 600,
+    textTransform: 'uppercase', color: C.sub, fontWeight: 600,
   };
   // Underline-only fields: a single hairline beneath, no box, no fill, no
   // radius. The minimal, classy treatment.
@@ -153,8 +153,9 @@ const SignInPanel: React.FC<SignInPanelProps> = ({ onSignedIn, bare = false, hor
   const linkStyle: React.CSSProperties = {
     background: 'transparent', border: 0, cursor: 'pointer', color: C.sub,
     fontFamily: 'var(--font-ui)', fontSize: 'var(--text-label)', letterSpacing: 'var(--tracking-caps)',
-    textTransform: 'uppercase', fontWeight: 600, padding: '4px 0', textAlign: 'left',
-    width: 'fit-content',
+    textTransform: 'uppercase', fontWeight: 600, padding: 'var(--space-3) 0', textAlign: 'left',
+    width: 'fit-content', textDecoration: 'underline', textUnderlineOffset: 5, textDecorationThickness: 1,
+    textDecorationColor: C.lineStrong,
   };
   const title =
     mode === 'signup' ? 'Create your account'
@@ -188,7 +189,7 @@ const SignInPanel: React.FC<SignInPanelProps> = ({ onSignedIn, bare = false, hor
           .sip-h__fields { display: flex; gap: 28px; }
           .sip-h__rule { display: flex; flex-direction: column; align-items: center; gap: 9px; align-self: stretch; }
           .sip-h__rule-line { flex: 1; width: 1px; background: ${C.line}; }
-          .sip-h__rule-or { font-family: var(--font-ui); font-size: var(--text-label); text-transform: uppercase; letter-spacing: var(--tracking-caps); color: ${C.faint}; }
+          .sip-h__rule-or { font-family: var(--font-ui); font-size: var(--text-label); text-transform: uppercase; letter-spacing: var(--tracking-caps); color: ${C.sub}; }
           @media (max-width: 760px) {
             .sip-h { grid-template-columns: 1fr; gap: 22px; }
             .sip-h__rule { flex-direction: row; }
@@ -237,7 +238,7 @@ const SignInPanel: React.FC<SignInPanelProps> = ({ onSignedIn, bare = false, hor
               {/* Email leads (the fields to the right). Google stays only as a
                   quiet lowercase text option here, no icon or logo. */}
               <div style={{
-                display: 'flex', flexDirection: 'column', gap: 4,
+                display: 'flex', flexDirection: 'column',
               }}>
                 <button type="button" disabled={busy} style={linkStyle} onClick={() => { setError(null); setMode(mode === 'signup' ? 'login' : 'signup'); }}>
                   {mode === 'signup' ? 'Have an account? Sign in' : 'Create an account'}

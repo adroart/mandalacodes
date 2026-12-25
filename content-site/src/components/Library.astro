@@ -1,5 +1,5 @@
 ---
-import { TABS, type ArticleView } from '../lib/articles'
+import { ROMAN, TABS, type ArticleView } from '../lib/articles'
 import '../styles/library.css'
 interface Props { views: ArticleView[]; active?: string }
 const { views, active = 'All' } = Astro.props
@@ -12,6 +12,8 @@ const rest = available.filter(article => article !== featured)
 const spotlight = isAll ? rest.find(article => article.spotlight) || rest[3] : undefined
 const listed = rest.filter(article => article !== spotlight)
 const ordered = [featured, ...listed.slice(0, 3), spotlight, ...listed.slice(3)].filter((article): article is ArticleView => !!article)
+// Numbered in the order they are shown, so no numeral is ever skipped.
+const numeral = (article: ArticleView) => ROMAN[listed.indexOf(article)] || String(listed.indexOf(article) + 1)
 const tabHref = (slug: string) => slug ? `${base}/category/${slug}/` : `${base}/`
 ---
 <div class="library-experience" data-library>
@@ -76,7 +78,7 @@ const tabHref = (slug: string) => slug ? `${base}/category/${slug}/` : `${base}/
               <span class="lp-goldline" data-r="goldline"></span>
               <span class="label">Spotlight · {a.culture}</span>
             </div>
-            <h3 class="lp-spot-title">{a.title}</h3>
+            <h2 class="lp-spot-title">{a.title}</h2>
             <p class="lp-spot-dek">{a.description}</p>
             <span class="lp-spot-cta">Read the essay <span>→</span></span>
           </div>
@@ -85,13 +87,13 @@ const tabHref = (slug: string) => slug ? `${base}/category/${slug}/` : `${base}/
         <a class="lp-row" data-field={a.field} href={`${base}/${a.id}/`}>
           <div class="lp-row-thumb"><img class="lp-row-img" src={a.cover} alt="" width="460" height="460" loading="lazy" decoding="async" /></div>
           <div>
-            <div class="lp-row-field" style={`color:${a.tint}`}>{a.field} · {a.culture}</div>
-            <h3 class="lp-row-title">{a.title}</h3>
+            <div class="lp-row-field" style={`--tint:${a.tint}`}>{a.field} · {a.culture}</div>
+            <h2 class="lp-row-title">{a.title}</h2>
             <p class="lp-row-dek">{a.description}</p>
             <div class="lp-row-read-m">{a.read} read</div>
           </div>
           <div class="lp-row-no">
-            <div class="num" style={`color:${a.tint}`}>{a.roman}</div>
+            <div class="num" style={`--tint:${a.tint}`}>{numeral(a)}</div>
             <div class="read">{a.read}</div>
           </div>
         </a>

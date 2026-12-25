@@ -105,7 +105,7 @@ const UniversalLanguageCard: React.FC = () => {
     return () => controller.abort();
   }, [cardNum]);
   useMetaTags({
-    title: card ? `${card.card_name} · Code ${cardNum} · Universal Language` : undefined,
+    title: card ? `${card.card_name} · Code ${cardNum} · Universal Language` : 'Card not found',
     description: card ? `${card.iching.hexagram_name} · ${card.gene_keys.shadow} / ${card.gene_keys.gift} / ${card.gene_keys.siddhi}. Universal Language Oracle by Adrian Rasmussen.` : undefined,
     image: card ? `https://mandalacodes.com${img(ulCardPublicId(cardNum) ?? 'adrian-website/placeholders/oracle-card-3', { w: 1200, h: 630 })}` : undefined,
   });
@@ -114,7 +114,7 @@ const UniversalLanguageCard: React.FC = () => {
     return (
       <div className="eb-reading" data-palette={isDarkMode ? 'nightfall' : 'daybook'} style={{ minHeight: '100vh', background: 'var(--l-bg)', color: 'var(--l-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <div style={{ textAlign: 'center', maxWidth: 360 }}>
-          <p style={{ fontFamily: 'var(--font-reading)', fontSize: 26, color: 'var(--l-1)', margin: '0 0 12px' }}>This card has not yet arrived.</p>
+          <h1 style={{ fontFamily: 'var(--font-reading)', fontWeight: 400, fontSize: 26, color: 'var(--l-1)', margin: '0 0 12px' }}>This card has not yet arrived.</h1>
           <p className="font-reading text-body text-ink-soft mb-8">The deck holds sixty-four, numbered 1 to 64.</p>
           <Link to="/universal-language" className="btn btn-secondary">Open the deck</Link>
         </div>

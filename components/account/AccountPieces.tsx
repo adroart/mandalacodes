@@ -95,16 +95,17 @@ const AccountPiecesInner: React.FC = () => {
 
   if (pieces.length === 0) {
     return (
-      <p className="font-reading text-lg text-ink-soft leading-relaxed max-w-md">
-        No pieces held under this account yet.{' '}
+      <div>
+        <p className="font-reading text-body text-ink-soft leading-relaxed max-w-md">
+          No pieces held under this account yet.
+        </p>
         <a
           href="https://adrianrasmussen.com/creations/multidimensional-art/universal-language"
-          className="text-accent hover:text-link"
+          className="btn btn-secondary mt-4"
         >
           See the work
         </a>
-        .
-      </p>
+      </div>
     );
   }
 

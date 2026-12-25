@@ -131,10 +131,13 @@ const CollectionsManagerInner: React.FC = () => {
       </div>
       {(error || mutationError) && <p className="font-reading text-danger" role="alert">{mutationError || error} <button type="button" className="btn btn-quiet btn-sm" onClick={() => void reload()}>Retry</button></p>}
 
-      {collections.length === 0 ? (
-        <p className="font-reading text-ink-soft">
-          You don't have any collections yet. Create one above, then save cards into it from any reading.
-        </p>
+      {collections.length === 0 ? !error && (
+        <div>
+          <p className="font-reading text-ink-soft">
+            You don't have any collections yet. Create one above, then save cards into it from any reading.
+          </p>
+          <Link to="/universal-language" className="btn btn-secondary mt-4">Open the deck</Link>
+        </div>
       ) : (
         <ul className="space-y-6">
           {collections.map((c) => (
@@ -188,7 +191,7 @@ const CollectionsManagerInner: React.FC = () => {
                 </button>
               </header>
               {c.items.length === 0 ? (
-                <p className="font-reading text-caption text-ink-muted">No items yet.</p>
+                <p className="font-reading text-caption text-ink-muted">Empty for now. Open any card and choose “Save to collection”.</p>
               ) : (
                 <>
                   {(() => {

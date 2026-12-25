@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import DialogClose from '../shared/DialogClose';
 import { useSignInActions } from './signInActions';
 
 /**
@@ -61,6 +62,16 @@ const SignInModal: React.FC<{
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Escape leaves, as it does in every other dialog on the site. The ref keeps
+  // the listener steady while callers pass a fresh onClose on each render.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   const done = () => { onSignedIn?.(); onClose(); };
 
@@ -209,8 +220,12 @@ const SignInModal: React.FC<{
           borderRadius: 'var(--radius-dialog)', boxShadow: 'var(--shadow-overlay)',
           padding: 'var(--space-5)', color: C.ink, textAlign: 'center',
         }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={headline}
         onClick={(e) => e.stopPropagation()}
       >
+        <DialogClose label="Close sign in" onClose={onClose} />
         {mode !== 'welcome' && (
           <button type="button" className="btn btn-quiet btn-sm" style={backBtn} onClick={() => { setError(null); setMode('welcome'); }}>
             ← Back
@@ -228,7 +243,7 @@ const SignInModal: React.FC<{
         )}
 
         <p style={{
-          fontFamily: 'var(--font-ui)', fontSize: 10, fontWeight: 700,
+          fontFamily: 'var(--font-ui)', fontSize: 'var(--text-label)', fontWeight: 700,
           letterSpacing: '0.24em', textTransform: 'uppercase', color: C.bronze, margin: '0 0 10px',
         }}>
           Mandala Codes

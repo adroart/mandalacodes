@@ -42,12 +42,13 @@ const BRIGHT_CTA: React.CSSProperties = {
   gap: '8px',
   width: '100%',
   padding: '13px',
+  textAlign: 'center',
   border: '1px solid var(--accent,#8a744e)',
-  borderRadius: '10px',
+  borderRadius: 'var(--radius-control)',
   background: 'transparent',
   color: 'var(--accent,#8a744e)',
   fontFamily: 'var(--font-ui)',
-  fontSize: '11px',
+  fontSize: 'var(--text-label)',
   fontWeight: 700,
   letterSpacing: '.12em',
   textTransform: 'uppercase',
@@ -113,7 +114,7 @@ const OracleRailTop: React.FC<OracleRailTopProps> = ({
         <div data-oe="railinvite" style={litCardStyle}>
           <p style={leadStyle}>Your placement is illuminated</p>
           <Link to="/profile" style={BRIGHT_CTA}>
-            See your full Hologenetic profile →
+            See your full Hologenetic profile&nbsp;→
           </Link>
           {accountsAvailable && (
             // The click already says "yes, keep it" — go straight to the modal,
@@ -161,7 +162,7 @@ const OracleRailTop: React.FC<OracleRailTopProps> = ({
 const litCardStyle: React.CSSProperties = {
   background: 'var(--bg2,#fff)',
   border: '1px solid var(--line2,#d2c7b4)',
-  borderRadius: '12px',
+  borderRadius: 'var(--radius-control)',
   padding: '18px 16px',
 };
 const leadStyle: React.CSSProperties = {
@@ -182,7 +183,7 @@ const saveLinkStyle: React.CSSProperties = {
   cursor: 'pointer',
   textAlign: 'center',
   fontFamily: 'var(--font-ui)',
-  fontSize: '11px',
+  fontSize: 'var(--text-label)',
   letterSpacing: '.08em',
   color: 'var(--ink3,#8a7a5e)',
 };
@@ -209,7 +210,7 @@ const keepBtnStyle: React.CSSProperties = {
   background: 'var(--accent,#8a744e)',
   color: 'var(--onAccent,#f7f5f1)',
   fontFamily: 'var(--font-ui)',
-  fontSize: '11px',
+  fontSize: 'var(--text-label)',
   fontWeight: 700,
   letterSpacing: '.12em',
   textTransform: 'uppercase',
@@ -236,7 +237,7 @@ const accountActionStyle: React.CSSProperties = {
   border: 'none',
   cursor: 'pointer',
   fontFamily: 'var(--font-ui)',
-  fontSize: '11px',
+  fontSize: 'var(--text-label)',
   fontWeight: 700,
   letterSpacing: '.1em',
   textTransform: 'uppercase',

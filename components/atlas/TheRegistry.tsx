@@ -26,8 +26,8 @@ import { sigilFor, useAtlasRecord } from '../../lib/atlas/record';
 /* ─── The registry ────────────────────────────────────────────────────────
  * The ledger's companion (Part II.6, "The ledger's form, ruled"). The wall of
  * dreams is the record's face; this is the record's index — the fine catalog
- * table of every work the public data knows, one hairline row per work, on the
- * night stage with no globe above it.
+ * table of every work the public data knows, one hairline row per work, on
+ * the site's own ground with no globe above it.
  *
  *   {sigil}   {work}   {place}   {the dream it carries, one line}
  *
@@ -333,9 +333,9 @@ const TheRegistry: React.FC = () => {
   const anything = rows.length > 0;
 
   return (
-    /* The registry keeps the atlas's night register even when the site is in
-       Daybook: it is the same room as the globe, without the globe. */
-    <div className="dark min-h-screen bg-atlas-night text-ink">
+    /* Follows the site's light or dark choice like any other page. Night
+       belongs to the globe's own surface only (Adrian, 2026-12-25). */
+    <div className="min-h-screen bg-page-paper text-ink">
       <div className="px-6 pb-32 max-w-7xl mx-auto pt-[calc(var(--nav-height)+2.5rem)]">
         <header className="max-w-prose">
           <h1 className="font-display text-4xl sm:text-5xl text-ink font-medium leading-tight">

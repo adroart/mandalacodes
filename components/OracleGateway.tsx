@@ -59,7 +59,7 @@ const OracleGateway: React.FC = () => {
         .og-link {
           display: block;
           font-family: var(--font-ui);
-          font-size: 11px;
+          font-size: var(--text-label);
           letter-spacing: 0.22em;
           text-transform: uppercase;
           color: var(--color-wood-800);
@@ -207,10 +207,10 @@ const OracleGateway: React.FC = () => {
 
           <p style={{
             fontFamily: 'var(--font-ui)',
-            fontSize: '11px',
+            fontSize: 'var(--text-label)',
             letterSpacing: '0.18em',
             textTransform: 'uppercase',
-            color: 'var(--color-wood-500)',
+            color: 'var(--color-ink-muted)',
             marginTop: '32px',
           }}>
             or tap the circle to enter

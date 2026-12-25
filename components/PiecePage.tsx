@@ -18,6 +18,8 @@ import {
   type PublicPiece,
 } from '../lib/atlas/state';
 import ArtworkDesignPage from './ArtworkDesignPage';
+import { useMetaTags } from '../hooks/useMetaTags';
+import { claimSeoTitle } from '../useSeoMeta';
 import { artDesignHref, artInstanceHref } from '../lib/atlas/artSite';
 import type { PublicCatalogEntry } from '../utils/catalog';
 import { buildKinshipIndex } from '../utils/kinship';
@@ -93,8 +95,9 @@ interface SpineEntry {
  * Build a minimal Artwork for a piece that is in the public atlas state but
  * absent from FULL_ARCHIVE — a real, shipped piece whose catalog row has not
  * landed yet. A scanned QR on a shipped piece may NEVER dead-end (the forever
- * contract): it renders a certificate named by its sigil, its series/category
- * from public state, no hexagram block, and the ArtworkPlate's warm plate
+ * contract): it renders a certificate named by the title in the public
+ * record (its sigil when the record has none), its series/category from public
+ * state, no hexagram block, and the ArtworkPlate's warm plate
  * fallback (no coverImage). The moment the catalog row lands, the real Artwork
  * wins with zero code change.
  */
@@ -106,7 +109,7 @@ function fallbackArtFromPublic(piece: PublicPiece): Artwork {
   });
   return {
     id: piece.pieceId,
-    title: sigil, // title falls back to the sigil
+    title: piece.title?.trim() || sigil, // the record's own name, else the sigil
     category: piece.category ?? '',
     series: piece.series,
     coverImage: '', // no plate image → ArtworkPlate renders its warm fallback
@@ -265,6 +268,17 @@ const PhysicalPiecePage: React.FC = () => {
       });
   }, [atlasState, pieceId, edition]);
 
+  const pageTitle = load.kind === 'ready'
+    ? load.art.title.replace(/\s*-\s*\d+$/, '')
+    : load.kind === 'not-found' ? 'Piece not found' : 'A physical piece';
+  useEffect(() => claimSeoTitle(), []);
+  useMetaTags({
+    title: pageTitle,
+    description: load.kind === 'ready'
+      ? `${pageTitle}, a physical artwork made by hand by Adrian Rasmussen.`
+      : 'The page of one physical piece made by hand by Adrian Rasmussen.',
+  });
+
   if (load.kind === 'loading') {
     return (
       <section className="min-h-screen bg-band flex items-center justify-center px-6">
@@ -280,7 +294,6 @@ const PhysicalPiecePage: React.FC = () => {
       <section className="min-h-screen bg-band flex flex-col items-center justify-center px-6 text-center">
         <h1
           className="font-display text-section-heading text-ink font-medium mb-4"
-          style={{ fontFamily: 'var(--font-brand)', letterSpacing: '0.04em' }}
         >
           The Atlas record is briefly out of reach.
         </h1>
@@ -299,7 +312,6 @@ const PhysicalPiecePage: React.FC = () => {
       <section className="min-h-screen bg-band flex flex-col items-center justify-center px-6 text-center">
         <h1
           className="font-display text-section-heading text-ink font-medium mb-4"
-          style={{ fontFamily: 'var(--font-brand)', letterSpacing: '0.04em' }}
         >
           This physical piece could not be found
         </h1>
@@ -400,11 +412,11 @@ const PhysicalPiecePage: React.FC = () => {
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-2 gap-y-1 font-label text-label uppercase tracking-[0.14em] text-ink-muted mb-5 sm:mb-7"
         >
-          <Link to="/" className="hover:text-ink transition-colors">
+          <Link to="/" className="inline-flex items-center hover:text-ink transition-colors">
             Home
           </Link>
           <span aria-hidden className="text-wood-400">/</span>
-          <Link to="/atlas" className="hover:text-ink transition-colors">
+          <Link to="/atlas" className="inline-flex items-center hover:text-ink transition-colors">
             Atlas
           </Link>
           <span aria-hidden className="text-wood-400">/</span>
@@ -429,13 +441,14 @@ const PhysicalPiecePage: React.FC = () => {
 
           {/* ── The artwork, the crown of the document ── */}
           <div className="mx-auto w-full max-w-[17rem] sm:max-w-md">
-            <div className="bg-[#151311] p-3 sm:p-4 shadow-[0_2px_24px_-8px_rgba(0,0,0,0.55)]">
+            <div className="bg-atlas-night p-3 sm:p-4 shadow-[0_2px_24px_-8px_rgba(0,0,0,0.55)]">
               <ArtworkPlate
                 src={heroImage}
                 alt={`${cleanTitle}${
                   cardNumber != null ? `, Universal Language ${cardNumber}` : ''
                 }. Made by hand by Adrian Rasmussen.`}
-                title={cleanTitle}
+                title=""
+                aspect="band"
                 loading="eager"
               />
             </div>
@@ -613,14 +626,15 @@ const PhysicalPiecePage: React.FC = () => {
 
           {/* ── How it is made, in the certificate's own voice: the human
               sentence that reads before the engraved particulars below it.
-              True of every piece in the series, so it is stated here rather
+              The count of designs belongs to the sixty-four alone. True of every
+              piece in the series, so it is stated here rather
               than carried in each piece's record. Never "original" or "one of
               one": the layers are cut, then painted and assembled by hand,
               pieces are made to order, and a design can exist in numbered
               editions. ── */}
           <p className="font-reading text-body text-ink-soft leading-[1.7] text-center max-w-[46ch] mx-auto mt-12 sm:mt-14">
             Layers of wood cut to exact depth, each surface painted by hand.
-            One of 64 designs.
+            {cardNumber != null && ' One of 64 designs.'}
           </p>
 
           {/* ── The plate line: the certificate's engraved last line, the
@@ -831,7 +845,7 @@ const PhysicalPiecePage: React.FC = () => {
                       className="absolute left-0 top-[0.55em] w-[7px] h-[7px] rounded-full border border-wood-400 bg-page-paper"
                       style={{ transform: 'translateX(-4px)' }}
                     />
-                    <span className="font-reading text-body text-ink-faint leading-snug">
+                    <span className="font-reading text-body text-ink-muted leading-snug">
                       A keeper writes one dream into it
                     </span>
                   </li>
@@ -841,7 +855,7 @@ const PhysicalPiecePage: React.FC = () => {
                       className="absolute left-0 top-[0.55em] w-[7px] h-[7px] rounded-full border border-wood-400 bg-page-paper"
                       style={{ transform: 'translateX(-4px)' }}
                     />
-                    <span className="font-reading text-body text-ink-faint leading-snug">
+                    <span className="font-reading text-body text-ink-muted leading-snug">
                       Its light joins the map
                     </span>
                   </li>
@@ -853,9 +867,9 @@ const PhysicalPiecePage: React.FC = () => {
                     className="absolute left-0 top-[0.55em] w-[7px] h-[7px] rounded-full border border-wood-400 bg-page-paper"
                     style={{ transform: 'translateX(-4px)' }}
                   />
-                  <span className="font-reading text-body text-ink-faint leading-snug">
+                  <span className="font-reading text-body text-ink-muted leading-snug">
                     Passed on, someday
-                    <span className="text-wood-400"> · the book continues</span>
+                    <span className="text-ink-muted"> · the book continues</span>
                   </span>
                 </li>
               )}

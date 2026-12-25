@@ -58,7 +58,7 @@ const OracleProfile: React.FC = () => {
         <Link to={`/universal-language/${fromCard}`} className="btn btn-quiet -ml-1 mb-6">← Back to card {fromCard}</Link>
       )}
       <header className="mb-10">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px 24px' }}>
           <h1
             style={{
               fontFamily: 'var(--font-display)',
@@ -150,9 +150,9 @@ const OracleProfile: React.FC = () => {
             href="https://genekeys.com/"
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: 'var(--color-bronze-600)', textDecoration: 'underline', textUnderlineOffset: 3, whiteSpace: 'nowrap' }}
+            style={{ color: 'var(--color-bronze-600)', textDecoration: 'underline', textUnderlineOffset: 3 }}
           >
-            Explore the Gene Keys system to learn more →
+            Explore the Gene Keys system to learn more&nbsp;→
           </a>
         </p>
       </header>
