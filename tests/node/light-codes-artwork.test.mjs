@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { lightCodes, lightCodeByNumber, lightCodeImagePath } from '../../data/lightCodes.ts';
+import { lightCodes, lightCodeByNumber, lightCodeImagePath, lightCodeSmallImagePath } from '../../data/lightCodes.ts';
 import { onRequest as hub } from '../../functions/light-codes/index.js';
 import { onRequest as artwork } from '../../functions/light-codes/[[path]].js';
 
@@ -27,6 +27,9 @@ test('68 numbered artworks have complete bundled images and source categories', 
     const bytes = await readFile(new URL(`../../public${lightCodeImagePath(card.number)}`, import.meta.url));
     assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
     hash.update(bytes);
+    const small = await readFile(new URL(`../../public${lightCodeSmallImagePath(card.number)}`, import.meta.url));
+    assert.equal(small.subarray(8, 12).toString(), 'WEBP');
+    assert.ok(small.length < bytes.length, `artwork ${card.number} has a smaller list picture`);
   }
   assert.deepEqual(categories, { 'frequency-foundation': 14, 'embodied-vibration': 26, 'resonant-formations': 28 });
   assert.equal(hash.digest('hex'), imageHash);

@@ -1,5 +1,21 @@
 # Mandala Codes
 
+## In plain words
+
+Mandala Codes is an oracle you can read on your phone: [mandalacodes.com](https://mandalacodes.com). It has 64 cards, each with its own mandala, and each card is explained through the I Ching, Gene Keys and Human Design.
+
+**What you can do**
+
+- **Deck:** draw a card, or open any of the 64.
+- **The Systems:** find out what the I Ching, Gene Keys and Human Design are.
+- **Learn:** read about mandalas and where they come from.
+- **Atlas:** see the artworks and where they live.
+- **Account:** keep your birth chart, saved cards and pieces.
+
+**How it connects.** The paintings are sold on the [art website](https://adrianrasmussen.com), never here. A card's link to the original takes you there. The code on a printed plaque opens its card here.
+
+## For whoever works on the code
+
 The Universal Language oracle — a reading deck of 64 mandalas connecting the I Ching, Gene Keys, and Human Design. Lives at [mandalacodes.com](https://mandalacodes.com).
 
 ## Stack
