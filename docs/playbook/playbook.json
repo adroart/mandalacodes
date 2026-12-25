@@ -239,7 +239,7 @@
     },
     {
      "id": "read",
-     "v": 1,
+     "v": 2,
      "title": "Read your card",
      "line": "First the message in a few sentences, then the full reading, then each tradition in turn.",
      "screen": "read.jpg",
@@ -269,7 +269,7 @@
        "w": 20,
        "h": 6.28,
        "side": "r",
-       "text": "The physical piece behind this card."
+       "text": "Artwork: the physical piece behind this card."
       }
      ],
      "link": "https://mandalacodes.com/universal-language/48",
@@ -281,7 +281,7 @@
     },
     {
      "id": "artwork",
-     "v": 1,
+     "v": 2,
      "title": "Meet the artwork",
      "line": "At the end of the reading you learn that the card is a real object you can live with.",
      "screen": "artwork.jpg",
@@ -293,7 +293,7 @@
        "w": 87.69,
        "h": 8.9,
        "side": "l",
-       "text": "See the artwork. This opens the artist’s own site."
+       "text": "See the artwork. This opens the artist’s own site, with photographs, sizes and prices."
       },
       {
        "n": 2,
