@@ -10,7 +10,7 @@ const articles = defineCollection({
     updatedDate: z.coerce.date().optional(),
     author: z.string().optional(),
     authorUrl: z.string().url().regex(/^https?:\/\//i).or(z.literal('')).optional(),
-    /** Who wrote the words. "ai" marks a stand-in Adrian means to go deeper into; not shown to readers. */
+    /** Who wrote the words. "ai" marks a stand-in Adrian means to go deeper into, and adds a line under the title that says so. */
     writtenBy: z.enum(['ai', 'adrian', '']).optional(),
     tags: z.array(z.string()).default([]),
     relatedCard: z.number().int().min(1).max(64).optional(),
