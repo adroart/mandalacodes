@@ -3,10 +3,6 @@ import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it, vi } from 'vitest';
 import * as dbHelpers from '../../functions/api/_lib/db.js';
-import {
-  selectInscription,
-  selectInscriptionsForPiece,
-} from '../../functions/api/atlas/_inscriptions';
 
 interface PreparedStatement {
   bind: ReturnType<typeof vi.fn>;
@@ -166,48 +162,6 @@ describe('vendor-neutral D1 auth identity', () => {
     }
   });
 
-  it.each(['author_user_id', 'author_clerk_id'])(
-    'reads inscriptions through the %s schema during rollout',
-    async (authorColumn) => {
-      const sqlite = new DatabaseSync(':memory:');
-      sqlite.exec(`
-        CREATE TABLE atlas_inscriptions (
-          id TEXT PRIMARY KEY,
-          piece_id TEXT NOT NULL,
-          edition_number INTEGER NOT NULL,
-          ${authorColumn} TEXT,
-          kind TEXT NOT NULL,
-          body TEXT,
-          body_hash TEXT NOT NULL,
-          content_salt TEXT,
-          sealed_until TEXT,
-          created_at TEXT NOT NULL,
-          erased_at TEXT,
-          erase_reason TEXT
-        );
-        INSERT INTO atlas_inscriptions
-          (id, piece_id, edition_number, ${authorColumn}, kind, body, body_hash, created_at)
-        VALUES
-          ('ins-1', 'UL-1', 0, 'auth-author', 'intention', 'A dream', 'hash', '2026-01-01T00:00:00.000Z');
-      `);
-      const d1 = sqliteD1(sqlite);
-
-      try {
-        await expect(selectInscription(d1 as never, 'ins-1')).resolves.toMatchObject({
-          id: 'ins-1',
-          author_user_id: 'auth-author',
-        });
-        await expect(
-          selectInscriptionsForPiece(d1 as never, 'UL-1', undefined),
-        ).resolves.toEqual([
-          expect.objectContaining({ id: 'ins-1', author_user_id: 'auth-author' }),
-        ]);
-      } finally {
-        sqlite.close();
-      }
-    },
-  );
-
   it('deletes app users by auth_user_id through deleteUserByAuthId', async () => {
     const helpers = dbHelpers as unknown as {
       deleteUserByAuthId?: (db: unknown, authUserId: string) => Promise<void>;
@@ -236,12 +190,6 @@ describe('vendor-neutral D1 auth identity', () => {
       'functions/api/collections/delete.js',
       'functions/api/collections/add-item.js',
       'functions/api/collections/remove-item.js',
-      'functions/api/atlas/holder-chart.ts',
-      'functions/api/atlas/_inscriptions.ts',
-      'functions/api/atlas/steward/inscribe.ts',
-      'functions/api/atlas/steward/share-intention.ts',
-      'utils/inscriptions.ts',
-      'utils/intentions.ts',
       'lib/account/auth.server.js',
     ];
     const activeRuntime = files

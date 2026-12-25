@@ -40,9 +40,3 @@ export interface HologeneticProfile {
   culture: GateLine;
   pearl: GateLine;
 }
-
-export interface DailyEnergy {
-  gate: number;
-  line: number;
-  computedAt: string;  // ISO 8601 UTC
-}

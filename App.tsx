@@ -14,7 +14,7 @@ const LightCodesPage = lazy(() => import('./components/LightCodesPages').then((m
 const LightCodePage = lazy(() => import('./components/LightCodesPages'));
 const AtlasPage = lazy(() => import('./components/AtlasPage'));
 const AdminLogin = lazy(() => import('./components/AdminLogin'));
-const AdminAtlas = lazy(() => import('./components/AdminAtlas'));
+const AdminWall = lazy(() => import('./components/AdminWall'));
 const AdminPieceContent = lazy(() => import('./components/AdminPieceContent'));
 const PiecePage = lazy(() => import('./components/PiecePage'));
 const IntentionWall = lazy(() => import('./components/IntentionWall'));
@@ -193,10 +193,12 @@ const AppInner: React.FC = () => {
                 <Route path="/wall/:pieceId" element={<IntentionWall />} />
                 <Route path="/atlas/edit" element={<CollectorBoundaryPage />} />
 
-                {/* Admin — atlas ledger + steward key issuance */}
-                <Route path="/admin" element={<Navigate to="/admin/atlas" replace />} />
+                {/* Admin — hiding words on the wall. Emails already sent link to
+                    /admin/atlas, so it leads here for good. */}
+                <Route path="/admin" element={<Navigate to="/admin/wall" replace />} />
+                <Route path="/admin/atlas" element={<Navigate to="/admin/wall" replace />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
-                <Route path="/admin/atlas" element={<AdminAtlas />} />
+                <Route path="/admin/wall" element={<AdminWall />} />
                 <Route path="/admin/piece-content" element={<AdminPieceContent />} />
 
                 {/* Hologenetic Profile (local-first, optionally synced when signed in) */}

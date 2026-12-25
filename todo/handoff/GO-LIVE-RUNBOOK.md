@@ -1,5 +1,9 @@
 # Go-live runbook — closing out the 2026-07-02 review cycle
 
+> **Closed 2026-12-25. Do not run.** The keeper record lives on the art site, and
+> the server code and script these steps switched on were removed from this repo.
+> Kept as history.
+
 This consolidates every step that still needs a human with production
 credentials, in order, with exact commands. It supersedes nothing: it wraps
 [MORNING-AFTER.md](MORNING-AFTER.md) (whose status ledger stays the tracking

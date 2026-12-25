@@ -111,37 +111,6 @@ function tossThreeCoins(): CoinValue {
 }
 
 /**
- * A full six-line cast that is *constrained* to a known primary hexagram.
- *
- * On a card page the primary hexagram is already fixed (it is the card you
- * are looking at). A free cast of six coins would usually land on a
- * different hexagram. So instead we cast only the thing that is genuinely
- * undetermined: which of this hexagram's lines are moving.
- *
- * For each line we toss three coins. If the toss is "old" (6 or 9) the line
- * moves. The line's yin/yang in the primary hexagram is taken from the card,
- * not from the toss, so the primary hexagram is preserved while the moving
- * pattern stays a true 1/4-per-line draw.
- */
-export function castForHexagram(primaryNumber: number): CastResult {
-  const primaryBits = bitsForCard(primaryNumber);
-  if (!primaryBits) {
-    throw new Error(`No hexagram found for card number ${primaryNumber}`);
-  }
-
-  const lines: CastLine[] = primaryBits.map((yang, i) => {
-    const toss = tossThreeCoins();
-    const moving = toss === 6 || toss === 9;
-    // Report the toss value consistent with the line's actual yin/yang:
-    // a moving yang line reads as 9, a moving yin line as 6; stable lines 7/8.
-    const value: CoinValue = moving ? (yang ? 9 : 6) : yang ? 7 : 8;
-    return { position: i + 1, value, yang, moving };
-  });
-
-  return finalizeCast(lines, primaryNumber);
-}
-
-/**
  * A free six-line cast with no fixed primary hexagram, used by the deck
  * chooser. Each line is one toss of three coins.
  */
@@ -185,18 +154,4 @@ function finalizeCast(lines: CastLine[], primaryNumber: number): CastResult {
   }
 
   return { lines, primaryNumber, changedNumber, movingPositions };
-}
-
-/** Human-readable name for a coin value, for labels and aria text. */
-export function coinValueName(value: CoinValue): string {
-  switch (value) {
-    case 6:
-      return 'old yin';
-    case 7:
-      return 'young yang';
-    case 8:
-      return 'young yin';
-    case 9:
-      return 'old yang';
-  }
 }

@@ -74,13 +74,6 @@ const presentationByNumber = new Map<number, OraclePresentationMetadata>(
     .map(card => [card.number, card]),
 );
 
-export const ORACLE_META = {
-  title: 'Universal Language Oracle',
-  version: 'markdown-corpus-v1',
-  author: 'Adrian Rasmussen',
-  description: 'The 64-card Universal Language Oracle.',
-};
-
 function toOracleCard(card: CanonicalCard): OracleCard {
   const upper = card.iching.upper_trigram ?? {};
   const lower = card.iching.lower_trigram ?? {};
@@ -144,8 +137,6 @@ for (const card of ALL_CARDS) {
   ring.cards.push(card);
   ringMap.set(card.ring_name, ring);
 }
-
-export const CODON_RINGS: CodonRing[] = [...ringMap.values()];
 
 export const CARD_BY_NUMBER = new Map<number, OracleCard>(
   ALL_CARDS.map(card => [card.number, card]),

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { apiUrl } from '../apiOrigin';
 import type { PublicAtlasState } from '../../types';
 import { CITIES_BY_ID, formatPlaceLabel } from '../../data/cities';
@@ -127,27 +126,4 @@ export function findPublicPiece(
     );
   }
   return state.pieces.find((p) => p.pieceId === pieceId) ?? null;
-}
-
-/** Placement of a card's physical piece, or null while loading / when the
- *  piece isn't on the public atlas. */
-export function useCardPlacement(cardNumber: number): CardPlacement | null {
-  const [placement, setPlacement] = useState<CardPlacement | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    setPlacement(null);
-    loadAtlasState()
-      .then((state) => {
-        if (active) setPlacement(findPlacementForCard(state, cardNumber));
-      })
-      .catch(() => {
-        if (active) setPlacement(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [cardNumber]);
-
-  return placement;
 }

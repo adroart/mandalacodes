@@ -100,6 +100,8 @@ describe('optional signature', () => {
   it('shows the name on the wall only when given', async () => {
     const env = { ORACLE_PRIVATE: memoryBucket() };
     for (const name of ['Ana', undefined]) {
+      // Words left in the same millisecond have no order; two visitors never are.
+      await new Promise((resolve) => setTimeout(resolve, 2));
       await onRequestPost({
         request: new Request('https://mandalacodes.com/api/wall', {
           method: 'POST',

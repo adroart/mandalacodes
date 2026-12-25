@@ -21,12 +21,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CITIES_BY_ID } from '../../data/cities';
 import { onRequestGet as atlasGet } from '../../functions/api/atlas/index';
 import { readCanonicalAtlasState } from '../../functions/api/atlas/_canonical';
-import {
-  deleteInscription,
-  insertInscription,
-  selectInscription,
-  selectInscriptionsForPiece,
-} from '../../functions/api/atlas/_inscriptions';
 
 const getSession = vi.fn();
 vi.mock('../../lib/account/auth.server.js', () => ({
@@ -114,12 +108,6 @@ function sqlLiterals(dir: string): Array<{ file: string; line: number; sql: stri
         while ((match = pattern.exec(source))) {
           const sql = match[1]
             .slice(1, -1)
-            // The inscription column list is built by a helper; spell out what
-            // it builds for the current author column.
-            .replace(
-              /\$\{inscriptionSelect\([^)]*\)\}/g,
-              'id, piece_id, edition_number, author_user_id AS author_user_id, kind, body, body_hash, content_salt, sealed_until, created_at, erased_at, erase_reason',
-            )
             .replace(/IN \(\$\{[^}]*\}\)/g, 'IN ((?,?))')
             .replace(/\$\{[^}]*\}/g, 'x');
           found.push({
@@ -145,16 +133,8 @@ describe('every query on an art-site table compiles against the real schema', ()
     const files = new Set(queries.map((q) => q.file));
     for (const expected of [
       'functions/api/account/pieces.js',
-      'functions/api/atlas/_inscriptions.ts',
       'functions/api/atlas/piece-content.ts',
       'functions/api/atlas/admin/piece-content.ts',
-      'functions/api/atlas/sale.ts',
-      'functions/api/atlas/sales/index.ts',
-      'functions/api/atlas/sales/confirm.ts',
-      'functions/api/atlas/sales/dismiss.ts',
-      'functions/api/atlas/inscriptions/erase.ts',
-      'functions/api/atlas/steward/certificate.ts',
-      'functions/api/atlas/steward/export.ts',
     ]) {
       expect(files, expected).toContain(expected);
     }
@@ -388,31 +368,6 @@ describe('GET /api/account/pieces on the real schema', () => {
     const { status, data } = await call();
     expect(status).toBe(200);
     expect(data.pieces[0].hiddenLight).toEqual({ name: 'Odd', colors: [], updatedAt: 1 });
-  });
-});
-
-describe('inscription helpers on the real atlas_inscriptions', () => {
-  it('insert, read, list and delete round-trip, and the author column is the real one', async () => {
-    const db = realDatabase();
-    const d = d1(db) as never;
-    await insertInscription(d, {
-      id: 'ins-1',
-      pieceId: 'UL-100',
-      editionNumber: 0,
-      authorUserId: 'user-A',
-      kind: 'intention',
-      body: 'hello',
-      bodyHash: 'a'.repeat(64),
-      contentSalt: 'b'.repeat(32),
-      createdAt: '2026-06-01T00:00:00.000Z',
-    });
-    const one = await selectInscription(d, 'ins-1');
-    expect(one).toMatchObject({ id: 'ins-1', author_user_id: 'user-A', kind: 'intention', body: 'hello' });
-    expect((await selectInscriptionsForPiece(d, 'UL-100', 0)).map((r) => r.id)).toEqual(['ins-1']);
-    expect(await selectInscriptionsForPiece(d, 'UL-100', 1)).toEqual([]);
-    await deleteInscription(d, 'ins-1');
-    expect(await selectInscription(d, 'ins-1')).toBeNull();
-    db.close();
   });
 });
 

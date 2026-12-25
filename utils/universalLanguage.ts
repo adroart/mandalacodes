@@ -1,5 +1,4 @@
 import { Artwork } from '../types';
-import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../data/oracleIndex';
 import { FULL_ARCHIVE } from '../data/mockData';
 import { img } from './media';
 
@@ -32,29 +31,6 @@ export function ulAltText(art: Artwork, number?: number | null): string {
   const numberPart = num != null ? ` ${num}` : '';
   const cleanTitle = art.title.replace(/\s*-\s*\d+$/, '');
   return `${cleanTitle}, Universal Language${numberPart}. Hand-painted multi-dimensional wooden sculpture by Adrian Rasmussen.`;
-}
-
-/**
- * SEO-optimised meta description for a Universal Language piece page.
- * Pulls hexagram and Gene Key data from oracleData when available.
- */
-export function ulMetaDescription(art: Artwork): string {
-  const num = ulCardNumber(art.coverImage);
-  if (num != null) {
-    const card = CARD_BY_NUMBER.get(num);
-    if (card) {
-      return `Hand-painted multi-dimensional wooden sculpture, connected to ${card.iching.hexagram_name} (Hexagram ${num}) of the I Ching and Gene Key ${num}: ${card.gene_keys.gift}. One of 64 designs by Adrian Rasmussen.`;
-    }
-  }
-  return `Hand-painted multi-dimensional wooden sculpture. One of 64 designs in the Universal Language series by Adrian Rasmussen, each connected to a hexagram of the I Ching and a corresponding Gene Key.`;
-}
-
-/**
- * SEO-optimised page title for a Universal Language piece.
- * The useMetaTags hook appends "| Adrian Rasmussen" automatically.
- */
-export function ulMetaTitle(art: Artwork): string {
-  return `${art.title} · Universal Language · Mandala Art`;
 }
 
 /** Universal Language card number → archive piece. One physical sculpture per code. */
