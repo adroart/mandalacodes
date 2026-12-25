@@ -37,6 +37,24 @@ describe('hosted Oracle REST parity', () => {
     });
   });
 
+  it('finds a card by name when no number is given', async () => {
+    const ask = (query: string) => getCard({
+      request: new Request(`https://example.test/api/oracle/card${query}`),
+    } as never);
+    const first = (await loadCorpus())[0];
+
+    const byName = await ask(`?name=${encodeURIComponent(first.card_name.toUpperCase())}`);
+    expect(byName.status).toBe(200);
+    expect(await byName.json()).toMatchObject({ number: first.number });
+
+    const emptyNumber = await ask(`?n=&name=${encodeURIComponent(first.card_name)}`);
+    expect(await emptyNumber.json()).toMatchObject({ number: first.number });
+
+    for (const query of ['', '?n=0', '?n=65', '?n=abc', '?name=no-such-card']) {
+      expect((await ask(query)).status, query).toBe(404);
+    }
+  });
+
   it('generates every hosted search document from the complete local card projection', async () => {
     const expected = (await loadCorpus()).map(toSearchDoc);
 

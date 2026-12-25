@@ -30,10 +30,10 @@ export const onRequestOptions = async () => new Response(null, { headers: CORS }
 
 export const onRequestGet = async ({ request }: { request: Request }) => {
   const url = new URL(request.url);
-  const n = Number(url.searchParams.get('n'));
+  const n = url.searchParams.get('n');
   const name = url.searchParams.get('name');
   let card: CanonicalCard | undefined;
-  if (Number.isFinite(n)) card = BY_NUMBER.get(n);
+  if (n) card = BY_NUMBER.get(Number(n));
   else if (name) {
     const lname = name.toLowerCase();
     card = CARDS.find((c) => c.card_name.toLowerCase() === lname) ??
