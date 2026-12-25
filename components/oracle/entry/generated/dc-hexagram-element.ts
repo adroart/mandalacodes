@@ -64,6 +64,9 @@ class DcImportHexagram extends HTMLElement {
   }
 
   private render() {
+    // Attributes arrive one by one before the element is on the page, and
+    // connectedCallback draws once it is: the deck drew every glyph four times.
+    if (!this.isConnected) return;
     const color = this.getAttribute('color') || 'var(--ink, #262321)';
     const lines = this._lines ?? this._linesFromAttr();
 
