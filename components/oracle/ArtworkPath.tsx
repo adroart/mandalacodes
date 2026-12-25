@@ -5,6 +5,7 @@ import { artDesignHref } from '../../lib/atlas/artSite';
 import { todaysEnergy, yearsEnergy } from '../../lib/astrology/today';
 import { JOURNAL_KEY } from '../../src/mobile/journal/store';
 import { ulCardArtFloatsFree } from '../../utils/universalLanguage';
+import { ARTWORK_PATH_COPY as COPY, artworkFacts } from './artworkPathCopy';
 import './artwork-path.css';
 
 /* After the reading, the way from the card to the artwork it is.
@@ -15,8 +16,6 @@ import './artwork-path.css';
    intention. None of that may stand between a person and their reading, so it
    waits here, under the last line, and says it once. Three steps in order:
    see the artwork, find its light on the Atlas, place an intention. */
-
-const sentence = (text: string) => text ? text.charAt(0).toUpperCase() + text.slice(1).toLowerCase() : text;
 
 interface Props {
   cardNumber: number;
@@ -43,12 +42,12 @@ export default function ArtworkPath({ cardNumber, cardName, piece, imageUrl, pal
     setQuestion(typeof entry?.question === 'string' ? entry.question.trim() : '');
   }, [currentEntryId]);
   if (!piece) return null;
-  const facts = [piece.material && sentence(piece.material), piece.dimensions].filter(Boolean).join(' · ');
+  const facts = artworkFacts(piece);
   return (
     <section className="eb-reading artwork-path" data-palette={palette} aria-labelledby="artwork-path-heading">
       <div className="artwork-path__inner">
-        <p className="artwork-path__eyebrow">The artwork</p>
-        <h2 id="artwork-path-heading">This card is a real piece of art</h2>
+        <p className="artwork-path__eyebrow">{COPY.eyebrow}</p>
+        <h2 id="artwork-path-heading">{COPY.heading}</h2>
         <figure className="artwork-path__figure">
           <img
             src={imageUrl}
@@ -62,27 +61,27 @@ export default function ArtworkPath({ cardNumber, cardName, piece, imageUrl, pal
           </figcaption>
         </figure>
         <p className="artwork-path__lede">
-          Each of the sixty-four cards is a physical artwork by Adrian Rasmussen. If this one stays with you, it can live with you.
+          {COPY.lede}
         </p>
         <ol className="artwork-path__steps">
           <li>
             <a className="artwork-path__step is-primary" href={artDesignHref(piece.id, cardNumber)} target="_blank" rel="noopener noreferrer">
               <span className="artwork-path__count" aria-hidden="true">1</span>
-              <span className="artwork-path__words"><strong>See the artwork</strong><span>Photographs of the piece</span></span>
+              <span className="artwork-path__words"><strong>{COPY.see.title}</strong><span>{COPY.see.detail}</span></span>
               <span className="artwork-path__go" aria-hidden="true">↗</span>
             </a>
           </li>
           <li>
             <Link className="artwork-path__step" to={`/atlas?piece=${encodeURIComponent(piece.id)}`}>
               <span className="artwork-path__count" aria-hidden="true">2</span>
-              <span className="artwork-path__words"><strong>Find its light on the Atlas</strong><span>Every piece has its place on the globe</span></span>
+              <span className="artwork-path__words"><strong>{COPY.atlas.title}</strong><span>{COPY.atlas.detail}</span></span>
               <span className="artwork-path__go" aria-hidden="true">→</span>
             </Link>
           </li>
           <li>
             <Link className="artwork-path__step" to={`/wall/${piece.id}`} state={question ? { intention: question } : undefined}>
               <span className="artwork-path__count" aria-hidden="true">3</span>
-              <span className="artwork-path__words"><strong>Place your intention</strong><span>{question ? 'Leave the question you asked with this piece, on its wall. A piece that is yours is anchored on the grid and holds what you ask of it' : 'A piece that is yours is anchored on the grid and holds what you ask of it. Anyone can leave an intention on its wall'}</span></span>
+              <span className="artwork-path__words"><strong>{COPY.wall.title}</strong><span>{question ? 'Leave the question you asked with this piece, on its wall. A piece that is yours is anchored on the grid and holds what you ask of it' : COPY.wall.detail}</span></span>
               <span className="artwork-path__go" aria-hidden="true">→</span>
             </Link>
           </li>
