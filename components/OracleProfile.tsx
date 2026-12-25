@@ -124,7 +124,8 @@ const OracleProfile: React.FC = () => {
               to="/atlas?piece=__birth-place__"
               style={{ color: 'var(--color-bronze-600)', textDecoration: 'underline', textUnderlineOffset: 3 }}
             >
-              {profile!.inputs.place.label} · on the Atlas →
+              {profile!.inputs.place.label} · on the{' '}
+              <span style={{ whiteSpace: 'nowrap' }}>Atlas →</span>
             </Link>
             <Link
               to="/atlas?yours=1"

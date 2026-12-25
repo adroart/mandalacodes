@@ -344,6 +344,8 @@ a, button, [role='button'], .lp-row, .lp-rel-card { -webkit-tap-highlight-color:
   .lp-eyebrow { gap: 10px; }
   .lp-eyebrow .lp-goldline { width: 24px; flex: none; }
   .lp-eyebrow-text { letter-spacing: 0.14em; }
+  /* On the narrowest phones the title takes more lines, so the picture grows with it. */
+  @media (max-width: 360px) { .lp-hero-img { aspect-ratio: 3 / 4; } .lp-eyebrow .lp-goldline { display: none; } .lp-eyebrow-text { letter-spacing: 0.08em; white-space: nowrap; } }
 
   .lp-frame-pad { padding-left: 24px; padding-right: 24px; }
   .lp-filters { flex-wrap: wrap; gap: 0 18px; }

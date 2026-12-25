@@ -113,7 +113,7 @@ const CollectionsManagerInner: React.FC = () => {
             }
           }}
           placeholder="New collection name"
-          className="field flex-1"
+          className="field min-w-0 flex-1"
         />
         <button
           type="button"
@@ -142,7 +142,7 @@ const CollectionsManagerInner: React.FC = () => {
         <ul className="space-y-6">
           {collections.map((c) => (
             <li key={c.id} className="border border-line rounded p-5">
-              <header className="flex items-baseline justify-between mb-4">
+              <header className="flex items-baseline justify-between gap-3 mb-4">
                 {editingId === c.id ? (
                   <input
                     type="text"
@@ -163,7 +163,7 @@ const CollectionsManagerInner: React.FC = () => {
                       setEditingId(null);
                     }}
                     autoFocus
-                    className="font-display text-card-title text-ink bg-transparent border-b border-line-strong outline-none"
+                    className="font-display text-card-title text-ink min-w-0 flex-1 bg-transparent border-b border-line-strong outline-none"
                   />
                 ) : (
                   <button
@@ -172,14 +172,14 @@ const CollectionsManagerInner: React.FC = () => {
                       setEditingId(c.id);
                       setEditingName(c.name);
                     }}
-                    className="font-display text-card-title text-ink text-left hover:text-accent"
+                    className="min-w-0 break-words font-display text-card-title text-ink text-left hover:text-accent"
                   >
                     {c.name}
                   </button>
                 )}
                 <button
                   type="button"
-                  className="btn btn-quiet btn-sm"
+                  className="btn btn-quiet btn-sm shrink-0"
                   onClick={async () => {
                     if (window.confirm(`Delete the collection "${c.name}"?`)) {
                       try { await deleteCollection(c.id); setMutationError(null); }
@@ -191,7 +191,7 @@ const CollectionsManagerInner: React.FC = () => {
                 </button>
               </header>
               {c.items.length === 0 ? (
-                <p className="font-reading text-caption text-ink-muted">Empty for now. Open any card and choose “Save to collection”.</p>
+                <p className="font-reading text-caption text-ink-muted">Empty for now. Open any card and choose “Save this code”.</p>
               ) : (
                 <>
                   {(() => {
@@ -203,7 +203,7 @@ const CollectionsManagerInner: React.FC = () => {
                       </p>
                     );
                   })()}
-                  <ul className="grid sm:grid-cols-2 gap-2">
+                  <ul className="grid lg:grid-cols-2 gap-x-6 gap-y-4">
                     {c.items.map((item) => {
                       const placement = placementForItem(item);
                       const line = placementLine(placement);
@@ -216,12 +216,12 @@ const CollectionsManagerInner: React.FC = () => {
                           <div className="min-w-0">
                             <Link
                               to={itemLink(item)}
-                              className="font-reading text-wood-800 hover:text-accent truncate block"
+                              className="font-reading text-wood-800 hover:text-accent block"
                             >
                               {itemLabel(item)}
                             </Link>
                             {line && (
-                              <p className="font-reading text-label text-ink-faint truncate">
+                              <p className="font-reading text-label text-ink-muted">
                                 {line}
                                 {atlasHref && (
                                   <>
@@ -239,7 +239,7 @@ const CollectionsManagerInner: React.FC = () => {
                           </div>
                           <button
                             type="button"
-                            className="font-label text-label uppercase tracking-[0.16em] text-ink-faint hover:text-ink flex-shrink-0"
+                            className="btn btn-quiet btn-sm shrink-0"
                             onClick={async () => { try { await removeItem(c.id, item); setMutationError(null); } catch (err) { setMutationError(err instanceof Error ? err.message : 'Could not remove this item. Try again.'); } }}
                           >
                             Remove

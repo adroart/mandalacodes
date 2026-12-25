@@ -216,7 +216,7 @@ const SignInModal: React.FC<{
     >
       <div
         style={{
-          width: '100%', maxWidth: 340, background: C.surface,
+          width: '100%', maxWidth: 340, maxHeight: '100%', overflowY: 'auto', background: C.surface,
           borderRadius: 'var(--radius-dialog)', boxShadow: 'var(--shadow-overlay)',
           padding: 'var(--space-5)', color: C.ink, textAlign: 'center',
         }}

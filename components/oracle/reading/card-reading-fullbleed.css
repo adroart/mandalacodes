@@ -891,6 +891,13 @@ html:not(.dark) .card-reading :is(a,button):focus-visible {
   align-self: center;
 }
 
+/* The type beneath the artwork is larger on a wide screen and needs more room. */
+@media (min-width: 1600px) {
+  .card-reading--desktop aside > div:has(> [data-artparallax]) {
+    width: min(100%, max(20rem, calc(100svh - 420px))) !important;
+  }
+}
+
 .card-reading--desktop aside > div:has(> [data-jump="iching"]) {
   margin-top: 0 !important;
 }

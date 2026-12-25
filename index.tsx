@@ -49,16 +49,16 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: '40px', fontFamily: 'var(--font-technical)', color: '#7f1d1d', background: '#fef2f2', height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-          <h1 style={{ fontSize: '24px', marginBottom: '20px' }}>System Error</h1>
-          <p style={{marginBottom: '20px'}}>The application encountered an unexpected state. Please reload the page.</p>
-          <button
-            onClick={() => window.location.reload()}
-            style={{ marginTop: '20px', padding: '10px 20px', background: '#262321', color: '#f5f4f0', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-technical)', textTransform: 'uppercase', letterSpacing: '2px' }}
-          >
-            Reload Interface
-          </button>
-        </div>
+        <main className="grid min-h-screen place-items-center bg-page-paper p-6 text-center text-ink">
+          <div className="max-w-sm">
+            <h1 className="font-display text-section-heading leading-tight">This page did not open</h1>
+            <p className="mt-3 font-reading text-body text-ink-soft">Something went wrong on our side. Loading it again usually helps.</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>Load it again</button>
+              <a className="btn btn-secondary" href="/universal-language">Open the deck</a>
+            </div>
+          </div>
+        </main>
       );
     }
 

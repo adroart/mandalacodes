@@ -17,7 +17,7 @@ async function openDelayedReading(page: Page) {
 
 async function assertHealthy(page: Page, errors: string[]) {
   expect(errors).toEqual([]);
-  await expect(page.getByRole('heading', { name: 'System Error', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'This page did not open', exact: true })).toHaveCount(0);
   await expect(page.getByText('Something went wrong', { exact: false })).toHaveCount(0);
   await expect(page.getByText('page not found', { exact: false })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2)).toBe(true);

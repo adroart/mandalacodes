@@ -43,3 +43,19 @@ What remains, and why:
 - 1 is the Learn site name, 33px tall on a phone inside a taller bar.
 - 1 is two `main` landmarks on the card page. They come from the generated reading file. Still open.
 - Of the detector's 94, 46 are the keyboard "skip to content" link appearing on focus, 43 are the small capital labels above titles that DESIGN.md asks for, and the rest are the card opening and three decorative notes.
+
+## Second round, same day
+
+Adrian: "Make sure you continue to run impeccable." This round looked where the first could not see well: signed-in pages with saved cards in them, the pop-ups, the draw, the card reading's states, and screens 320 and 1920 wide.
+
+| # | What a visitor met | What changed |
+|---|---|---|
+| 1 | Signed in with saved cards, "Your collections" ran off the side of a phone and hid Delete and Remove | It fits, and long names wrap ([06](06-saved-cards-phone.jpg)) |
+| 2 | "Save this code" opened a list whose own Save button fell outside its box | The list has room for its field and button ([07](07-save-list-phone.jpg)) |
+| 3 | On a 320px phone the sign-in buttons cut off their own words | The words wrap inside the button ([08](08-sign-in-small-phone.jpg)) |
+| 4 | When a page broke, visitors saw a pink "System Error" that looked nothing like the site and offered no way on | A page in the site's own look, with "Load it again" and "Open the deck" ([09](09-error-screen-phone.jpg)) |
+| 5 | One incomplete birth chart record from the server would break every card page | It is refused with the usual "could not sync" message. Guarded against; not seen happening to a visitor |
+| 6 | On a 1920px screen the words under the artwork on a card were cut off | The artwork leaves them room |
+| 7 | On a 320px phone the small line above Learn's title sat on the busy art | It stays on one line, on the dark part |
+
+The audit still counts 21, the same rows as after the first round. It measures pages signed out, so it does not see faults 1 to 4.

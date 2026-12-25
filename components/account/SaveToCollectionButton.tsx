@@ -216,6 +216,7 @@ const stcStyles = `
         }
         .stc__input {
           flex: 1;
+          min-width: 0;
           font-family: var(--font-ui);
           font-size: 14px;
           padding: 6px 8px;
@@ -236,7 +237,7 @@ const stcStyles = `
           cursor: pointer;
         }
         .stc__create-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .stc__error { font-family: var(--font-ui); font-size: 12px; color: #9f1239; margin: 8px 6px 2px; }
+        .stc__error { font-family: var(--font-ui); font-size: 12px; color: var(--color-danger); margin: 8px 6px 2px; }
 
         /* ── panel variant ──
            The card page's Acquire and Share controls: a full-width hairline box,

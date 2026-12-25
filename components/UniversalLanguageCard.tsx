@@ -443,17 +443,17 @@ const chartRowStyles = `
     border-color: color-mix(in oklab, var(--accent, #C99A5B) 55%, var(--l-rule, rgba(180,150,110,0.22)));
   }
   .ul-chart-row .stc__menu {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: min(280px, 100%);
     z-index: 90;
     background: var(--l-bg);
     border-color: var(--l-rule, rgba(180,150,110,0.22));
     border-radius: 0;
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    width: min(18rem, calc(100vw - 3rem));
   }
   .ul-chart-row .stc__menu-empty { color: var(--l-2); }
-  .ul-chart-row .stc__menu-item { color: var(--l-1); border-radius: 0; }
+  .ul-chart-row .stc__menu-item { min-height: var(--control-h); color: var(--l-1); border-radius: 0; }
   .ul-chart-row .stc__menu-item:hover {
     background: color-mix(in oklab, var(--accent, #C99A5B) 12%, transparent);
   }

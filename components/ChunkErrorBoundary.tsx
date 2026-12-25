@@ -88,19 +88,7 @@ class ChunkErrorBoundary extends React.Component<{ children: React.ReactNode }, 
             <button
               type="button"
               onClick={this.retry}
-              style={{
-                marginTop: 18,
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                font: 'inherit',
-                fontFamily: 'var(--font-ui)',
-                fontSize: 11,
-                letterSpacing: '0.18em',
-                textTransform: 'uppercase',
-                color: 'var(--color-bronze-600)',
-                cursor: 'pointer',
-              }}
+              className="btn btn-quiet mt-4"
             >
               Retry
             </button>
