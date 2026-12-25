@@ -214,6 +214,12 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
     // Whether this pass has yet seen the bar at a real height. Until it has,
     // the chase below keeps watching instead of giving up.
     let measured = false;
+    // While the bar shrinks, its height changes by a fraction of a pixel every
+    // frame, and each write makes the browser restyle the whole page. During
+    // the chase only whole-pixel steps are written, rounded down so a bar
+    // stuck below never shows a gap; the exact height is written at the end.
+    let chasing = false;
+    let written = 0;
     const update = () => {
       const height = el.getBoundingClientRect().height;
       // Zero is never a real bar height — it means the bar is display:none,
@@ -229,15 +235,20 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
       // hidden bar.
       if (height <= 0) return;
       measured = true;
-      document.documentElement.style.setProperty('--nav-height', `${height}px`);
+      const next = chasing ? Math.floor(height) : height;
+      if (next === written || (chasing && next === Math.floor(written))) return;
+      written = next;
+      document.documentElement.style.setProperty('--nav-height', `${next}px`);
     };
     update();
+    chasing = true;
     // rAF chase: follow the height through the 500ms transition to its settled
     // value. Runs on mount and on every isScrolled / mobile-menu toggle.
     let raf = 0;
     let start = 0;
     const chase = (t: number) => {
       if (!start) start = t;
+      if (t - start >= 560) chasing = false;
       update();
       // Past the transition window the chase keeps going while the bar is still
       // hidden, so the real height is published the moment it returns rather

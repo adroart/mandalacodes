@@ -22,6 +22,17 @@ test('the deck downloads no card art until a card is tapped', async ({ page }) =
   expect(artRequests.filter((url) => !url.includes('/media/image/22_'))).toEqual([]);
 });
 
+/* Every unopened tile used to breathe on its hidden back, sixty-four loops at
+   once. A phone was fully busy on the front page and scrolled in jerks. */
+test('a deck at rest runs no looping animation', async ({ page }) => {
+  await page.goto('/universal-language');
+  await expect(page.getByRole('button', { name: /^Card 22: Treasure of the Way/ })).toBeVisible();
+  const loops = await page.evaluate(() => document.getAnimations()
+    .filter((animation) => animation.effect?.getTiming().iterations === Infinity && animation.effect instanceof KeyframeEffect && animation.effect.target?.closest('[data-oe="ichgrid"]'))
+    .length);
+  expect(loops).toBe(0);
+});
+
 /* One tap opens a card (Adrian, 2026-12-11: two taps on a phone was one too
    many). On the way the tile lifts to the middle of the screen and turns to
    its art. The art only starts downloading on the tap, so until it lands the

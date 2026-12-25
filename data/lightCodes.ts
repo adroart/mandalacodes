@@ -19,4 +19,6 @@ export const lightCodeByNumber = (value: string) => {
   return lightCodes[Number(value) - 1]?.number === Number(value) ? lightCodes[Number(value) - 1] : undefined;
 };
 export const lightCodeImagePath = (number: number) => `/images/light-codes/lightcodes-${String(number).padStart(2, '0')}.png`;
+/** The same artwork at list size (scripts/build-light-code-thumbs.mjs). */
+export const lightCodeSmallImagePath = (number: number) => `/images/light-codes/small/lightcodes-${String(number).padStart(2, '0')}.webp`;
 export const lightCodeTitle = (number: number) => `Light Code ${number}`;
