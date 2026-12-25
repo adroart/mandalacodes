@@ -56,6 +56,11 @@ const previewPrerenderedCards = (): Plugin => ({
   configurePreviewServer(server) {
     server.middlewares.use((req, res, next) => {
       const url = (req.url ?? '').split('?')[0];
+      // functions/index.js serves the home page's own file at /.
+      if (url === '/' && fs.existsSync(path.join(__dirname, 'dist/home.html'))) {
+        req.url = `/home.html${req.url?.slice(url.length) ?? ''}`;
+        return next();
+      }
       // Preview's static server does not resolve bare directory URLs the way
       // Pages does. Exercise the real Astro document for both /learn and slugs.
       if (/^\/learn(?:\/[a-zA-Z0-9_-]+)*\/?$/.test(url)) {
