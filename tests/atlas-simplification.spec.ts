@@ -46,8 +46,9 @@ test('dream prose appears only inside opened records, with wall search and filte
   await expect(wall.getByText('1 of 3 pieces')).toBeVisible();
   await wall.getByRole('button', { name: /Open the record of/ }).first().click();
   await expect(wall.getByText(DREAM, { exact: true })).toBeVisible();
-  await wall.getByRole('button', { name: 'show art' }).click();
-  await expect(wall.getByRole('button', { name: 'show dream' })).toBeVisible();
+  // The artwork faces first (Adrian, 2026-12-25); the dream is one turn away.
+  await wall.getByRole('button', { name: 'show dream' }).click();
+  await expect(wall.getByRole('button', { name: 'show art' })).toBeVisible();
   await wall.getByRole('button', { name: 'close' }).click();
   await expect(page.getByText(DREAM, { exact: true })).toHaveCount(0);
 });
@@ -93,8 +94,9 @@ test('populated phone reading and narrow filter fit', async ({ page }, testInfo)
   await page.screenshot({ path: testInfo.outputPath('phone-wall-393.png'), scale: 'css' });
   await wall.getByRole('button', { name: /Open the record of Earth's Breath/ }).getByText("Earth's Breath", { exact: true }).click();
   await expect(wall.getByText(DREAM, { exact: true })).toBeVisible();
-  await wall.getByRole('button', { name: 'show art' }).click();
-  await expect(wall.getByRole('button', { name: 'show dream' })).toBeVisible();
+  // The artwork faces first (Adrian, 2026-12-25); the dream is one turn away.
+  await wall.getByRole('button', { name: 'show dream' }).click();
+  await expect(wall.getByRole('button', { name: 'show art' })).toBeVisible();
   await wall.getByRole('button', { name: 'close' }).click();
   await expect(page.getByText(DREAM, { exact: true })).toHaveCount(0);
   await page.goto(`${BASE}/atlas?piece=UL-122%3A1`, { waitUntil: 'networkidle' });

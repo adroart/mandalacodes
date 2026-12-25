@@ -272,7 +272,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
             onPointerCancel={onPointerUp}
           >
           <div className="pg__pan" style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.s})` }}>
-          <svg viewBox={NATIVE ? '64 8 592 646' : '-30 2 780 656'} className="pg__svg" preserveAspectRatio="xMidYMid meet">
+          <svg viewBox={NATIVE ? '44 8 632 646' : '-30 2 780 656'} className="pg__svg" preserveAspectRatio="xMidYMid meet">
             <defs>
               {SEQ_ORDER.map((seq) => (
                 <marker key={seq} id={`arrow-${seq}`} viewBox="0 0 8.66 10" refX="8" refY="5" markerWidth={NATIVE ? 9 : 11} markerHeight={NATIVE ? 9 : 11} markerUnits="userSpaceOnUse" orient="auto-start-reverse">
@@ -480,7 +480,7 @@ const ProfileGraph: React.FC<Props> = ({ profile }) => {
               the number in ink. The one you are reading turns bronze. ── */
         .pg__orb { cursor: pointer; outline: none; }
         .pg__node { transition: opacity 0.25s; }
-        .pg__canvas.has-focus .pg__node:not(.in-seq) { opacity: 0.36; }
+        .pg__canvas.has-focus .pg__node:not(.in-seq) { opacity: 0.6; }
         .pg__circle { fill: var(--pg-disc); stroke-width: 1.5; transition: fill 0.25s, stroke-width 0.25s; }
         .pg__circle-2 { fill: none; stroke-width: 1.5; pointer-events: none; transition: stroke-width 0.25s; }
         .pg__node.in-seq :is(.pg__circle, .pg__circle-2) { stroke-width: 2.25; }

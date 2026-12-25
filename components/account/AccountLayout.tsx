@@ -134,7 +134,7 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({ title, children }) => {
               </div>
               <span
                 aria-hidden="true"
-                className="font-reading text-2xl text-wood-300 transition-all duration-300 ease-out group-hover:text-accent group-hover:translate-x-1 self-center"
+                className="font-reading text-2xl text-accent transition-all duration-300 ease-out group-hover:text-accent group-hover:translate-x-1 self-center"
               >
                 &rarr;
               </span>
@@ -152,7 +152,7 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({ title, children }) => {
       </header>
       <div className="grid md:grid-cols-[180px_1fr] gap-10">
         <nav aria-label="Account">
-          <ul className="space-y-2">
+          <ul className="flex flex-wrap gap-x-6 border-b border-line md:block md:space-y-2 md:border-0">
             {NAV.map((item) => {
               const active =
                 item.to === '/account'
@@ -163,7 +163,7 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({ title, children }) => {
                   <Link
                     to={item.to}
                     className={[
-                      'block font-label text-label uppercase tracking-[0.22em] py-2 transition-colors',
+                      'block font-label text-label uppercase tracking-[0.12em] py-3 md:tracking-[0.22em] md:py-2 transition-colors',
                       active ? 'text-accent' : 'text-ink-soft hover:text-accent',
                     ].join(' ')}
                   >

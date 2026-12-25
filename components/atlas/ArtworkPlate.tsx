@@ -4,10 +4,10 @@ import React, { useEffect, useState } from 'react';
  * Shared artwork image with a graceful fallback, extracted from PiecePage's
  * certificate plate (PiecePage.tsx:328-347). A missing image (no coverImage
  * on record) or a failed image load never shows raw alt text on a black box
- * or a browser's broken-image glyph: both render the same warm plate, an
- * eyebrow reading "The plate" over the piece's title.
+ * or a browser's broken-image glyph: both render the same warm plate, the
+ * piece's title over a plain "No photograph yet".
  *
- * Two shapes, matching the two places this is used:
+ * Three shapes, matching the two places it is used:
  *   - 'square' (default): PiecePage's certificate plate, the image at its
  *     natural size, the fallback a centered square.
  *   - 'cover': a full-bleed band that fills its parent edge to edge, PieceHUD's
@@ -18,10 +18,12 @@ import React, { useEffect, useState } from 'react';
 export interface ArtworkPlateProps {
   src: string | null | undefined;
   alt: string;
-  /** Shown, with the "The plate" eyebrow, when there is no image or it fails
-      to load. Defaults to `alt`. */
+  /** Shown when there is no image or it fails to load. Defaults to `alt`; pass
+      an empty string where the title already stands beside the picture. */
   title?: string;
-  aspect?: 'square' | 'cover';
+  /** 'band' is a square plate that closes to a slim band with no photograph,
+      so a page never opens on a large empty frame. */
+  aspect?: 'square' | 'band' | 'cover';
   className?: string;
   imgClassName?: string;
   imgStyle?: React.CSSProperties;
@@ -64,35 +66,20 @@ const ArtworkPlate: React.FC<ArtworkPlateProps> = ({
     );
   }
 
-  if (aspect === 'cover') {
-    return (
-      <div
-        className={`absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center px-4 bg-[#151311] ${className}`}
-      >
-        <span className="font-label text-label uppercase tracking-[0.2em] text-bronze-400">
-          The plate
-        </span>
-        {fallbackTitle && (
-          <span className="font-display text-sm text-paper-200 leading-snug">
-            {fallbackTitle}
-          </span>
-        )}
-      </div>
-    );
-  }
-
+  /* No photograph on record. The square is always the dark plate ground, so its
+     words use the stage's own fixed inks: the theme's inks turn dark on it. */
   return (
     <div
-      className={`w-full aspect-square flex flex-col items-center justify-center gap-3 text-center px-6 ${className}`}
+      className={`${
+        aspect === 'cover' ? 'absolute inset-0 px-3' : aspect === 'band' ? 'aspect-[3/1] w-full px-6' : 'aspect-square w-full px-6'
+      } flex flex-col items-center justify-center gap-2 bg-atlas-night text-center ${className}`}
     >
-      <span className="font-label text-label uppercase tracking-[0.2em] text-ink-muted text-bronze-400">
-        The plate
-      </span>
       {fallbackTitle && (
-        <span className="font-display text-lg text-paper-200 leading-snug">
+        <span className={`font-display leading-snug text-atlas-gold ${aspect === 'cover' ? 'text-body' : 'text-card-title'}`}>
           {fallbackTitle}
         </span>
       )}
+      <span className="font-reading text-label text-atlas-gold">No photograph yet</span>
     </div>
   );
 };

@@ -32,7 +32,7 @@ const LegalPage: React.FC<LegalPageProps> = ({ kicker, title, intro, sections, o
       {sections.map((s) => (
         <section key={s.id} aria-labelledby={s.id} className="mt-10 border-t border-line pt-8">
           <h2 id={s.id} className="font-display text-section-heading leading-tight">{s.heading}</h2>
-          <div className="mt-4 space-y-4 font-reading text-body leading-[1.65] text-wood-800">
+          <div className="mt-4 max-w-[38rem] space-y-4 font-reading text-body leading-[1.65] text-wood-800">
             {s.body.map((p, i) => <p key={i}>{p}</p>)}
           </div>
         </section>

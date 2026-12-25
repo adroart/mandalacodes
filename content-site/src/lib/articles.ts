@@ -41,7 +41,7 @@ export const TABS: { label: string; value: string; slug: string }[] = [
   { label: 'History', value: 'History', slug: 'history' },
 ]
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
 
 // Quiet per-field hue, blended ~22% toward the base accent so it stays bronze-family.
 const HUE: Record<string, string> = {
@@ -100,7 +100,6 @@ export interface ArticleView {
   read: string
   date: string
   dateShort: string
-  roman: string
   plate: string
   tint: string
   spotlight: boolean
@@ -132,7 +131,6 @@ export function toView(article: Article, index: number): ArticleView {
     read,
     date: DATE_LONG.format(d.pubDate),
     dateShort: DATE_LONG.format(d.pubDate),
-    roman: ROMAN[index] || String(index + 1),
     plate: String(coverId.split('_')[0]).padStart(2, '0'),
     tint: fieldTint(field),
     spotlight: d.spotlight,

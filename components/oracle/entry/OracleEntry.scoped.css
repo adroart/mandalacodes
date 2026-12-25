@@ -354,8 +354,8 @@
 /* The number: small, in the corner, never replaced. */
 .oe-root [data-oe="ichgrid"] [data-oe="cardnum"]{
   position:absolute; top:var(--oe-pad); left:var(--oe-pad);
-  font-size:clamp(calc(var(--text-label) * .83),11cqi,var(--type-meta-size)) !important; letter-spacing:.04em !important; line-height:var(--text-button--line-height) !important;
-  font-variant-numeric:tabular-nums; opacity:.8;
+  font-size:var(--text-label) !important; letter-spacing:.04em !important; line-height:var(--text-button--line-height) !important;
+  font-variant-numeric:tabular-nums;
 }
 /* The two words a cell can carry. They sit on the cell, not in the button,
    so the lifted copy of a tapped tile leaves them behind with the plate. */
@@ -412,3 +412,10 @@
 .oe-root [data-oe="energyband"] > button > span:nth-child(2) > span:first-child > span{
   font-size:var(--text-label) !important;
 }
+
+/* The line under the title keeps the site's smallest reading size on a phone. */
+@media (max-width: 920px) {
+  .oe-root header p[style*="clamp(11px"] { font-size: var(--text-label) !important; }
+}
+/* The two links that close the page hold the same floor. */
+.oe-root footer button { font-size: var(--text-label) !important; }

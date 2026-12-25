@@ -6,6 +6,10 @@ import { CARD_BY_NUMBER } from '../data/oracleData';
 import { img } from '../utils/media';
 import { LASTING_LINE } from '../utils/lastingLine';
 import { todaysEnergy } from '../lib/astrology/today';
+import { loadAtlasState } from '../lib/atlas/state';
+import { cleanLedgerTitle } from './atlas/ledgerRow';
+import { useMetaTags } from '../hooks/useMetaTags';
+import { claimSeoTitle } from '../useSeoMeta';
 import {
   VISITOR_INTENTION_MAX,
   VISITOR_NAME_MAX,
@@ -310,7 +314,29 @@ const IntentionWall: React.FC = () => {
     }
   };
 
-  const heading = pieceId ? pieceTitle(pieceId) : 'The intention wall';
+  // A piece outside the catalogue still has its name on the public record.
+  const [recordTitle, setRecordTitle] = useState<string | null>(null);
+  useEffect(() => {
+    setRecordTitle(null);
+    if (!pieceId || ARCHIVE_BY_ID.has(pieceId)) return;
+    let active = true;
+    loadAtlasState()
+      .then((state) => {
+        const piece = state.pieces.find((p) => p.pieceId === pieceId);
+        if (active && piece?.title) setRecordTitle(cleanLedgerTitle(piece.title));
+      })
+      .catch(() => undefined); // the piece's code stands in for its name
+    return () => {
+      active = false;
+    };
+  }, [pieceId]);
+
+  const heading = pieceId ? recordTitle ?? pieceTitle(pieceId) : 'The intention wall';
+  useEffect(() => claimSeoTitle(), []);
+  useMetaTags({
+    title: pieceId ? `${heading} · Intention wall` : 'The Intention Wall',
+    description: "Words people have left in Adrian Rasmussen's artworks, wherever they hang.",
+  });
   const count = older.reduce((sum, page) => sum + page.length, items?.length ?? 0);
   const counted = `${count.toLocaleString()}${next ? '+' : ''}`;
   const countLine =
@@ -376,11 +402,11 @@ const IntentionWall: React.FC = () => {
             <label htmlFor="intention" className="block font-display text-card-title text-ink text-center leading-[1.3]">
               Leave your words in this piece
             </label>
-            <p className="font-reading text-caption text-ink-muted text-center mt-2">
+            <p className="font-reading text-caption text-ink-muted text-center text-balance mt-2">
               What you feel, what you hope for. It joins the wall right away.
             </p>
             {LASTING_LINE && (
-              <p className="font-reading text-caption text-ink-muted text-center mt-2">{LASTING_LINE}</p>
+              <p className="font-reading text-caption text-ink-muted text-center text-balance mt-2">{LASTING_LINE}</p>
             )}
             <textarea
               id="intention"
@@ -404,7 +430,7 @@ const IntentionWall: React.FC = () => {
               />
             </div>
             <details className="mt-3" open={!!(sig.name || sig.instagram || sig.email)}>
-              <summary className="cursor-pointer font-reading text-caption text-ink-muted">
+              <summary className="cursor-pointer py-3 font-reading text-caption text-ink-muted">
                 Sign it, if you like
               </summary>
               <label htmlFor="intention-name" className="sr-only">Your name</label>
@@ -439,7 +465,7 @@ const IntentionWall: React.FC = () => {
                 placeholder="Email, to hear from Adrian"
                 className="field mt-3 w-full"
               />
-              <p className="font-reading text-caption text-ink-faint mt-2">
+              <p className="font-reading text-caption text-ink-muted mt-2">
                 Your name and Instagram show on the wall. Your email stays private: only Adrian sees it.
               </p>
             </details>

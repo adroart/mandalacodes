@@ -440,7 +440,7 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
           id="mobile-nav-menu"
           role="navigation"
           aria-label="Mobile navigation"
-          className="absolute top-full left-0 w-full max-h-[calc(100svh-var(--nav-height))] overflow-y-auto overscroll-contain bg-page-paper border-b border-line px-6 pt-2 pb-6 flex flex-col shadow-2xl"
+          className="absolute top-full left-0 w-full h-[calc(100svh-var(--nav-height))] overflow-y-auto overscroll-contain bg-page-paper border-b border-line px-6 pt-2 pb-6 flex flex-col shadow-2xl"
         >
           {visibleItems.map((item) => {
             const itemClass = 'group block border-b border-line py-3.5 last:border-b-0 focus-visible:outline-2 focus-visible:outline-bronze-500';

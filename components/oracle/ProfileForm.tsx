@@ -336,7 +336,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ initial, onSaved, compact = f
         }
         .profile-form__suggestion-tz {
           font-family: var(--font-ui);
-          font-size: 10px;
+          font-size: var(--text-label);
           color: var(--color-wood-600);
           letter-spacing: 0.1em;
         }

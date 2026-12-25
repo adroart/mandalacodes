@@ -30,9 +30,9 @@ import {
 
 /* ─── The wall ────────────────────────────────────────────────────────────
  * The exploratory reading of the one record: every piece a uniform card in a
- * calm grid. Closed cards show artwork and title. Opening one reveals its
- * public dream and an artwork face. Dream prose is visible only in that
- * opened record.
+ * calm grid. Closed cards show artwork and title. Opening one shows its
+ * artwork first, with its public dream one turn away (the dream leads where
+ * there is no photograph). Dream prose is visible only in that opened record.
  *
  * Clicking a card does NOT open a popup: the card grows in place into the
  * full record, spanning the grid while the other cards slide out of its way
@@ -283,7 +283,7 @@ const WallTile: React.FC<{
         {placed && <span aria-hidden className="wall-glow pointer-events-none absolute -inset-px" style={{ boxShadow: '0 0 10px rgba(196,170,124,0.2)' }} />}
         <button type="button" onClick={open} aria-label={`Open the record of ${card.title}`} className="absolute inset-0 flex flex-col overflow-hidden border border-bronze-500/40 bg-[#151311] text-left focus:outline-2 focus:outline-bronze-400 focus:outline-offset-[-2px]">
           <span className="relative w-full aspect-square shrink-0">
-            <ArtworkPlate src={card.coverImage} alt={card.title} title={card.title} aspect="cover" />
+            <ArtworkPlate src={card.coverImage} alt={card.title} title="" aspect="cover" />
           </span>
           <span className="relative flex-1 min-h-0 w-full border-t border-white/10 px-1.5 sm:px-3 flex flex-col justify-center text-center">
             <span className={`block font-display text-[#f0e8d8] leading-[1.15] line-clamp-2 ${far ? 'text-[13px]' : 'text-[15px]'}`}>{card.title}</span>
@@ -444,7 +444,7 @@ const WallRecord: React.FC<{
           the small ones exactly, art and bars in the same proportion. */}
       <div
         ref={panelRef}
-        className="relative w-full aspect-[3/4] will-change-transform"
+        className="relative w-full aspect-[3/4] max-h-[calc(100svh-2*var(--nav-height)-1rem)] will-change-transform"
         style={{ perspective: '2200px' }}
       >
         <div
@@ -517,7 +517,7 @@ const WallRecord: React.FC<{
                     on the globe
                   </button>
                 )}
-                <Link to={piecePathOf(card)} className={linkClass}>
+                <Link to={piecePathOf(card)} className={`inline-flex items-center ${linkClass}`}>
                   its page
                 </Link>
                 <button type="button" onClick={onClose} className={closeClass}>
@@ -561,7 +561,7 @@ const WallRecord: React.FC<{
               <ArtworkPlate
                 src={card.coverImageLarge ?? card.coverImage}
                 alt={card.title}
-                title={card.title}
+                title=""
                 aspect="cover"
                 imgStyle={{ objectFit: 'contain' }}
                 loading="eager"
@@ -571,7 +571,19 @@ const WallRecord: React.FC<{
             <div className="relative shrink-0 h-[52px] border-t border-white/10 px-3 sm:px-5 flex items-center">
               <StepArrow dir={-1} enabled={hasPrev} onStep={onStep} tone="stage" />
               <span className="mx-auto flex items-center gap-x-6 sm:gap-x-8">
-                <Link to={piecePathOf(card)} className={linkClassDark}>
+                {card.onGlobe && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onSelectOnGlobe(card.pieceId, card.editionNumber);
+                    }}
+                    className={linkClassDark}
+                  >
+                    on the globe
+                  </button>
+                )}
+                <Link to={piecePathOf(card)} className={`inline-flex items-center ${linkClassDark}`}>
                   its page
                 </Link>
                 <button
@@ -917,7 +929,7 @@ const TheWall: React.FC<Props> = ({ cards, onSelectOnGlobe }) => {
                   card={openCard}
                   originRect={originRect}
                   spanClass={RECORD_SPAN[density]}
-                  initialFace="dreams"
+                  initialFace={openCard.coverImage ? 'art' : 'dreams'}
                   hasPrev={openIndex > 0}
                   hasNext={openIndex < visible.length - 1}
                   onStep={stepRecord}
