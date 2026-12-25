@@ -64,8 +64,8 @@ we are comfortable with. The GitHub mirror, by contrast, is free,
 needs no wallets, and is archived continuously by the Software Heritage
 Foundation (UNESCO-backed) and crawled by the Internet Archive. That
 gives multi-region, multi-organisation redundancy at zero cost. The
-mirror code is in `functions/api/atlas/_mirror.ts`, disabled unless
-three env vars are set.
+mirror code ran here, switched off, until the record moved to the art site; it
+was removed on 2026-12-25 and stays in Git history.
 
 A yearly hash anchor on Bitcoin or Ethereum may be added later as a
 tamper-evident timestamp, but it is not required and is not the

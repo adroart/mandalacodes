@@ -8,7 +8,7 @@ import { CARD_BY_NUMBER } from '../data/oracleData';
 import { img } from '../utils/media';
 import { ulCardNumber } from '../utils/universalLanguage';
 import { pieceCode } from '../utils/pieceCode';
-import { stewardOrdinalLabel } from '../utils/inscriptions';
+import { stewardOrdinalLabel } from '../utils/keeperOrdinal';
 import { HexagramSVG } from './oracle/HexagramGlyph';
 import ArtworkPlate from './atlas/ArtworkPlate';
 import DreamSignature from './atlas/DreamSignature';

@@ -28,20 +28,6 @@ import type { Artwork } from '../types';
 /** The three size bands used for filtering on the Atlas page. */
 export type SizeBand = 'small' | 'medium' | 'large';
 
-/**
- * Human-readable chip labels for each size band.
- * Format follows atlas-style-notes.md: middle dot separator, sentence case,
- * no em dashes (use `to` for ranges or `and above` for the open upper end).
- */
-export const SIZE_BAND_LABELS: Record<SizeBand, string> = {
-  small: 'Small · under 24 in',
-  medium: 'Medium · 24 to 35 in',
-  large: 'Large · 36 in and above',
-};
-
-/** Ordered list of all size bands, smallest to largest. */
-export const SIZE_BANDS: readonly SizeBand[] = ['small', 'medium', 'large'];
-
 // ─── Internal helpers ────────────────────────────────────────────────────────
 
 /** Centimetres to inches conversion factor. */

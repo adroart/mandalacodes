@@ -37,11 +37,6 @@ function primeLineTextCache(cardNumber: number, parsed: ParsedCard): void {
   lineTextCache.set(cardNumber, texts);
 }
 
-/** True when an `oracle/cards/NN.md` manuscript exists for this card. */
-export function hasCardMarkdown(cardNumber: number): boolean {
-  return Boolean(loaderFor(cardNumber));
-}
-
 export async function getParsedCard(cardNumber: number): Promise<ParsedCard | undefined> {
   if (parsedCardCache.has(cardNumber)) {
     const cached = parsedCardCache.get(cardNumber);
@@ -61,10 +56,4 @@ export async function getParsedCard(cardNumber: number): Promise<ParsedCard | un
   parsedCardCache.set(cardNumber, parsed);
   primeLineTextCache(cardNumber, parsed);
   return parsed;
-}
-
-/** Synchronous moving-line reading from the already-loaded Markdown card. */
-export function getMarkdownLineText(cardNumber: number, position: number): string {
-  if (position < 1 || position > 6) return '';
-  return lineTextCache.get(cardNumber)?.[position - 1] ?? '';
 }

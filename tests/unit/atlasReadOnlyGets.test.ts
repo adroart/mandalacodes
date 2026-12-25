@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { LedgerEvent, PublicAtlasState, StewardRecord } from '../../types';
+import type { PublicAtlasState } from '../../types';
 import { FULL_ARCHIVE } from '../../data/mockData';
 
 vi.mock('workers-og', () => ({
@@ -14,46 +14,10 @@ vi.mock('workers-og', () => ({
   },
 }));
 
-vi.mock('../../functions/api/_lib/auth', () => ({
-  requireUser: vi.fn(async () => ({
-    userId: 'user_read_only',
-    email: 'keeper@example.com',
-    emailVerified: true,
-  })),
-  isAuthResponse: (value: unknown) => value instanceof Response,
-}));
-
-vi.mock('../../functions/api/atlas/_email', () => ({
-  letterEmailBody: vi.fn(() => 'body'),
-  letterEmailSubject: vi.fn(() => 'subject'),
-  sendLetterEmail: vi.fn(async () => undefined),
-}));
-
 import { onRequestGet as getCard } from '../../functions/api/atlas/card/[[path]]';
-import { onRequestGet as getInscriptions } from '../../functions/api/atlas/steward/inscriptions';
-import { onRequestGet as getLetters } from '../../functions/api/atlas/steward/letters';
 import { onRequestGet as getPieceContent } from '../../functions/api/atlas/piece-content';
-import { sendLetterEmail } from '../../functions/api/atlas/_email';
-import {
-  KEY_LEDGER,
-  KEY_LETTERS,
-  KEY_SHARED_INTENTIONS,
-  KEY_STEWARDS,
-} from '../../functions/api/atlas/_helpers';
 
-const USER_ID = 'user_read_only';
 const PIECE_ID = FULL_ARCHIVE[0].id;
-
-function steward(overrides: Partial<StewardRecord> = {}): StewardRecord {
-  return {
-    pieceId: PIECE_ID,
-    clerkUserId: USER_ID,
-    email: 'keeper@example.com',
-    issuedAt: '2020-01-01T00:00:00.000Z',
-    outreachStatus: 'claimed',
-    ...overrides,
-  };
-}
 
 function readonlyBucket(seed: Record<string, unknown>) {
   const put = vi.fn(async () => {
@@ -94,38 +58,6 @@ function readOnlyDb() {
   };
 }
 
-function transferredLedger(): LedgerEvent[] {
-  return [
-    {
-      id: 'created',
-      pieceId: PIECE_ID,
-      type: 'created',
-      date: '2020-01-01T00:00:00.000Z',
-      actor: 'admin',
-      prevHash: null,
-      hash: 'created-hash',
-    },
-    {
-      id: 'claimed',
-      pieceId: PIECE_ID,
-      type: 'claimed',
-      date: '2020-01-02T00:00:00.000Z',
-      actor: 'steward',
-      prevHash: 'created-hash',
-      hash: 'claimed-hash',
-    },
-    {
-      id: 'transferred',
-      pieceId: PIECE_ID,
-      type: 'transferred',
-      date: '2020-01-03T00:00:00.000Z',
-      actor: 'admin',
-      prevHash: 'claimed-hash',
-      hash: 'transferred-hash',
-    },
-  ];
-}
-
 beforeEach(() => {
   vi.clearAllMocks();
 });
@@ -135,7 +67,7 @@ afterEach(() => {
 });
 
 describe('surviving Atlas GET routes are side-effect-free', () => {
-  it.each(['holder-chart.ts', 'piece-content.ts'])(
+  it.each(['piece-content.ts'])(
     '%s does not mutate D1 through rate-limit bookkeeping',
     (filename) => {
       const source = readFileSync(
@@ -263,58 +195,5 @@ describe('surviving Atlas GET routes are side-effect-free', () => {
     } as never);
 
     expect(response.status).toBe(404);
-  });
-
-  it('reads stored inscriptions without converting a pending first inscription', async () => {
-    const bucket = readonlyBucket({
-      [KEY_STEWARDS]: [
-        steward({
-          pendingFirstInscription: {
-            text: 'A pending dream must not convert on GET.',
-            createdAt: '2026-01-01T00:00:00.000Z',
-          },
-        }),
-      ],
-      [KEY_LEDGER]: [],
-      [KEY_SHARED_INTENTIONS]: [],
-    });
-    const db = readOnlyDb();
-
-    const response = await getInscriptions({
-      request: new Request(
-        `https://mandalacodes.com/api/atlas/steward/inscriptions?pieceId=${PIECE_ID}`,
-      ),
-      env: { ATLAS_BUCKET: bucket, DB: db },
-    } as never);
-
-    expect(response.status).toBe(200);
-    expect(db.writes).toEqual([]);
-    expect(bucket.put).not.toHaveBeenCalled();
-    await expect(response.json()).resolves.toEqual({ ok: true, inscriptions: [] });
-  });
-
-  it('returns stored letters without deriving, persisting, or emailing new ones', async () => {
-    const bucket = readonlyBucket({
-      [KEY_STEWARDS]: [steward()],
-      [KEY_LEDGER]: transferredLedger(),
-      [KEY_SHARED_INTENTIONS]: [],
-      [KEY_LETTERS]: [],
-    });
-
-    const response = await getLetters({
-      request: new Request(
-        `https://mandalacodes.com/api/atlas/steward/letters?pieceId=${PIECE_ID}`,
-      ),
-      env: { ATLAS_BUCKET: bucket },
-    } as never);
-
-    expect(response.status).toBe(200);
-    expect(bucket.put).not.toHaveBeenCalled();
-    expect(sendLetterEmail).not.toHaveBeenCalled();
-    await expect(response.json()).resolves.toEqual({
-      ok: true,
-      letters: [],
-      unread: 0,
-    });
   });
 });

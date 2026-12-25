@@ -99,11 +99,6 @@ export interface Product {
   addOnPriceIds?: string[];
 }
 
-export interface CartItem {
-  product: Product;
-  quantity: number;
-}
-
 export type StoryCategory = 'Living Knowledge' | 'Beneath the Surface' | 'The Practice' | 'The Path';
 
 export interface AudioTrack {
@@ -373,9 +368,6 @@ export interface PieceRecord {
  * revocable in hashes) is law here.
  * ──────────────────────────────────────────────────────────────────────── */
 
-/** Bump when the consent wording/shape changes; stamped onto every capture. */
-export const CONSENT_VERSION = 1;
-
 /** Ring 4 — identity, per-field flags. All default false; the public gallery
  *  surface is density-gated and unbuilt — only the schema ships. */
 export interface Ring4Fields {
@@ -426,208 +418,11 @@ export interface HeirRegistration {
   status: 'pending' | 'active' | 'revoked';
 }
 
-/* ─── Claim requests (M4) ──────────────────────────────────────────────────
- * Self-serve "Request stewardship": a signed-in visitor asks to become the
- * steward of a piece (secondary sale, auction, gift, retroactive collector,
- * inheritance — one mechanism for all five). Requests live in mutable R2
- * storage only (atlas/claimRequests.json); nothing here ever enters a hashed
- * payload or the public projection. Anti-takeover: requests against a piece
- * with a BOUND steward route to that holder, never to the admin by default —
- * the current holder decides who inherits their record.
- * ──────────────────────────────────────────────────────────────────────── */
-
-export interface ClaimRequest {
-  id: string;
-  pieceId: string;
-  editionNumber?: number;
-  /** Opaque auth userId of the requester. */
-  requesterRef: string;
-  /** Requester's email from the verified JWT — needed to seed the steward
-   *  record on approval. Mutable storage only, never the chain. */
-  requesterEmail: string;
-  /** Was requesterEmail proven by a verified session at request time? The
-   *  self-serve path (request-claim.ts) always records this true — its own
-   *  Better Auth session backs the email. The machine-authenticated
-   *  claim-bridge (claim-bridge.ts) records it false: the email arrives as a
-   *  SERVER claim relayed from Adrian-Website, never independently verified
-   *  by this server. Per the plan, asserted identity must never be
-   *  presented as verified — the holder UI reads this flag to label
-   *  bridge-asserted emails accordingly. Absent means true (every row
-   *  created before this field existed came from the always-verified user
-   *  path). */
-  requesterEmailVerified?: boolean;
-  /** Where the request originated. 'bridge' = the machine-authenticated
-   *  functions/api/atlas/claim-bridge.ts (no user session); absent means
-   *  'user' — the ordinary signed-in self-serve request-claim path — for
-   *  every row created before this field existed. */
-  source?: 'user' | 'bridge';
-  /** Optional evidence ("bought at the Vienna auction, lot 12"). ≤500 chars. */
-  note?: string;
-  createdAt: string;
-  status: 'pending' | 'approved' | 'declined';
-  /** 'holder' when the piece has a bound steward (the CURRENT holder
-   *  decides — anti-takeover); 'admin' otherwise. */
-  routedTo: 'admin' | 'holder';
-  /** Stamped on resolution. resolvedBy is an opaque auth userId. */
-  resolvedAt?: string;
-  resolvedBy?: string;
-  /** Claim-block warning deliveries (utils/claimWindow.ts), oldest first.
-   *  Ordinals are 1-based, matching that module's CLAIM_WARNING_DAYS order.
-   *  Populated only once the claim-block escalation is wired to a real
-   *  notification channel — currently DORMANT, see that module's header.
-   *  Absent/empty means no warning has been recorded as delivered. */
-  warnings?: Array<{ ordinal: number; sentAt: string }>;
-  /** ISO timestamp of the current holder's most recent explicit response to
-   *  the claim-block escalation — an acknowledgement short of a decision
-   *  (decisions are `status` + `resolvedAt`/`resolvedBy`). Feeds
-   *  evaluateClaimWindow's `holderResponded` flag. Absent = no response
-   *  recorded. */
-  holderRespondedAt?: string;
-}
-
-/* ─── Letters — the piece writes back (M5) ─────────────────────────────────
- * In-app letters a piece writes to its steward: a kin piece lit somewhere on
- * Earth, a claim anniversary, a change of hands. No email infrastructure
- * exists — letters live in the product (a future ops layer could bolt on a
- * sender). They are MUTABLE R2 (atlas/letters.json), NEVER chain events: the
- * chain content invariant is law and a letter is generated prose, not a
- * tamper-evident fact.
- *
- * The body references ONLY public facts: a piece lit in a city that is itself
- * ring2-public, the shared trigram (an attribute of the hexagram, not the
- * holder), an ordinal. Never a name, never an email, never an opaque ref.
- * Letters live in private R2 and are served only to the bound steward, but
- * the body discipline holds regardless: nothing in here could identify a
- * person even if it leaked.
- * ──────────────────────────────────────────────────────────────────────── */
-
-export type LetterKind =
-  | 'kin-claim'
-  | 'anniversary'
-  | 'transfer'
-  | 'tending'
-  | 'words-anniversary';
-
-export interface AtlasLetter {
-  id: string;
-  /** Recipient piece, keyed `pieceId:editionNumber ?? 0` — the steward of
-   *  THIS piece reads the letter. Never a userId: the binding to a holder is
-   *  resolved at read time through the steward record, so a transfer carries
-   *  the unread letters to the new holder automatically. */
-  recipientKey: string;
-  kind: LetterKind;
-  /** ISO timestamp the letter was generated. */
-  createdAt: string;
-  /** The prose, in the piece's own voice. Public facts only — never PII. */
-  body: string;
-  /** ISO timestamp the recipient opened it, when read. Absent = unread. */
-  readAt?: string;
-}
-
-/* ─── Shared intentions — the map of dreams (M6, Lens 2) ───────────────────
- * A steward may let one intention-kind inscription ride publicly on the
- * globe, alone: no name, no city, no chart, just the words. Entries live in
- * mutable R2 (atlas/sharedIntentions.json) — never the chain. Sharing is
- * NOT approval-gated (Adrian, 2026-07-04: an approval step on someone's
- * dream demotes the project); it is sorted at share time (only kind
- * 'intention' inscriptions qualify) and quality-assured afterward through
- * the admin tending queue (keep / re-home / withdraw).
- * ──────────────────────────────────────────────────────────────────────── */
-
-export interface SharedIntention {
-  id: string;
-  pieceId: string;
-  editionNumber?: number;
-  /** The D1 atlas_inscriptions row this entry mirrors — the source of
-   *  truth for the text stays the inscription; this is display-only. */
-  inscriptionId: string;
-  /** The inscription body captured at share time, up to the shared-dream
-      cap (1200 chars, see utils/intentions.ts). */
-  text: string;
-  sharedAt: string;
-  /** 'live' — shown on the map. 'rehomed' — moved to its right field (or
-   *  back to the private book) by the tending queue. 'withdrawn' — the
-   *  keeper took it back, or the tending queue erased it. */
-  status: 'live' | 'rehomed' | 'withdrawn';
-  /** Set once an admin has reviewed the entry via the tending queue. An
-   *  entry may be tended more than once (e.g. re-shared after withdrawal). */
-  tended?: boolean;
-  tendedAt?: string;
-}
-
-/* ─── The catalog room (Adrian, 2026-07-18) ────────────────────────────────
- * Every work Adrian has ever made enters through one form; each entry becomes
- * a permanent catalog row feeding every downstream surface (certificate, share
- * card, atlas meta, plaque). Storage is MUTABLE R2 (atlas/catalog.json) beside
- * the steward records, with the same etag read-modify-write discipline.
- *
- * The runtime catalog is the MERGE of the code-defined FULL_ARCHIVE and these
- * R2 entries (FULL_ARCHIVE wins on id collision). A catalog id + sigil are
- * minted once and frozen forever (the forever contract): id format
- * `${prefix}-${number}` so the trailing digits align with the sigil, and
- * `sigilNumber` is reserved at creation and NEVER reused, even after an entry
- * is deleted while unprinted and unclaimed.
- *
- * `keeperEmail` and `notes` are PRIVATE — they never appear in any public
- * response, any chained payload, or the plaque artifact.
- * ──────────────────────────────────────────────────────────────────────── */
-
 export type CatalogKind = 'mandala' | 'signature' | 'jewelry' | 'other';
 
 /** Where the work lives now — the "where it is" field, in Adrian's language:
  *  with a keeper at a city, available, or resting with the artist. */
 export type CatalogStatus = 'with-keeper' | 'available' | 'with-artist';
-
-export interface CatalogEntry {
-  /** Permanent id, minted once as `${prefix}-${number}`, e.g. MA-7. Never
-   *  renamed, never reused (the forever contract). */
-  id: string;
-  title: string;
-  kind: CatalogKind;
-  /** Named series; required for kind 'other' (it derives that prefix), and the
-   *  sixty-four stay code-defined so they are never entered here. */
-  series?: string;
-  year?: string;
-  dimensions?: string;
-  material?: string;
-  /** Media object ID (or full URL) for the cover; the merge feeds it to
-   *  the certificate plate and the share card. */
-  coverImage?: string;
-  images?: string[];
-  status: CatalogStatus;
-  /** City the piece rests in — set when a keeper holds it at a place. */
-  cityId?: string;
-  /** Price in MINOR units (cents). Public ONLY when status is 'available'. */
-  price?: number;
-  /** The acquire link — an optional field on available pieces, never a pillar.
-   *  Public ONLY when status is 'available'. */
-  acquireUrl?: string;
-  /** PRIVATE. The known keeper's email for a past sale — enables one-click
-   *  claim-invitation issuance. NEVER public, never chained, never on a plaque. */
-  keeperEmail?: string;
-  /** Admin-only annotations. NEVER returned to a non-admin caller. */
-  notes?: string;
-  /** Reserved at creation from the kind prefix's next free number. Equals the
-   *  id's trailing digits and pins the sigil forever. */
-  sigilNumber: number;
-  createdAt: string;
-  /** Stamped when the piece's plaque/insert is printed — from then on the
-   *  entry is permanent (deletion is refused). */
-  printedAt?: string;
-  /** Stamped when a steward record + claim invitation are issued (the PAST
-   *  path). Also blocks deletion. */
-  claimIssuedAt?: string;
-}
-
-/**
- * The catalog store (R2 atlas/catalog.json). `nextNumberByPrefix` is the
- * monotone id-minting counter per sigil prefix — it only ever increments, so
- * a number is never reused even after an entry is deleted.
- */
-export interface CatalogStore {
-  nextNumberByPrefix: Record<string, number>;
-  entries: CatalogEntry[];
-}
 
 /**
  * "Sign your dream" (Ring 4 identity, 2026-07-19). A keeper may choose to

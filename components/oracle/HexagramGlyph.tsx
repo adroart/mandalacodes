@@ -22,36 +22,6 @@ export const TRIGRAM_LINES: Record<string, readonly [boolean, boolean, boolean]>
   '☷': [false, false, false],  // Kun  / Earth
 };
 
-export const TrigramSVG: React.FC<{
-  symbol: string;
-  color?: string;
-  width?: number;
-  height?: number;
-}> = ({ symbol, color = 'currentColor', width = 64, height = 44 }) => {
-  const lines = TRIGRAM_LINES[symbol];
-  if (!lines) return null;
-  const lh = Math.max(2, Math.round(height * 0.2));
-  const gap = Math.round(width * 0.14);
-  const hw = (width - gap) / 2;
-  const yMid = Math.round((height - lh) / 2);
-  const positions = [0, yMid, height - lh];
-
-  return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} fill="none" aria-hidden="true">
-      {lines.map((solid, i) =>
-        solid ? (
-          <rect key={i} x={0} y={positions[i]} width={width} height={lh} rx={1} fill={color} />
-        ) : (
-          <React.Fragment key={i}>
-            <rect x={0}        y={positions[i]} width={hw} height={lh} rx={1} fill={color} />
-            <rect x={hw + gap} y={positions[i]} width={hw} height={lh} rx={1} fill={color} />
-          </React.Fragment>
-        )
-      )}
-    </svg>
-  );
-};
-
 /**
  * Six hexagram lines in render order (top → bottom): upper trigram top-to-bottom,
  * then lower trigram top-to-bottom. true = yang (solid), false = yin (broken).

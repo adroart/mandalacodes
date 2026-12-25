@@ -244,15 +244,6 @@ export function formatPlaceLabel(place: CityCentroid): string {
 }
 
 /**
- * Look up a place (city or country centroid) by id. Returns `undefined` if
- * no match. Stewards' selected cityIds are validated against this before
- * being written to the ledger.
- */
-export function getCityById(id: string): CityCentroid | undefined {
-  return CITIES_BY_ID.get(id);
-}
-
-/**
  * Convenience map keyed by id, for O(1) lookups in tight loops (e.g. the
  * public projection). Built once at module load. Covers cities AND country
  * centroids so country-only placements resolve everywhere labels render.
