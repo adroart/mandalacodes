@@ -23,6 +23,7 @@ const RULES = [
     bucket: 'otp',
     limit: 5,
     windowMs: 10 * 60 * 1000,
+    perEmailHour: 20,
   },
   // Sign-in / sign-up attempts (credential brute force / spray). Backs up
   // Better Auth's own per-code attempt cap.
@@ -31,8 +32,19 @@ const RULES = [
     bucket: 'signin',
     limit: 10,
     windowMs: 5 * 60 * 1000,
+    perEmailHour: 60,
   },
 ];
+
+/** The email a request is about, or '' when there is none to read. */
+async function emailIn(request) {
+  try {
+    const body = await request.clone().json();
+    return typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+  } catch {
+    return '';
+  }
+}
 
 export async function onRequest(context) {
   const { request, env, next } = context;
@@ -46,6 +58,17 @@ export async function onRequest(context) {
         { limit: rule.limit, windowMs: rule.windowMs },
       );
       if (!ok) return tooManyRequests(retryAfterSec);
+
+      // Many addresses can work on one email. This count is loose on purpose: a
+      // stranger can spend it, and that must not shut anyone out for over an hour.
+      const email = await emailIn(request);
+      if (email) {
+        const perEmail = await checkRateLimit(env, `auth:${rule.bucket}:email:${email}`, {
+          limit: rule.perEmailHour,
+          windowMs: 60 * 60 * 1000,
+        });
+        if (!perEmail.ok) return tooManyRequests(perEmail.retryAfterSec);
+      }
     }
   }
   return next();

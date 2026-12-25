@@ -1,5 +1,6 @@
 import type { R2Bucket } from '@cloudflare/workers-types';
 import { admin, isAuthResponse, isResponse, json, requireBinding, validUuid, type ReflectionEnv } from '../oracle/reflections/_shared';
+import { sameSecret } from '../_lib/sameSecret';
 import { memoTranscriptionPrompt, timedTranscriptText } from '../_lib/memoTranscript';
 
 export { memoTranscriptionPrompt, timedTranscriptText };
@@ -13,12 +14,6 @@ export interface MemoEnv extends ReflectionEnv { AR_PICKUP_TOKEN?: string; MEMO_
 
 /** Memos sent by the phone's share-sheet Shortcut (upload key, no session) live under this owner. */
 export const SHORTCUT_OWNER = 'phone-shortcut';
-const digestBytes = async (value: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)));
-async function sameSecret(given: string, expected: string) {
-  const [a, b] = await Promise.all([digestBytes(given), digestBytes(expected)]);
-  let difference = 0; for (let i = 0; i < a.length; i += 1) difference |= a[i] ^ b[i];
-  return difference === 0;
-}
 /**
  * Who is sending: the signed-in admin (the page), or the phone Shortcut holding the upload key. The upload key may
  * only start memos and add files to them; reading memos, transcripts and kits stays with the admin session.

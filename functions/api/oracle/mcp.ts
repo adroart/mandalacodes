@@ -12,6 +12,7 @@
  * Register in Claude as a custom connector at
  *   https://mandalacodes.com/api/oracle/mcp
  */
+import { sameSecret } from '../_lib/sameSecret';
 import { dispatch, ToolError, type HostedData } from '../../../lib/oracle/hosted';
 import { PUBLIC_TOOL_DEFS } from '../../../lib/oracle/tool-defs';
 import type { SearchDoc } from '../../../lib/oracle/ranker';
@@ -45,7 +46,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const required = env.ORACLE_MCP_TOKEN;
   if (required) {
     const tok = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-    if (tok !== required) return json({ error: 'unauthorized' }, 401);
+    if (!(await sameSecret(tok, required))) return json({ error: 'unauthorized' }, 401);
   }
 
   let msg: any;

@@ -68,8 +68,10 @@ script_name = "i64os-quota-guard"
 # real caretaker records. With it, previews use the preview copy that
 # Adrian-Website already keeps (adrian-website-preview, all migrations applied
 # from that repo). Overriding one binding means repeating all of them here.
-# The R2 buckets are repeated unchanged for now: no preview buckets exist yet
-# for this site. See Adrian-Website canon/system-audit.md, finding 7.
+# ORACLE_PRIVATE is left out on purpose: that bucket holds Adrian's recordings
+# and the live intention wall, so a preview must not reach it. On a preview the
+# wall and the recording tools say they are unavailable. The other two buckets
+# are repeated unchanged. See Adrian-Website canon/system-audit.md, finding 7.
 [env.preview]
 compatibility_flags = ["nodejs_compat"]
 
@@ -84,10 +86,6 @@ bucket_name = "mandalacodes-media"
 [[env.preview.r2_buckets]]
 binding = "ATLAS_BUCKET"
 bucket_name = "mandalacodes-atlas"
-
-[[env.preview.r2_buckets]]
-binding = "ORACLE_PRIVATE"
-bucket_name = "mandalacodes-oracle-private"
 
 [env.preview.ai]
 binding = "AI"

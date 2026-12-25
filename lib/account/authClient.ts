@@ -8,6 +8,7 @@
 
 import { createAuthClient } from 'better-auth/react';
 import { emailOTPClient } from 'better-auth/client/plugins';
+import { clearAccountProfiles } from '../profile/storage';
 
 export const authClient = createAuthClient({
   // Shared UI imports this client even when native account actions are disabled.
@@ -54,7 +55,9 @@ export function signInWithGoogle(callbackURL: string = '/') {
   return authClient.signIn.social({ provider: 'google', callbackURL: safeReturnPath(callbackURL) });
 }
 
-/** Sign out and clear the session cookie. */
-export function signOut() {
-  return authClient.signOut();
+/** Sign out, clear the session cookie and forget the account's birth details on this device. */
+export async function signOut() {
+  const result = await authClient.signOut();
+  if (!result.error) clearAccountProfiles();
+  return result;
 }
