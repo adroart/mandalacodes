@@ -29,7 +29,10 @@ async function readRemote(account: Pick<AccountState, 'fetchAuthed'>, signal: Ab
   const response = await account.fetchAuthed('/api/profile/get', { signal });
   if (response.status === 204) return null;
   if (!response.ok) throw new Error(`Profile download failed (${response.status})`);
-  return (await response.json()) as StoredProfile;
+  const stored = (await response.json()) as StoredProfile | null;
+  // Every card reads the chart, so an incomplete record must not reach the page.
+  if (!stored?.inputs || !stored.computed) throw new Error('Profile download was incomplete');
+  return stored;
 }
 
 async function putRemote(account: Pick<AccountState, 'fetchAuthed'>, profile: StoredProfile, signal?: AbortSignal) {

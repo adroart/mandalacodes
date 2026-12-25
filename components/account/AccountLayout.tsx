@@ -150,7 +150,7 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({ title, children }) => {
       <header className="mb-10">
         <h1 className="font-display text-3xl text-ink">{title}</h1>
       </header>
-      <div className="grid md:grid-cols-[180px_1fr] gap-10">
+      <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[180px_minmax(0,1fr)] gap-10">
         <nav aria-label="Account">
           <ul className="flex flex-wrap gap-x-6 border-b border-line md:block md:space-y-2 md:border-0">
             {NAV.map((item) => {
