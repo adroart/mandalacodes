@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -12,7 +10,6 @@ import {
   readAtlasBoundary,
 } from '../../lib/atlas/boundary';
 import AtlasMovedNotice from '../../components/atlas/AtlasMovedNotice';
-import { claimBeatForFailure } from '../../components/atlas/StewardClaim';
 
 /* The middleware's own bodies, copied from functions/api/atlas/_middleware.ts.
    If those change, this test should be the thing that notices. */
@@ -129,35 +126,5 @@ describe('the boundary surface', () => {
     expect(html).not.toContain('italic');
     expect(html.toLowerCase()).not.toContain('error');
     expect(html.toLowerCase()).not.toContain('sorry');
-  });
-});
-
-describe('the claim ceremony at the boundary', () => {
-  it('sends a 410 to the moved beat, not the retryable error beat', () => {
-    expect(claimBeatForFailure(410, MOVED_BODY)).toBe('moved');
-    expect(claimBeatForFailure(410, READER_MOVED_BODY)).toBe('moved');
-  });
-
-  it('never offers a retry for a 410 whose body will not read back', () => {
-    expect(claimBeatForFailure(410, null)).toBe('moved');
-  });
-
-  it('keeps the no-record and transient beats exactly as they were', () => {
-    expect(claimBeatForFailure(404, { ok: false })).toBe('no-record');
-    expect(claimBeatForFailure(500, { ok: false })).toBe('error');
-  });
-
-  it('renders the moved beat through the shared surface, with no try again', async () => {
-    const source = await readFile(
-      resolve('components/atlas/StewardClaim.tsx'),
-      'utf8',
-    );
-    const moved = source.slice(
-      source.indexOf("{beat === 'moved' &&"),
-      source.indexOf("{beat === 'arrival' &&"),
-    );
-    expect(moved).toContain('AtlasMovedNotice');
-    expect(moved.toLowerCase()).not.toContain('try again');
-    expect(moved).not.toContain('retryPhaseA');
   });
 });

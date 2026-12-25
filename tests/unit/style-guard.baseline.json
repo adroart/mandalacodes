@@ -1,8 +1,8 @@
 {
   "totals": {
-    "colors": 1061,
-    "sizes": 1330,
-    "fontSizes": 883,
+    "colors": 962,
+    "sizes": 1282,
+    "fontSizes": 834,
     "fonts": 117
   },
   "files": {
@@ -10,12 +10,6 @@
       "colors": 0,
       "sizes": 0,
       "fontSizes": 1,
-      "fonts": 0
-    },
-    "components/AdminAtlas.tsx": {
-      "colors": 19,
-      "sizes": 5,
-      "fontSizes": 8,
       "fonts": 0
     },
     "components/AdminPieceContent.tsx": {
@@ -156,22 +150,10 @@
       "fontSizes": 1,
       "fonts": 0
     },
-    "components/atlas/BookLightBand.tsx": {
-      "colors": 0,
-      "sizes": 1,
-      "fontSizes": 0,
-      "fonts": 0
-    },
     "components/atlas/CityListHUD.tsx": {
       "colors": 8,
       "sizes": 0,
       "fontSizes": 1,
-      "fonts": 0
-    },
-    "components/atlas/ClaimCeremony.tsx": {
-      "colors": 7,
-      "sizes": 0,
-      "fontSizes": 0,
       "fonts": 0
     },
     "components/atlas/CodePiecesPanel.tsx": {
@@ -186,22 +168,10 @@
       "fontSizes": 0,
       "fonts": 0
     },
-    "components/atlas/ConsentRings.tsx": {
-      "colors": 8,
-      "sizes": 2,
-      "fontSizes": 2,
-      "fonts": 0
-    },
     "components/atlas/DreamSignature.tsx": {
       "colors": 2,
       "sizes": 0,
       "fontSizes": 1,
-      "fonts": 0
-    },
-    "components/atlas/FeaturedDream.tsx": {
-      "colors": 10,
-      "sizes": 0,
-      "fontSizes": 0,
       "fonts": 0
     },
     "components/atlas/Globe.tsx": {
@@ -216,12 +186,6 @@
       "fontSizes": 1,
       "fonts": 0
     },
-    "components/atlas/Homecoming.tsx": {
-      "colors": 0,
-      "sizes": 0,
-      "fontSizes": 4,
-      "fonts": 0
-    },
     "components/atlas/LedgerControls.tsx": {
       "colors": 0,
       "sizes": 0,
@@ -232,12 +196,6 @@
       "colors": 0,
       "sizes": 0,
       "fontSizes": 2,
-      "fonts": 0
-    },
-    "components/atlas/LegacyBook.tsx": {
-      "colors": 0,
-      "sizes": 9,
-      "fontSizes": 6,
       "fonts": 0
     },
     "components/atlas/PhoneHudSheet.tsx": {
@@ -262,24 +220,6 @@
       "colors": 2,
       "sizes": 1,
       "fontSizes": 2,
-      "fonts": 0
-    },
-    "components/atlas/StewardClaim.tsx": {
-      "colors": 36,
-      "sizes": 9,
-      "fontSizes": 11,
-      "fonts": 0
-    },
-    "components/atlas/StewardEdit.tsx": {
-      "colors": 1,
-      "sizes": 1,
-      "fontSizes": 10,
-      "fonts": 0
-    },
-    "components/atlas/StewardRequests.tsx": {
-      "colors": 0,
-      "sizes": 5,
-      "fontSizes": 0,
       "fonts": 0
     },
     "components/atlas/TheRegistry.tsx": {
@@ -636,22 +576,10 @@
       "fontSizes": 2,
       "fonts": 0
     },
-    "components/shared/Toggle.tsx": {
-      "colors": 6,
-      "sizes": 1,
-      "fontSizes": 0,
-      "fonts": 0
-    },
     "components/shared/TypeaheadPicker.tsx": {
       "colors": 0,
       "sizes": 1,
       "fontSizes": 0,
-      "fonts": 0
-    },
-    "shared/nav-shared.css": {
-      "colors": 12,
-      "sizes": 15,
-      "fontSizes": 8,
       "fonts": 0
     },
     "src/index.css": {
