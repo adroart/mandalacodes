@@ -5,7 +5,7 @@ export const ARTWORK_PATH_COPY = {
   eyebrow: 'The artwork',
   heading: 'This card is a real piece of art',
   lede: 'Each of the sixty-four cards is a physical artwork by Adrian Rasmussen. If this one stays with you, it can live with you.',
-  see: { title: 'See the artwork', detail: 'Photographs of the piece' },
+  see: { title: 'See the artwork', detail: 'Photographs, sizes and prices' },
   atlas: { title: 'Find its light on the Atlas', detail: 'Every piece has its place on the globe' },
   wall: {
     title: 'Place your intention',
