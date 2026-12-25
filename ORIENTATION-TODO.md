@@ -157,6 +157,7 @@ The older Mandala TODO and cross-site plan contain these themes. Their status ne
 - Known editorial flags in the old TODO, including card 39/38 repeated DESIGN wording and cards 1/2 final-versus-scaffold status. Verify current manuscripts first; do not rewrite without the writing rules and Adrian's decisions.
 - Workbook and faithful handwritten-transcription workflow; connective-layer source research and source citation review.
 - Where intention belongs, how a keeper reaches it, and which Atlas vocabulary or visual mechanisms support the intended experience.
+- Nine Learn articles are AI-written stand-ins, not Adrian's writing (marked `writtenBy: ai` in `content-site/src/content/articles/`): sand mandalas, Aztec Sun Stone, Celtic spirals, Islamic geometry, Jung, Kalachakra, Navajo sandpainting, rose windows, Sri Yantra. Adrian, 2026-12-25: good as filler for now, not in the long run; Adrian means to go deeper into them. Do not use them as samples of Adrian's voice.
 - Learning-site browser publishing, additional decks, authority content, lookbooks, recommendations, quote integration and external MCP connections.
 - Collection/profile bridges and duplicated metadata/renderers, where still present.
 - Annual rituals, letters, inheritance/transfer extensions and richer collector community features, only as selected for the next phase.
