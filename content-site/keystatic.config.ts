@@ -70,7 +70,7 @@ export default config({
 
         writtenBy: fields.select({
           label: 'Who wrote the words',
-          description: 'A private note, not shown on the page. "AI" marks a stand-in that Adrian means to go deeper into.',
+          description: '"AI" marks a stand-in that Adrian means to go deeper into, and adds the line "Written with AI, and still growing." under the title.',
           options: [
             { label: 'Not noted', value: '' },
             { label: 'AI (stand-in)', value: 'ai' },

@@ -78,6 +78,7 @@ const jsonLd = articleMetadata(article, view.heroWide)
           {article.data.updatedDate && (<><span>·</span><span>updated</span></>)}
           <span>·</span><span>{view.read} read</span>
         </div>
+        {article.data.writtenBy === 'ai' && <div class="meta">Written with AI, and still growing.</div>}
       </div>
 
       <figure class="lp-figure" data-reveal>
