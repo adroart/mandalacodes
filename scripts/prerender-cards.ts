@@ -7,9 +7,12 @@
  *
  * This writes dist/universal-language/{N}/index.html for N = 1..64 by
  * templating the already-built dist/index.html: same script/link tags
- * (so the SPA boots and hydrates identically), only the <head> metadata
- * differs — title, description, canonical, Open Graph / Twitter tags, and a
- * JSON-LD CreativeWork block. No headless browser involved.
+ * (so the SPA boots identically). Two things differ. The <head> carries the
+ * card's title, description, canonical, Open Graph / Twitter tags, and a
+ * JSON-LD CreativeWork block. And #root carries the card's whole reading and
+ * its links to the artwork as plain HTML (scripts/cardPageBody.ts), under the
+ * loading screen, until index.tsx clears #root and mounts the app. No headless
+ * browser involved. It also adds the 64 cards to dist/llms.txt.
  *
  * The per-card image reuses the same square media crop
  * (functions/universal-language/[number].js's OG_CROP) that the edge
@@ -30,6 +33,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { artDesignHref } from '../lib/atlas/artSite';
+import { ulPieceForCard } from '../utils/universalLanguage';
+import { escapeHtml, renderCardBody, renderDeckList, type LibraryArticle } from './cardPageBody';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = 'https://mandalacodes.com';
@@ -42,13 +48,28 @@ interface CorpusCard {
   artworks: Array<{ coverImage?: string }>;
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+/* While the app loads, the words sit clipped under the loading screen, so the
+   page looks and scrolls exactly as it did when only that screen was there.
+   Without JavaScript the screen steps aside and the words are the page. */
+const BODY_STYLE = `<style>
+      .card-words { position: absolute; inset: 0; height: 100vh; overflow: hidden; }
+      /* Not fetched until someone needs it: the live reading loads its own artwork first. */
+      .card-words figure { display: none; }
+      #root > .initial-loader { position: fixed; inset: 0; z-index: 1; }
+    </style>
+    <noscript><style>
+      html, body { background: var(--loader-bg) !important; }
+      #root > .initial-loader { display: none !important; }
+      .card-words { position: static; height: auto; overflow: visible; box-sizing: border-box; max-width: 680px; margin: 0 auto; padding: 48px 20px; color: var(--loader-ink); font-family: var(--font-reading); font-size: 18px; line-height: 1.6; }
+      .card-words h1, .card-words h2, .card-words h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.2; margin: 1.6em 0 0.5em; }
+      .card-words h1 { font-size: 40px; margin-top: 0; }
+      .card-words h2 { font-size: 30px; }
+      .card-words h3 { font-size: 22px; }
+      .card-words p, .card-words ul, .card-words figure { display: block; margin: 0 0 1em; }
+      .card-words a { color: var(--loader-accent); text-decoration: underline; }
+      .card-words img { max-width: 100%; height: auto; }
+    </style></noscript>`;
+const LOADER_OPEN = '<div class="initial-loader"';
 
 function firstSentence(essence: string, keywords: string[]): string {
   const sentence = essence.split(/(?<=[.!?])\s+/)[0]?.trim();
@@ -71,6 +92,15 @@ async function main() {
     throw new Error('[prerender] dist/index.html head is missing the expected module script tag — template shape changed, update this script');
   }
 
+  const rootOpen = '<div id="root">';
+  if (template.split(rootOpen).length !== 2 || template.split(LOADER_OPEN).length !== 2) {
+    throw new Error('[prerender] dist/index.html is missing #root or its loading screen — template shape changed, update this script');
+  }
+
+  // Written by build:content. A build without the library simply has no related articles.
+  const articles = await readFile(resolve(distDir, 'learn/articles.json'), 'utf8')
+    .then((text) => JSON.parse(text) as LibraryArticle[], () => [] as LibraryArticle[]);
+
   const raw = await readFile(resolve(root, 'data/oracle-corpus.json'), 'utf8');
   const { cards } = JSON.parse(raw) as { cards: CorpusCard[] };
   if (cards.length !== 64) {
@@ -85,6 +115,8 @@ async function main() {
     const description = firstSentence(card.essence, card.keywords);
     const imageId = card.artworks[0]?.coverImage;
     if (!imageId) throw new Error(`[prerender] card ${number} has no artwork coverImage to build an og:image from`);
+    const piece = ulPieceForCard(number);
+    if (!piece) throw new Error(`[prerender] card ${number} has no artwork to link to`);
     const image = `${SITE_URL}/media/image/${imageId.split('/').map(encodeURIComponent).join('/')}?w=400&h=400&gravity=center`;
 
     const titleEsc = escapeHtml(title);
@@ -114,6 +146,13 @@ async function main() {
       isPartOf: { '@id': `${SITE_URL}/#website` },
       creator: { '@type': 'Person', name: 'Adrian Rasmussen' },
       keywords: card.keywords,
+      about: {
+        '@type': 'VisualArtwork',
+        name: card.card_name,
+        url: artDesignHref(piece.id, number),
+        image,
+        creator: { '@type': 'Person', name: 'Adrian Rasmussen' },
+      },
     };
 
     const extraTags = [
@@ -122,17 +161,30 @@ async function main() {
       '<script type="application/ld+json">',
       JSON.stringify(creativeWork),
       '</script>',
+      BODY_STYLE,
     ].join('\n    ');
 
     head = head.replace(moduleScriptAnchor, `${extraTags}\n    $1`);
 
-    const html = template.replace(headMatch[0], `<head>${head}</head>`);
+    const manuscript = await readFile(resolve(root, 'oracle/cards', `${String(number).padStart(2, '0')}.md`), 'utf8');
+    const words = `<main id="main-content" class="card-words">\n${renderCardBody(number, manuscript, articles)}\n</main>\n        `;
+    const html = template
+      .replace(headMatch[0], () => `<head>${head}</head>`)
+      .replace(rootOpen, () => `${rootOpen}\n        ${words}`)
+      // The loading words are not part of the card, so no search result quotes them.
+      .replace(LOADER_OPEN, () => `<div data-nosnippet class="initial-loader"`);
 
     const outDir = resolve(distDir, 'universal-language', String(number));
     await mkdir(outDir, { recursive: true });
     await writeFile(resolve(outDir, 'index.html'), html);
     written++;
   }
+
+  const llmsPath = resolve(distDir, 'llms.txt');
+  const llms = await readFile(llmsPath, 'utf8');
+  const optional = '## Optional';
+  if (!llms.includes(optional)) throw new Error('[prerender] dist/llms.txt has no "## Optional" section to put the cards before');
+  await writeFile(llmsPath, llms.replace(optional, () => `${renderDeckList(SITE_URL)}\n${optional}`));
 
   console.log(`[prerender] wrote ${written} card pages → dist/universal-language/{1..64}/index.html`);
 }
