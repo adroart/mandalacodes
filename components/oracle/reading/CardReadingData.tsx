@@ -189,7 +189,7 @@ export const CardReadingData: React.FC<Props> = ({ cardNumber, variant, reading:
         { id: 'family', label: 'Family', color: '#8d7f69', href: '/family' },
         { id: 'forme', label: 'For Me', color: '#8d7f69', href: `/profile?from=${card.number}` },
         { id: 'deck', label: 'The 64', color: '#c6a667', href: '/universal-language' },
-        { id: 'piece', label: 'Piece', color: '#8d7f69', href: pieceHref },
+        { id: 'piece', label: 'Artwork', color: '#8d7f69', href: pieceHref },
         { id: 'share', label: 'Share', color: '#8d7f69', href: '#share' },
       ]}
       reading={reading}

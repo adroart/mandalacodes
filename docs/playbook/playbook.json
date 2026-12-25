@@ -1,0 +1,777 @@
+{
+ "foundation": {
+  "purpose": {
+   "text": "I want Mandala Codes to be a place to cast an oracle reading, study the 64 codes through the I Ching, Gene Keys, Human Design, and Tarot, and learn about mandala art. The Atlas brings the physical work into that experience.",
+   "source": "The project’s product page (PRODUCT.md)"
+  },
+  "pillars": [
+   {
+    "id": "heart",
+    "title": "The three verses come first",
+    "words": "You distilled things down in a way where people don’t understand the heart of this project.",
+    "source": "The project’s log of decisions (THINKING.md), 26 September 2026, when a tidier first page had pushed the verses aside"
+   },
+   {
+    "id": "codes",
+    "title": "The 64 cards are one system, the Universal Language",
+    "words": "The name of the card is what I call the universal language. The title of the artwork. This is my system.",
+    "source": "The project’s log of decisions (THINKING.md), 24 September 2026"
+   },
+   {
+    "id": "map",
+    "title": "Every piece has a place on the map",
+    "words": "The moment that piece is created, regardless of if it’s owned or not, it should be on the map somewhere.",
+    "source": "The project’s log of decisions (THINKING.md), 2 December 2026"
+   },
+   {
+    "id": "people",
+    "title": "The pieces join people",
+    "words": "The art is not the point. The connection between people is the point.",
+    "source": "The home and About pages of adrianrasmussen.com"
+   }
+  ],
+  "principles": [
+   {
+    "id": "true",
+    "title": "Never make things up",
+    "words": "It will make me lose credibility.",
+    "source": "The project’s log of decisions (THINKING.md), 22 September 2026"
+   },
+   {
+    "id": "one-first",
+    "title": "Try a change on one card first",
+    "words": "We just run one. If it’s good we run it on the rest.",
+    "source": "The project’s log of decisions (THINKING.md), 24 September 2026"
+   },
+   {
+    "id": "stay",
+    "title": "Shared words stay",
+    "words": "When they write, they cannot remove it, but they can add to it. This is part of the story.",
+    "source": "The art site’s list of decisions (number G77), 24 December 2026"
+   }
+  ]
+ },
+ "people": [
+  {
+   "id": "newcomer",
+   "name": "Someone new",
+   "wants": "I have a question on my mind, and I’m curious.",
+   "arrives": "A friend’s link, a search or social media, landing on the deck."
+  },
+  {
+   "id": "knower",
+   "name": "Someone who already knows a tradition",
+   "wants": "I know my Gene Keys. What do these cards add?",
+   "arrives": "A search for one of the 64, landing on that card."
+  },
+  {
+   "id": "plaque",
+   "name": "Someone standing in front of a piece",
+   "wants": "What am I looking at?",
+   "arrives": "Scanning the code on the plaque."
+  },
+  {
+   "id": "buyer",
+   "name": "Someone who wants the artwork",
+   "wants": "This one is mine. How do I get it?",
+   "arrives": "From a reading, or from the art site."
+  },
+  {
+   "id": "keeper",
+   "name": "A keeper, the person a piece lives with",
+   "wants": "I live with this piece. I want to find it, and add to it.",
+   "arrives": "A letter or the piece itself. Registration is not open yet."
+  }
+ ],
+ "journeys": [
+  {
+   "id": "card-to-artwork",
+   "ref": "mandala:journey:card-to-artwork",
+   "person": "newcomer",
+   "want": "I want to draw a card and find the artwork behind it",
+   "start": "The first page of mandalacodes.com, on a phone, not signed in.",
+   "done": "They have read their card, seen the real piece and know how to ask for it.",
+   "relies": [
+    "mandala:card:48",
+    "mandala:card-links",
+    "art:part:work",
+    "art:part:atlas"
+   ],
+   "steps": [
+    {
+     "id": "arrive",
+     "v": 1,
+     "title": "Arrive",
+     "line": "The first page greets you with three short verses, and one gold button.",
+     "screen": "arrive.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 4.62,
+       "y": 49.54,
+       "w": 90.77,
+       "h": 5.21,
+       "side": "l",
+       "text": "Draw a card. This starts everything."
+      }
+     ],
+     "link": "https://mandalacodes.com/universal-language",
+     "parts": [
+      "deck",
+      "draw"
+     ]
+    },
+    {
+     "id": "throw",
+     "v": 2,
+     "title": "Choose how to find your card",
+     "line": "Two ways use coins, thrown six times. The third uses no coins: you pick the two halves of the card.",
+     "screen": "throw.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 4.1,
+       "y": 1.66,
+       "w": 76.92,
+       "h": 6.16,
+       "side": "l",
+       "text": "Throw for me: the site throws. My own coins: you throw three real coins and tap in how they landed. Pick trigrams: choose the bottom half, then the top half."
+      },
+      {
+       "n": 2,
+       "x": 5.13,
+       "y": 88.76,
+       "w": 89.74,
+       "h": 6.4,
+       "side": "l",
+       "text": "Throw the coins. This button belongs to “Throw for me”, the way shown here. The other two ways have their own buttons."
+      }
+     ],
+     "link": "https://mandalacodes.com/universal-language?draw=1",
+     "parts": [
+      "draw"
+     ]
+    },
+    {
+     "id": "watch",
+     "v": 1,
+     "title": "Watch your card being built",
+     "line": "Each throw adds one line, from the bottom up, until there are six.",
+     "screen": "watch.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 5.13,
+       "y": 45.39,
+       "w": 89.74,
+       "h": 29.62,
+       "side": "l",
+       "text": "The six lines. Heads count 3, tails count 2, and the total makes each line solid or broken."
+      },
+      {
+       "n": 2,
+       "x": 51.03,
+       "y": 88.76,
+       "w": 43.85,
+       "h": 6.4,
+       "side": "r",
+       "text": "Skip to card, for anyone in a hurry."
+      }
+     ],
+     "link": "https://mandalacodes.com/universal-language?draw=1",
+     "parts": [
+      "draw"
+     ]
+    },
+    {
+     "id": "result",
+     "v": 1,
+     "title": "See which card you drew",
+     "line": "A gold line is moving, so this throw gives two cards: where you are, and where you are moving to.",
+     "screen": "result.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 6.15,
+       "y": 80.09,
+       "w": 37.69,
+       "h": 5.69,
+       "side": "l",
+       "text": "Open card 48, where you are now."
+      },
+      {
+       "n": 2,
+       "x": 56.15,
+       "y": 80.09,
+       "w": 37.69,
+       "h": 5.69,
+       "side": "r",
+       "text": "Open card 46, where you are moving to."
+      }
+     ],
+     "link": "https://mandalacodes.com/universal-language?draw=1",
+     "parts": [
+      "draw",
+      "card"
+     ]
+    },
+    {
+     "id": "open",
+     "v": 1,
+     "title": "The card opens",
+     "line": "The name, seven short phrases and the sign, before any reading.",
+     "screen": "open.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 36.37,
+       "y": 94.02,
+       "w": 27.25,
+       "h": 1.78,
+       "side": "l",
+       "text": "Tap to begin. A tap anywhere on the screen works."
+      }
+     ],
+     "link": "https://mandalacodes.com/universal-language/48",
+     "parts": [
+      "card"
+     ]
+    },
+    {
+     "id": "read",
+     "v": 2,
+     "title": "Read your card",
+     "line": "First the message in a few sentences, then the full reading, then each tradition in turn.",
+     "screen": "read.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 0,
+       "y": 6.75,
+       "w": 100,
+       "h": 5.69,
+       "side": "l",
+       "text": "Jump to the I Ching, Gene Keys, Human Design or the body."
+      },
+      {
+       "n": 2,
+       "x": 50.26,
+       "y": 25.84,
+       "w": 46.92,
+       "h": 13.41,
+       "side": "r",
+       "text": "The other card from your throw stays one tap away."
+      },
+      {
+       "n": 3,
+       "x": 60,
+       "y": 93.72,
+       "w": 20,
+       "h": 6.28,
+       "side": "r",
+       "text": "Artwork: the physical piece behind this card."
+      }
+     ],
+     "link": "https://mandalacodes.com/universal-language/48",
+     "parts": [
+      "card",
+      "systems",
+      "piece"
+     ]
+    },
+    {
+     "id": "artwork",
+     "v": 2,
+     "title": "Meet the artwork",
+     "line": "At the end of the reading you learn that the card is a real object you can live with.",
+     "screen": "artwork.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 6.15,
+       "y": 54.92,
+       "w": 87.69,
+       "h": 8.9,
+       "side": "l",
+       "text": "See the artwork. This opens the artist’s own site, with photographs, sizes and prices."
+      },
+      {
+       "n": 2,
+       "x": 6.15,
+       "y": 64.77,
+       "w": 87.69,
+       "h": 8.9,
+       "side": "r",
+       "text": "Find its light on the Atlas, the globe that shows where every piece is."
+      },
+      {
+       "n": 3,
+       "x": 6.15,
+       "y": 74.61,
+       "w": 87.69,
+       "h": 15.86,
+       "side": "l",
+       "text": "Place your intention: leave words on this piece’s wall."
+      }
+     ],
+     "link": "https://mandalacodes.com/universal-language/48",
+     "parts": [
+      "card",
+      "art-page",
+      "atlas",
+      "wall"
+     ]
+    },
+    {
+     "id": "atlas",
+     "v": 1,
+     "title": "See where it rests",
+     "line": "The Atlas shows this piece resting in Bali, waiting for the person who will keep it.",
+     "screen": "atlas.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 6.67,
+       "y": 73.78,
+       "w": 86.67,
+       "h": 5.21,
+       "side": "l",
+       "text": "See this piece: its own page, with what it is made of."
+      },
+      {
+       "n": 2,
+       "x": 6.67,
+       "y": 79,
+       "w": 86.67,
+       "h": 5.21,
+       "side": "r",
+       "text": "Go back to its card."
+      }
+     ],
+     "link": "https://mandalacodes.com/atlas?piece=UL-102",
+     "parts": [
+      "atlas",
+      "piece"
+     ],
+     "side": true
+    },
+    {
+     "id": "piece",
+     "v": 1,
+     "title": "Open its page on the art site",
+     "line": "The same artwork, now with its price.",
+     "screen": "piece.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 6.15,
+       "y": 10.07,
+       "w": 84.62,
+       "h": 5.21,
+       "side": "l",
+       "text": "Return to your reading on Mandala Codes."
+      },
+      {
+       "n": 2,
+       "x": 53.46,
+       "y": 93.36,
+       "w": 40.38,
+       "h": 5.21,
+       "side": "r",
+       "text": "View options: sizes and prices."
+      }
+     ],
+     "link": "https://adrianrasmussen.com/creations/UL-102?from=mandalacodes&card=48",
+     "parts": [
+      "art-page"
+     ]
+    },
+    {
+     "id": "size",
+     "v": 1,
+     "title": "Choose a size",
+     "line": "Each size shows its price, and whether it is ready or made to order.",
+     "screen": "size.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 9.49,
+       "y": 23.7,
+       "w": 81.03,
+       "h": 27.84,
+       "side": "l",
+       "text": "Pick one of three sizes."
+      },
+      {
+       "n": 2,
+       "x": 9.49,
+       "y": 54.38,
+       "w": 81.03,
+       "h": 5.21,
+       "side": "r",
+       "text": "Continue to options."
+      }
+     ],
+     "link": "https://adrianrasmussen.com/creations/UL-102?from=mandalacodes&card=48",
+     "parts": [
+      "art-page"
+     ]
+    },
+    {
+     "id": "options",
+     "v": 1,
+     "title": "Add anything extra",
+     "line": "Crystals, a wooden frame or light from within. All of them are optional.",
+     "screen": "options.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 9.49,
+       "y": 30.92,
+       "w": 81.03,
+       "h": 21.8,
+       "side": "l",
+       "text": "Tick what you want. The total follows."
+      },
+      {
+       "n": 2,
+       "x": 9.49,
+       "y": 69.43,
+       "w": 81.03,
+       "h": 5.21,
+       "side": "r",
+       "text": "Request to purchase. Nothing is paid here."
+      }
+     ],
+     "link": "https://adrianrasmussen.com/creations/UL-102?from=mandalacodes&card=48",
+     "parts": [
+      "art-page",
+      "ask"
+     ]
+    },
+    {
+     "id": "ask",
+     "v": 1,
+     "title": "Ask for it",
+     "line": "The piece, size and price come with you. A name and an email are enough.",
+     "screen": "ask.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 16.67,
+       "y": 16.82,
+       "w": 66.67,
+       "h": 22.99,
+       "side": "r",
+       "text": "What you chose, so nothing has to be typed again."
+      },
+      {
+       "n": 2,
+       "x": 16.67,
+       "y": 45.02,
+       "w": 66.67,
+       "h": 22.51,
+       "side": "l",
+       "text": "Your name, your email and, if you like, where it should go."
+      },
+      {
+       "n": 3,
+       "x": 16.67,
+       "y": 91.94,
+       "w": 54.1,
+       "h": 5.21,
+       "side": "r",
+       "text": "Send the request to Adrian."
+      }
+     ],
+     "link": "https://adrianrasmussen.com/inquire",
+     "parts": [
+      "ask"
+     ]
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "deck",
+   "ref": "mandala:part:deck",
+   "name": "The deck",
+   "kind": "page",
+   "col": 0,
+   "for": "The first page: the verses, the 64 signs, today’s card and this year’s card.",
+   "people": [
+    "newcomer",
+    "knower"
+   ],
+   "touches": [
+    "draw",
+    "card",
+    "chart",
+    "systems"
+   ],
+   "pillar": "heart"
+  },
+  {
+   "id": "draw",
+   "ref": "mandala:part:draw",
+   "name": "Draw a card",
+   "kind": "feature",
+   "col": 0,
+   "for": "Throw three coins six times and find your card.",
+   "people": [
+    "newcomer",
+    "knower"
+   ],
+   "touches": [
+    "card"
+   ],
+   "pillar": "heart"
+  },
+  {
+   "id": "card",
+   "ref": "mandala:part:card",
+   "name": "The card reading",
+   "kind": "page",
+   "col": 0,
+   "for": "One of the 64 cards: its message, its reading and its view from each tradition.",
+   "people": [
+    "newcomer",
+    "knower",
+    "plaque"
+   ],
+   "touches": [
+    "deck",
+    "chart",
+    "systems",
+    "learn",
+    "family",
+    "piece",
+    "atlas",
+    "wall",
+    "art-page",
+    "saved"
+   ],
+   "pillar": "codes"
+  },
+  {
+   "id": "chart",
+   "ref": "mandala:part:chart",
+   "name": "Your birth chart",
+   "kind": "page",
+   "col": 0,
+   "for": "Shows which of the 64 cards belong to the moment you were born.",
+   "people": [
+    "newcomer",
+    "knower"
+   ],
+   "touches": [
+    "card",
+    "atlas"
+   ],
+   "pillar": "codes"
+  },
+  {
+   "id": "systems",
+   "ref": "mandala:part:systems",
+   "name": "The Systems",
+   "kind": "page",
+   "col": 0,
+   "for": "Explains the I Ching, Gene Keys and Human Design, the traditions behind the cards.",
+   "people": [
+    "newcomer",
+    "knower"
+   ],
+   "touches": [
+    "card",
+    "deck",
+    "chart",
+    "learn"
+   ],
+   "pillar": "codes"
+  },
+  {
+   "id": "learn",
+   "ref": "mandala:part:learn",
+   "name": "Learn",
+   "kind": "page",
+   "col": 0,
+   "for": "Articles on what mandalas are and where they come from.",
+   "people": [
+    "newcomer"
+   ],
+   "touches": [
+    "deck"
+   ],
+   "pillar": "codes"
+  },
+  {
+   "id": "plaque",
+   "ref": "mandala:part:plaque",
+   "name": "The code on a plaque",
+   "kind": "item",
+   "col": 1,
+   "for": "A printed square code beside a piece. A phone camera opens its card.",
+   "people": [
+    "plaque"
+   ],
+   "touches": [
+    "card"
+   ],
+   "pillar": "map"
+  },
+  {
+   "id": "piece",
+   "ref": "mandala:part:piece",
+   "name": "The piece page",
+   "kind": "page",
+   "col": 1,
+   "for": "The physical artwork behind a card: what it is made of, its size and its year.",
+   "people": [
+    "plaque",
+    "buyer"
+   ],
+   "touches": [
+    "art-page",
+    "card",
+    "atlas",
+    "wall"
+   ],
+   "pillar": "map"
+  },
+  {
+   "id": "atlas",
+   "ref": "mandala:part:atlas",
+   "name": "The Atlas",
+   "kind": "page",
+   "col": 1,
+   "for": "A globe where every piece Adrian has made is a light. The same record can be read as a list.",
+   "people": [
+    "newcomer",
+    "buyer",
+    "keeper"
+   ],
+   "touches": [
+    "piece",
+    "card"
+   ],
+   "pillar": "map"
+  },
+  {
+   "id": "wall",
+   "ref": "mandala:part:wall",
+   "name": "The intention wall",
+   "kind": "page",
+   "col": 1,
+   "for": "Words people leave with a piece. They stay with it.",
+   "people": [
+    "newcomer",
+    "plaque",
+    "keeper"
+   ],
+   "touches": [
+    "piece",
+    "card",
+    "draw"
+   ],
+   "pillar": "people"
+  },
+  {
+   "id": "family",
+   "ref": "mandala:part:family",
+   "name": "The family",
+   "kind": "page",
+   "col": 1,
+   "for": "Shows how the pieces and the cards belong together.",
+   "people": [
+    "newcomer"
+   ],
+   "touches": [
+    "atlas",
+    "chart",
+    "deck"
+   ],
+   "pillar": "people"
+  },
+  {
+   "id": "light-codes",
+   "ref": "mandala:part:light-codes",
+   "name": "Light Codes",
+   "kind": "page",
+   "col": 1,
+   "for": "Another series of works by Adrian, one page for each.",
+   "people": [
+    "newcomer",
+    "buyer"
+   ],
+   "touches": [
+    "artist",
+    "art-page"
+   ],
+   "pillar": ""
+  },
+  {
+   "id": "artist",
+   "ref": "mandala:part:artist",
+   "name": "The artist",
+   "kind": "page",
+   "col": 1,
+   "for": "Who Adrian is, and other featured artists.",
+   "people": [
+    "newcomer",
+    "buyer"
+   ],
+   "touches": [
+    "light-codes"
+   ],
+   "pillar": ""
+  },
+  {
+   "id": "saved",
+   "ref": "mandala:part:saved",
+   "name": "Your account",
+   "kind": "page",
+   "col": 2,
+   "for": "Your saved cards, your chart and your pieces, on any device.",
+   "people": [
+    "knower",
+    "keeper"
+   ],
+   "touches": [
+    "chart",
+    "card",
+    "piece"
+   ],
+   "pillar": ""
+  },
+  {
+   "id": "art-page",
+   "ref": "mandala:part:art-page",
+   "name": "The artwork on the art site",
+   "kind": "page",
+   "col": 2,
+   "for": "On adrianrasmussen.com: photographs, sizes and prices of the piece behind the card.",
+   "people": [
+    "buyer"
+   ],
+   "touches": [
+    "card",
+    "ask"
+   ],
+   "pillar": "map"
+  },
+  {
+   "id": "ask",
+   "ref": "mandala:part:ask",
+   "name": "The request form",
+   "kind": "feature",
+   "col": 2,
+   "for": "On adrianrasmussen.com: asks Adrian for a piece. No payment is taken.",
+   "people": [
+    "buyer"
+   ],
+   "touches": [],
+   "pillar": ""
+  }
+ ]
+}

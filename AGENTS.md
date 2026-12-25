@@ -12,3 +12,7 @@ and every extension: newly issued free seven-day profiles, or paid year-long
 development profiles (the team moved to a paid account in December 2026), each
 with at least six days, 23 hours remaining. Report their actual expiration dates;
 a build number alone does not reset the clock.
+
+When you add or change something a visitor uses, update [the playbook](docs/playbook/README.md)
+in the same change: its part, every journey step that passes through it, and the
+pictures from a fresh walk.
