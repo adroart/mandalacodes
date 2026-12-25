@@ -1,7 +1,7 @@
 {
   "project": "mandala",
   "neighbours": ["art", "ar-create"],
-  "pages": ["docs/*.md", "docs/oracle/*.md"],
+  "pages": ["docs/*.md", "docs/oracle/*.md", "docs/playbook/*.md"],
   "series": [
     { "files": ["oracle/cards/*.md"], "kind": "card", "key": "number", "title": "card_name" }
   ]
