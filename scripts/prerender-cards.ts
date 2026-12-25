@@ -14,6 +14,11 @@
  * loading screen, until index.tsx clears #root and mounts the app. No headless
  * browser involved. It also adds the 64 cards to dist/llms.txt.
  *
+ * The deck page and the home address get the same treatment, with the words of
+ * scripts/deckPageBody.ts: dist/universal-language.html, which Pages serves at
+ * /universal-language, and dist/home.html, which functions/index.js serves at /.
+ * dist/index.html itself stays wordless, because it is every other page's shell.
+ *
  * The per-card image reuses the same square media crop
  * (functions/universal-language/[number].js's OG_CROP) that the edge
  * function has served as the card's share preview since it existed —
@@ -36,6 +41,8 @@ import { fileURLToPath } from 'node:url';
 import { artDesignHref } from '../lib/atlas/artSite';
 import { ulPieceForCard } from '../utils/universalLanguage';
 import { escapeHtml, renderCardBody, renderDeckList, type LibraryArticle } from './cardPageBody';
+import { deckSchema, renderDeckBody } from './deckPageBody';
+import { resolveSeoConfig } from '../useSeoMeta';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = 'https://mandalacodes.com';
@@ -69,6 +76,7 @@ const BODY_STYLE = `<style>
       .card-words a { color: var(--loader-accent); text-decoration: underline; }
       .card-words img { max-width: 100%; height: auto; }
     </style></noscript>`;
+const ROOT_OPEN = '<div id="root">';
 const LOADER_OPEN = '<div class="initial-loader"';
 
 function firstSentence(essence: string, keywords: string[]): string {
@@ -78,6 +86,15 @@ function firstSentence(essence: string, keywords: string[]): string {
   const cut = base.slice(0, 157);
   const lastSpace = cut.lastIndexOf(' ');
   return `${cut.slice(0, lastSpace > 0 ? lastSpace : 157)}…`;
+}
+
+/** Lay a page's words under the loading screen, inside #root. */
+function withWords(template: string, headTag: string, head: string, words: string): string {
+  return template
+    .replace(headTag, () => `<head>${head}</head>`)
+    .replace(ROOT_OPEN, () => `${ROOT_OPEN}\n        <main id="main-content" class="card-words">\n${words}\n</main>\n        `)
+    // The loading words are not part of the page, so no search result quotes them.
+    .replace(LOADER_OPEN, () => `<div data-nosnippet class="initial-loader"`);
 }
 
 async function main() {
@@ -92,8 +109,7 @@ async function main() {
     throw new Error('[prerender] dist/index.html head is missing the expected module script tag — template shape changed, update this script');
   }
 
-  const rootOpen = '<div id="root">';
-  if (template.split(rootOpen).length !== 2 || template.split(LOADER_OPEN).length !== 2) {
+  if (template.split(ROOT_OPEN).length !== 2 || template.split(LOADER_OPEN).length !== 2) {
     throw new Error('[prerender] dist/index.html is missing #root or its loading screen — template shape changed, update this script');
   }
 
@@ -167,17 +183,39 @@ async function main() {
     head = head.replace(moduleScriptAnchor, `${extraTags}\n    $1`);
 
     const manuscript = await readFile(resolve(root, 'oracle/cards', `${String(number).padStart(2, '0')}.md`), 'utf8');
-    const words = `<main id="main-content" class="card-words">\n${renderCardBody(number, manuscript, articles)}\n</main>\n        `;
-    const html = template
-      .replace(headMatch[0], () => `<head>${head}</head>`)
-      .replace(rootOpen, () => `${rootOpen}\n        ${words}`)
-      // The loading words are not part of the card, so no search result quotes them.
-      .replace(LOADER_OPEN, () => `<div data-nosnippet class="initial-loader"`);
+    const html = withWords(template, headMatch[0], head, renderCardBody(number, manuscript, articles));
 
     const outDir = resolve(distDir, 'universal-language', String(number));
     await mkdir(outDir, { recursive: true });
     await writeFile(resolve(outDir, 'index.html'), html);
     written++;
+  }
+
+  const deckBody = renderDeckBody();
+  const deckUrl = `${SITE_URL}/universal-language`;
+  const deck = resolveSeoConfig('/universal-language');
+  // The app sends the home address on to the deck, so both name the deck as
+  // the one address to index. The home page keeps its own title and preview.
+  for (const [file, seo] of [['universal-language.html', deck], ['home.html', null]] as const) {
+    let head = headMatch[1];
+    if (seo) {
+      const title = escapeHtml(seo.title);
+      const description = escapeHtml(seo.description);
+      head = head
+        .replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`)
+        .replace(/(<meta\s+(?:property="og:title"|name="twitter:title")\s+content=")[^"]*(")/g, (_, a, b) => `${a}${title}${b}`)
+        .replace(/(<meta\s+(?:name="description"|property="og:description"|name="twitter:description")\s+content=")[^"]*(")/g, (_, a, b) => `${a}${description}${b}`);
+    }
+    const tags = [
+      `<link rel="canonical" href="${deckUrl}" />`,
+      `<meta property="og:url" content="${seo ? deckUrl : SITE_URL}" />`,
+      '<script type="application/ld+json">',
+      JSON.stringify(deckSchema(SITE_URL, deck.title, deck.description)).replace(/</g, '\\u003c'),
+      '</script>',
+      BODY_STYLE,
+    ].join('\n    ');
+    head = head.replace(moduleScriptAnchor, (anchor) => `${tags}\n    ${anchor}`);
+    await writeFile(resolve(distDir, file), withWords(template, headMatch[0], head, deckBody));
   }
 
   const llmsPath = resolve(distDir, 'llms.txt');
@@ -186,7 +224,7 @@ async function main() {
   if (!llms.includes(optional)) throw new Error('[prerender] dist/llms.txt has no "## Optional" section to put the cards before');
   await writeFile(llmsPath, llms.replace(optional, () => `${renderDeckList(SITE_URL)}\n${optional}`));
 
-  console.log(`[prerender] wrote ${written} card pages → dist/universal-language/{1..64}/index.html`);
+  console.log(`[prerender] wrote ${written} card pages → dist/universal-language/{1..64}/index.html, and the deck and home pages`);
 }
 
 await main();

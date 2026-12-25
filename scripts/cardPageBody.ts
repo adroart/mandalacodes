@@ -26,13 +26,13 @@ export function escapeHtml(value: string): string {
 
 const paras = (text?: string): string =>
   (text ?? '').split('\n\n').map((p) => p.trim()).filter(Boolean).map((p) => `<p>${escapeHtml(p)}</p>`).join('\n');
-const h2 = (text: string) => `<h2>${escapeHtml(text)}</h2>`;
+export const h2 = (text: string) => `<h2>${escapeHtml(text)}</h2>`;
 const h3 = (text: string) => `<h3>${escapeHtml(text)}</h3>`;
-const link = (href: string, text: string) => `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
-const list = (items: string[]) => `<ul>\n${items.map((item) => `<li>${item}</li>`).join('\n')}\n</ul>`;
-const section = (...parts: string[]) => `<section>\n${parts.filter(Boolean).join('\n')}\n</section>`;
+export const link = (href: string, text: string) => `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
+export const list = (items: string[]) => `<ul>\n${items.map((item) => `<li>${item}</li>`).join('\n')}\n</ul>`;
+export const section = (...parts: string[]) => `<section>\n${parts.filter(Boolean).join('\n')}\n</section>`;
 const named = (label: string, name?: string) => (name ? `${label} · ${name}` : label);
-const cardHref = (number: number) => `/universal-language/${number}`;
+export const cardHref = (number: number) => `/universal-language/${number}`;
 
 export function renderCardBody(number: number, manuscript: string, articles: LibraryArticle[] = []): string {
   const context = `oracle/cards/${String(number).padStart(2, '0')}.md`;
