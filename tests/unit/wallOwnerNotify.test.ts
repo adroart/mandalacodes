@@ -36,7 +36,7 @@ describe('wall owner notification', () => {
     expect(sent.subject).toBe('New words on the wall');
     expect(sent.text).toContain('May the light stay');
     expect(sent.text).toContain('Ana');
-    expect(sent.text).toContain('https://mandalacodes.com/admin/atlas');
+    expect(sent.text).toContain('https://mandalacodes.com/admin/wall');
     expect(sent.text).not.toContain('visitor@example.com');
   });
 

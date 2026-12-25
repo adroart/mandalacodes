@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAccount } from '../lib/account/useAccount';
 import { signOut } from '../lib/account/authClient';
 import AtlasMovedNotice from './atlas/AtlasMovedNotice';
@@ -15,13 +15,19 @@ import { readAtlasBoundary, type AtlasBoundary } from '../lib/atlas/boundary';
  * the server "but are you admin?" The server is the only source of truth on
  * the ADMIN_EMAILS allowlist. The session rides along on the cookie via
  * fetchAuthed (credentials: 'include') — there is no bearer token anymore.
+ *
+ * `check` is the admin-only address asked. A page whose own server route has
+ * moved to the art site passes that route, so it shows the moved notice.
  */
-const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const AdminLayout: React.FC<{ children: React.ReactNode; check?: string }> = ({
+  children,
+  check = '/api/oracle/reflections/capability',
+}) => {
   const { isLoaded, isSignedIn, email, fetchAuthed } = useAccount();
   const navigate = useNavigate();
   const location = useLocation();
   const [adminVerified, setAdminVerified] = useState<'checking' | 'yes' | 'no'>('checking');
-  /* The allowlist ping runs against a route that is now retired. A 410 there
+  /* The ping can run against a route that is now retired. A 410 there
      says nothing about who is signed in, so it must never be read as "not an
      admin" — that told the one person who IS the admin the opposite of the
      truth. It gets the boundary instead. */
@@ -36,14 +42,13 @@ const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       });
       return;
     }
-    // Ping an admin-gated endpoint. /api/atlas/stewards is GET-only and
-    // requires admin; 200 means allowlist passed, 403 means signed-in but
+    // Ping an admin-gated endpoint: 200 means allowlist passed, 403 means signed-in but
     // not admin, 401 means no valid session. The session cookie rides along
     // via fetchAuthed (credentials: 'include') — no bearer token.
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetchAuthed('/api/atlas/stewards');
+        const res = await fetchAuthed(check);
         if (cancelled) return;
         const boundary = await readAtlasBoundary(res);
         if (boundary) {
@@ -62,7 +67,7 @@ const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     return () => {
       cancelled = true;
     };
-  }, [isLoaded, isSignedIn, fetchAuthed, navigate, location.pathname]);
+  }, [isLoaded, isSignedIn, fetchAuthed, navigate, location.pathname, check]);
 
   const logout = async () => {
     await signOut();
@@ -116,37 +121,14 @@ const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   }
 
   return (
-    <div className="min-h-screen bg-admin">
-      <div className="border-b border-line bg-card px-6 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-5">
-          <Link
-            to="/admin/atlas"
-            className={`font-label text-label uppercase tracking-[0.2em] transition-colors font-semibold flex items-center gap-1.5 ${
-              location.pathname === '/admin/atlas'
-                ? 'text-bronze-800'
-                : 'text-accent hover:text-bronze-800'
-            }`}
-          >
-            Atlas
-          </Link>
-          <Link
-            to="/admin/piece-content"
-            className={`font-label text-label uppercase tracking-[0.2em] transition-colors font-semibold ${
-              location.pathname === '/admin/piece-content'
-                ? 'text-bronze-800'
-                : 'text-accent hover:text-bronze-800'
-            }`}
-          >
-            Piece Content
-          </Link>
-          <span className="text-wood-200">|</span>
-          <span className="font-reading text-label text-wood-400">
-            {email}
-          </span>
-        </div>
+    <div className="min-h-screen bg-admin pt-[var(--nav-height)]">
+      <div className="border-b border-line bg-card px-6 py-3 flex items-center justify-between gap-4">
+        <span className="font-reading text-label text-ink-muted min-w-0 truncate">
+          {email}
+        </span>
         <button
           onClick={logout}
-          className="btn btn-quiet btn-sm"
+          className="btn btn-quiet btn-sm shrink-0"
         >
           Log out
         </button>

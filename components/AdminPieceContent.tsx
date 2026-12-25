@@ -462,7 +462,7 @@ const PieceContentEditor: React.FC = () => {
 
 const AdminPieceContent: React.FC = () => {
     return (
-        <AdminLayout>
+        <AdminLayout check="/api/atlas/admin/piece-content">
             <section className="pt-8 pb-24 px-[var(--page-gutter)]">
                 <div className="max-w-3xl mx-auto">
                     <p className="font-label text-label uppercase tracking-[0.2em] text-accent font-semibold mb-3">

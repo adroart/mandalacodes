@@ -4,7 +4,7 @@ import SignInModal from './account/SignInModal';
 
 const AdminLogin: React.FC = () => {
   const navigate = useNavigate();
-  const toAtlas = () => navigate('/admin/atlas');
+  const toWall = () => navigate('/admin/wall');
 
   return (
     <section className="min-h-screen bg-admin flex items-center justify-center px-6 py-16">
@@ -15,7 +15,7 @@ const AdminLogin: React.FC = () => {
         <h1 className="font-display text-section-heading text-ink font-medium mb-8 text-center">
           Sign in
         </h1>
-        <SignInModal onClose={toAtlas} onSignedIn={toAtlas} context="admin" />
+        <SignInModal onClose={toWall} onSignedIn={toWall} context="admin" />
         <p className="font-reading text-label text-ink-faint mt-6 text-center leading-relaxed">
           Admin access is restricted to the workspace email on file.
         </p>

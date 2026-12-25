@@ -37,7 +37,7 @@ interface WallContext {
  *  crowd at a piece while still stopping a machine that floods the wall. */
 const POSTS_PER_HOUR = 120;
 
-const ADMIN_URL = 'https://mandalacodes.com/admin/atlas';
+const ADMIN_URL = 'https://mandalacodes.com/admin/wall';
 
 /** Tell the owner a new intention arrived. Never throws, never needs the
  *  visitor's email or IP. Silent when mail is not configured. */
