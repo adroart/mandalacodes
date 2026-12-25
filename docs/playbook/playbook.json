@@ -123,9 +123,9 @@
     },
     {
      "id": "throw",
-     "v": 1,
-     "title": "Choose how to throw",
-     "line": "Three coins, thrown six times, choose your card. The site can throw them for you.",
+     "v": 2,
+     "title": "Choose how to find your card",
+     "line": "Two ways use coins, thrown six times. The third uses no coins: you pick the two halves of the card.",
      "screen": "throw.jpg",
      "marks": [
       {
@@ -135,7 +135,7 @@
        "w": 76.92,
        "h": 6.16,
        "side": "l",
-       "text": "Three ways to do it: let the site throw, use your own coins, or pick the two halves of the card yourself."
+       "text": "Throw for me: the site throws. My own coins: you throw three real coins and tap in how they landed. Pick trigrams: choose the bottom half, then the top half."
       },
       {
        "n": 2,
@@ -144,7 +144,7 @@
        "w": 89.74,
        "h": 6.4,
        "side": "l",
-       "text": "Throw the coins."
+       "text": "Throw the coins. This button belongs to “Throw for me”, the way shown here. The other two ways have their own buttons."
       }
      ],
      "link": "https://mandalacodes.com/universal-language?draw=1",
