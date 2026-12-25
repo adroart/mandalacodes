@@ -1,4 +1,4 @@
-/* Track C2 (todo/plans/overarching-plan.md): the 64 card pages now ship a
+/* Track C2 (todo/plans/overarching-plan.md): the 64 card pages ship their words and a
    prerendered <head> (scripts/prerender-cards.ts, served in production by
    functions/universal-language/[number].js) so crawlers see a real title,
    canonical, meta description, Open Graph / Twitter tags, and a JSON-LD
@@ -52,6 +52,12 @@ test(`card ${CARD} serves a prerendered head and still hydrates`, async ({ page 
   expect(creativeWork.name).toBe(`${CARD_NAME} · Code ${CARD} · Universal Language · Mandala Codes`);
   expect(creativeWork.url).toBe(`https://mandalacodes.com/universal-language/${CARD}`);
 
+  // The card's words and the way to its artwork are in the raw page too.
+  const words = rawHtml.match(/<main id="main-content" class="card-words">[\s\S]*?<\/main>/)?.[0] ?? '';
+  expect(words).toContain(`<h1>${CARD_NAME}</h1>`);
+  expect(words.length).toBeGreaterThan(15_000);
+  expect(words).toContain('https://adrianrasmussen.com/creations/');
+
   // Now prove the SPA still hydrates on top of that head — the card reading
   // (not just the meta tags) has to actually render.
   const entranceDialog = page.getByRole('dialog', { name: 'Card entrance. Tap to begin.' });
@@ -65,6 +71,9 @@ test(`card ${CARD} serves a prerendered head and still hydrates`, async ({ page 
   const readingText = await page.locator('[data-oracle-reading-prose]').first().innerText();
   expect(readingText.trim().length).toBeGreaterThan(200);
   expect(await page.locator('body').innerText()).toContain(CARD_NAME);
+
+  // The app replaced the prerendered words rather than adding to them.
+  await expect(page.locator('.card-words')).toHaveCount(0);
 
   // The four standard checks.
   const body = await page.textContent('body');
