@@ -68,6 +68,17 @@ export default config({
           validation: optionalWebUrl,
         }),
 
+        writtenBy: fields.select({
+          label: 'Who wrote the words',
+          description: 'A private note, not shown on the page. "AI" marks a stand-in that Adrian means to go deeper into.',
+          options: [
+            { label: 'Not noted', value: '' },
+            { label: 'AI (stand-in)', value: 'ai' },
+            { label: 'Adrian', value: 'adrian' },
+          ],
+          defaultValue: '',
+        }),
+
         tags: fields.array(
           fields.text({ label: 'Tag' }),
           { label: 'Tags', itemLabel: props => props.value ?? 'Tag' }
