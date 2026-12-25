@@ -1,4 +1,5 @@
 import React from 'react';
+import { LASTING_LINE } from '../utils/lastingLine';
 import LegalPage, { CONTACT_EMAIL, type LegalSection } from './LegalPage';
 
 const SECTIONS: LegalSection[] = [
@@ -40,6 +41,7 @@ const SECTIONS: LegalSection[] = [
       'Anything you leave on the intention wall is shown to everyone, at once, along with the piece it was left for and the date. If you add a name or an Instagram handle, those are shown too. Please do not write anything you want to keep private.',
       'An email address is optional. If you give one, only Adrian can see it, and it is never shown on the wall.',
       'We do not store your IP address with a wall entry. To limit spam, the IP address you send from is counted for a short period in a rate-limit record. Links are not accepted on the wall, and Adrian can hide an entry.',
+      ...(LASTING_LINE ? ['The words, without your name or Instagram, are also kept for good in a copy that anyone may be given. We can take an entry off this site and out of the next copy, but not out of a copy someone already has.'] : []),
       'There is no account behind a wall entry, so to have one removed, write to us and describe it.',
     ],
   },
