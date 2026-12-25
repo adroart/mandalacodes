@@ -125,7 +125,10 @@ async function showChannelLine(page: Page) {
   // down; otherwise the still-running jump can undo the status-line scroll.
   const panel = page.locator('section[data-chapter="humandesign"]');
   await expect.poll(() => panel.evaluate((element) => {
-    const reader = element.closest('.card-reading')!;
+    // Going back swaps the reader out mid-read; a detached panel means "not
+    // settled yet", so report that and let the poll read the new one.
+    const reader = element.closest('.card-reading');
+    if (!reader) return Number.POSITIVE_INFINITY;
     const scroller = reader.querySelector('[data-scroll]')!;
     const rail = reader.querySelector('[data-jumpbar]')!;
     // Desktop's rail sits outside the scroller; chapters land 12px below
