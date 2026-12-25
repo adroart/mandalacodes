@@ -18,8 +18,9 @@ test('previews use their own database, never the live one', () => {
   assert.notEqual(preview[0], live);
 });
 
-test('the preview repeats every binding the live site declares', () => {
+test('the preview repeats every live binding except the private recordings and wall', () => {
   const at = toml.indexOf('\n[env.preview]');
   const names = (text) => [...text.matchAll(/^(?:binding|name)\s*=\s*"([^"]+)"/gm)].map((m) => m[1]).filter((n) => n !== 'mandalacodes').sort();
-  assert.deepEqual(names(toml.slice(at)), names(toml.slice(0, at)));
+  assert.ok(names(toml.slice(0, at)).includes('ORACLE_PRIVATE'));
+  assert.deepEqual(names(toml.slice(at)), names(toml.slice(0, at)).filter((n) => n !== 'ORACLE_PRIVATE'));
 });

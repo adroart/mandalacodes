@@ -24,7 +24,7 @@ const SECTIONS: LegalSection[] = [
     id: 'chart',
     heading: 'Your birth data and chart',
     body: [
-      'The Hologenetic Profile asks for your birth date, birth time and birth place. It is worked out in your browser and kept on your device. If you are signed in, the same details and the finished chart are also saved to your account so they follow you to other browsers.',
+      'The Hologenetic Profile asks for your birth date, birth time and birth place. It is worked out in your browser and kept on your device. If you are signed in, the same details and the finished chart are also saved to your account so they follow you to other browsers. Signing out removes the copy on that device.',
       'Birth places are searched in a list of cities we carry ourselves, from GeoNames data. Nothing you type is sent to GeoNames.',
       'You can remove your saved chart from the profile page, which deletes the copy held in your account.',
     ],
@@ -40,7 +40,7 @@ const SECTIONS: LegalSection[] = [
     body: [
       'Anything you leave on the intention wall is shown to everyone, at once, along with the piece it was left for and the date. If you add a name or an Instagram handle, those are shown too. Please do not write anything you want to keep private.',
       'An email address is optional. If you give one, only Adrian can see it, and it is never shown on the wall.',
-      'We do not store your IP address with a wall entry. To limit spam, the IP address you send from is counted for a short period in a rate-limit record. Links are not accepted on the wall, and Adrian can hide an entry.',
+      'We do not store your IP address with a wall entry. To limit spam, the IP address you send from is counted in a scrambled form, which is cleared after about a day. Links are not accepted on the wall, and Adrian can hide an entry.',
       ...(LASTING_LINE ? ['The words, without your name or Instagram, are also kept for good in a copy that anyone may be given. We can take an entry off this site and out of the next copy, but not out of a copy someone already has.'] : []),
       'There is no account behind a wall entry, so to have one removed, write to us and describe it.',
     ],

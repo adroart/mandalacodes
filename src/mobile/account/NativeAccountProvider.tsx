@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Capacitor } from '../../../mobile/node_modules/@capacitor/core';
 import { AccountContext, type AccountState } from '../../../lib/account/useAccount';
+import { clearAccountProfiles } from '../../../lib/profile/storage';
 import { accountResult, createNativeAccountFetch } from './nativeAccountTransport';
 import { startNativeGoogleSignIn } from './nativeGoogleSignIn';
 import { SignInActionsProvider, type SignInActions } from '../../../components/account/signInActions';
@@ -117,6 +118,7 @@ export function NativeAccountProvider({ children, enabled = false }: {children:R
     // claims sign-out. If it fails, keep the old account visible and retryable.
     const remaining = await accountResult(await fetchNative('/api/auth/get-session'));
     if (remaining?.user?.id) throw new Error('Sign-out could not be confirmed. Please try again.');
+    clearAccountProfiles();
     setSession(null);
   }), [run]);
   const value = useMemo<AccountState>(() => ({available:active,isLoaded:loaded,isSignedIn:!!session,userId:session?.user.id ?? null,email:session?.user.email ?? null,fetchAuthed:fetchNative}), [active, loaded, session]);

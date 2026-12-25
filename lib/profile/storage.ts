@@ -58,6 +58,19 @@ export function clearProfile(ownerId: string | null = null): void {
   window.localStorage.removeItem(keyFor(ownerId));
 }
 
+/** Forget every signed-in person's chart on this device. A guest's own chart stays. */
+export function clearAccountProfiles(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const { localStorage } = window;
+    Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index))
+      .filter((key): key is string => key !== null && key.startsWith(USER_KEY_PREFIX))
+      .forEach((key) => localStorage.removeItem(key));
+  } catch {
+    // Storage is blocked, so nothing was kept.
+  }
+}
+
 /** Move a real guest profile into an account slot when that guest signs in. */
 export function claimGuestProfile(ownerId: string): StoredProfile | null {
   const guest = loadProfile(null);

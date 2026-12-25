@@ -37,7 +37,7 @@ export async function requireUser(request, env) {
   if (!auth) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), {
       status: 401,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     });
   }
   return auth;
@@ -84,7 +84,8 @@ export function jsonResponse(body, init = {}, request = null, env = null) {
   const cors = origin && env ? corsHeaders(origin, env) : {};
   return new Response(JSON.stringify(body), {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...cors, ...(init.headers || {}) },
+    // Account answers (birth data, collections) must not be kept by any cache.
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors, ...(init.headers || {}) },
   });
 }
 
@@ -113,6 +114,8 @@ export function safeReturnPath(value, fallback = '/') {
   try {
     const parsed = new URL(candidate, 'https://internal.invalid');
     if (parsed.origin !== 'https://internal.invalid') return safeFallback;
+    // `/.//host` normalises to `//host`, which a browser reads as another site.
+    if (parsed.pathname.startsWith('//')) return safeFallback;
     return `${parsed.pathname}${parsed.search}${parsed.hash}`;
   } catch {
     return safeFallback;

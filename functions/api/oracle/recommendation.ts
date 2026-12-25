@@ -18,6 +18,7 @@
  * Returns the LookbookData (pieces + resolved recommendation). Requires a
  * server-held ORACLE_API_TOKEN, sent by the calling integration as a bearer key.
  */
+import { sameSecret } from '../_lib/sameSecret';
 import { assembleLookbook, type ChartInput } from '../../../lib/oracle/recommendation';
 import { buildHologeneticProfile } from '../../../lib/astrology/profile';
 import type { CanonicalCard } from '../../../lib/oracle/types';
@@ -52,7 +53,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const required = env.ORACLE_API_TOKEN;
   if (!required) return json({ error: 'service unavailable' }, 503);
   const auth = request.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i);
-  if (auth?.[1] !== required) return json({ error: 'unauthorized' }, 401);
+  if (!auth || !(await sameSecret(auth[1], required))) return json({ error: 'unauthorized' }, 401);
 
   let body: any;
   try {

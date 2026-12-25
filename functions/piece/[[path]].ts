@@ -141,17 +141,17 @@ export async function onRequestGet(ctx: PagesFn): Promise<Response> {
   const im = attr(image);
 
   html = html
-    .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
-    .replace(/(<meta\s+name="description"\s+content=")[^"]*"/, `$1${d}"`)
-    .replace(/(<meta\s+property="og:title"\s+content=")[^"]*"/, `$1${t}"`)
-    .replace(/(<meta\s+property="og:description"\s+content=")[^"]*"/, `$1${d}"`)
-    .replace(/(<meta\s+property="og:image"\s+content=")[^"]*"/, `$1${im}"`)
-    .replace(/(<meta\s+property="og:image:width"\s+content=")[^"]*"/, `$11200"`)
-    .replace(/(<meta\s+property="og:image:height"\s+content=")[^"]*"/, `$1630"`)
-    .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*"/, `$1${t}"`)
-    .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*"/, `$1${d}"`)
-    .replace(/(<meta\s+name="twitter:image"\s+content=")[^"]*"/, `$1${im}"`)
-    .replace(/(<meta\s+name="twitter:card"\s+content=")[^"]*"/, `$1summary_large_image"`);
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${t}</title>`)
+    .replace(/(<meta\s+name="description"\s+content=")[^"]*"/, (_, open) => `${open}${d}"`)
+    .replace(/(<meta\s+property="og:title"\s+content=")[^"]*"/, (_, open) => `${open}${t}"`)
+    .replace(/(<meta\s+property="og:description"\s+content=")[^"]*"/, (_, open) => `${open}${d}"`)
+    .replace(/(<meta\s+property="og:image"\s+content=")[^"]*"/, (_, open) => `${open}${im}"`)
+    .replace(/(<meta\s+property="og:image:width"\s+content=")[^"]*"/, (_, open) => `${open}1200"`)
+    .replace(/(<meta\s+property="og:image:height"\s+content=")[^"]*"/, (_, open) => `${open}630"`)
+    .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*"/, (_, open) => `${open}${t}"`)
+    .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*"/, (_, open) => `${open}${d}"`)
+    .replace(/(<meta\s+name="twitter:image"\s+content=")[^"]*"/, (_, open) => `${open}${im}"`)
+    .replace(/(<meta\s+name="twitter:card"\s+content=")[^"]*"/, (_, open) => `${open}summary_large_image"`);
 
   return respond();
 }
