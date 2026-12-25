@@ -24,6 +24,7 @@ test('earlier words open below the newest, and a failed page can be tried again'
 
   await page.goto('/wall/UL-104');
   await expect(page.getByText('200+ intentions held in this piece')).toBeVisible();
+  await expect(page.getByText("stays with the piece for good")).toBeVisible();
   const more = page.getByRole('button', { name: 'Show earlier words' });
   await more.click();
   await expect(page.getByText('Those did not open. Please try again.')).toBeVisible();
