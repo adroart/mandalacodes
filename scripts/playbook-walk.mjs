@@ -1,6 +1,7 @@
 /**
- * Walks "I want to draw a card and find the artwork behind it" on the running
- * site at phone size, and saves one picture per step with the exact place of
+ * Walks two journeys on the running site at phone size: "I want to draw a card
+ * and find the artwork behind it", then "I scanned the plaque. What is this?"
+ * (pictures named scan-*). It saves one picture per step with the exact place of
  * each thing to press. Pictures in the playbook are never taken by eye.
  *
  *   npm run dev
@@ -14,7 +15,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { chromium } from 'playwright';
+import { chromium, devices } from 'playwright';
 
 const { values: opt } = parseArgs({ options: {
   art: { type: 'string' }, feed: { type: 'string' }, out: { type: 'string' },
@@ -29,17 +30,21 @@ const json = (body, status = 200) => ({ status, contentType: 'application/json',
 const COINS = { 7: [0.1, 0.1, 0.9], 8: [0.1, 0.9, 0.9], 9: [0.9, 0.9, 0.9] };
 const THROW = [8, 7, 7, 8, 9, 8].flatMap((line) => COINS[line]);
 
+async function practice(context) {
+  await context.route(/\/media\//, (route) => route.request().url().includes('48_ttflpq')
+    ? route.fulfill({ contentType: 'image/webp', body: ART }) : route.fulfill({ status: 404 }));
+  await context.route(/\/api\//, (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === '/api/atlas') return route.fulfill(json(FEED));
+    if (pathname === '/api/wall' && route.request().method() === 'GET') return route.fulfill(json('{"ok":true,"intentions":[],"next":null}'));
+    return route.fulfill(json('{}', 404));
+  });
+}
+
 const browser = await chromium.launch({ executablePath: opt.chrome, args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-await context.route(/\/media\//, (route) => route.request().url().includes('48_ttflpq')
-  ? route.fulfill({ contentType: 'image/webp', body: ART }) : route.fulfill({ status: 404 }));
-await context.route(/\/api\//, (route) => {
-  const { pathname } = new URL(route.request().url());
-  if (pathname === '/api/atlas') return route.fulfill(json(FEED));
-  if (pathname === '/api/wall' && route.request().method() === 'GET') return route.fulfill(json('{"ok":true,"intentions":[],"next":null}'));
-  return route.fulfill(json('{}', 404));
-});
-const page = await context.newPage();
+await practice(context);
+let page = await context.newPage();
 page.setDefaultTimeout(15_000);
 
 const steps = {};
@@ -50,7 +55,7 @@ async function shoot(id, marks) {
     const box = await target.evaluate((el) => {
       const range = document.createRange(); range.selectNodeContents(el);
       const words = range.getBoundingClientRect(); const whole = el.getBoundingClientRect();
-      const pressable = el.matches('a, button, nav, [role=tablist], section, div');
+      const pressable = el.matches('a, button, textarea, nav, [role=tablist], section, div');
       const r = pressable ? whole : words;
       return { x: r.x, y: r.y, width: r.width, height: r.height };
     });
@@ -122,6 +127,43 @@ const piece = page.getByRole('link', { name: /See this piece/ }).first();
 await piece.waitFor({ timeout: 30_000 });
 await settle(2500);
 await shoot('atlas', [piece, page.getByRole('link', { name: /Read its Oracle card/ }).first()]);
+
+// Second journey: the plaque's code lands here, on an iPhone, with no throw before it.
+await context.close();
+const scanned = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+await practice(scanned);
+page = await scanned.newPage();
+page.setDefaultTimeout(15_000);
+await page.goto(`${opt.base}/universal-language/48?ref=qr`);
+await page.evaluate(() => document.fonts.ready);
+const scanEntrance = page.getByRole('dialog', { name: /Card entrance/ });
+await scanEntrance.waitFor();
+await settle(3500);
+await shoot('scan-open', [scanEntrance.getByText(/tap to begin/i)]);
+
+await scanEntrance.click();
+await settle(3500);
+const pieceTab = page.locator('a[data-bar-tab="piece"]:visible').first();
+const downToArtwork = Math.round((await page.locator('#artwork-path-heading').boundingBox()).y / 844);
+await shoot('scan-read', [pieceTab]);
+steps['scan-read'].screensDown = downToArtwork;
+
+await pieceTab.click();
+const leaveWords = page.getByRole('link', { name: /Leave your words in this piece/ });
+await leaveWords.waitFor();
+await settle(2000);
+await leaveWords.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().bottom + window.scrollY - 800, behavior: 'instant' }));
+await settle(800);
+await shoot('scan-piece', [page.getByRole('link', { name: 'See the artwork' }).first(), leaveWords]);
+
+await leaveWords.click();
+const words = page.getByRole('textbox').first();
+await words.waitFor();
+await settle(2500);
+const leaveIt = page.getByRole('button', { name: /leave it here/i });
+await leaveIt.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().bottom + window.scrollY - 780, behavior: 'instant' }));
+await settle(800);
+await shoot('scan-words', [words, leaveIt]);
 
 writeFileSync(path.join(opt.out, 'walk.json'), JSON.stringify({ walkedAt: new Date().toISOString(), steps }, null, 2));
 await browser.close();

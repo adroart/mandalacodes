@@ -490,6 +490,144 @@
      ]
     }
    ]
+  },
+  {
+   "id": "scan-a-piece",
+   "ref": "mandala:journey:scan-a-piece",
+   "person": "plaque",
+   "want": "I scanned the plaque. What is this?",
+   "start": "Standing in front of a piece, phone in hand.",
+   "done": "They know what the piece is and who made it, and can leave words with it.",
+   "relies": [
+    "mandala:card:48",
+    "mandala:part:plaque",
+    "mandala:part:piece"
+   ],
+   "steps": [
+    {
+     "id": "scan",
+     "v": 1,
+     "title": "Scan the code",
+     "line": "A small plaque beside the piece carries a square code. The phone camera opens it.",
+     "screen": "",
+     "icon": "plaque",
+     "marks": [],
+     "link": "",
+     "parts": [
+      "plaque"
+     ]
+    },
+    {
+     "id": "open",
+     "v": 1,
+     "title": "The card opens",
+     "line": "The name of the piece, seven short phrases and its sign.",
+     "screen": "scan-open.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 36.37,
+       "y": 94.02,
+       "w": 27.25,
+       "h": 1.78,
+       "side": "l",
+       "text": "Tap to begin. A tap anywhere on the screen works."
+      }
+     ],
+     "link": "https://mandalacodes.com/universal-language/48?ref=qr",
+     "parts": [
+      "card"
+     ]
+    },
+    {
+     "id": "read",
+     "v": 1,
+     "title": "Recognise the piece",
+     "line": "The picture matches what they are standing in front of. The reading follows below it.",
+     "screen": "scan-read.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 60,
+       "y": 93.72,
+       "w": 20,
+       "h": 6.28,
+       "side": "r",
+       "text": "Artwork: what the piece is made of, its size and its year."
+      }
+     ],
+     "link": "https://mandalacodes.com/universal-language/48",
+     "parts": [
+      "card",
+      "piece"
+     ]
+    },
+    {
+     "id": "piece",
+     "v": 1,
+     "title": "Learn what it is",
+     "line": "A physical artwork, made by hand by Adrian Rasmussen, with its material, size and year.",
+     "screen": "scan-piece.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 4.1,
+       "y": 64.9,
+       "w": 91.79,
+       "h": 5.21,
+       "side": "l",
+       "text": "See the artwork. This opens the artist’s own site."
+      },
+      {
+       "n": 2,
+       "x": 4.1,
+       "y": 88.31,
+       "w": 91.79,
+       "h": 5.98,
+       "side": "r",
+       "text": "Leave your words in this piece."
+      }
+     ],
+     "link": "https://mandalacodes.com/piece/UL-102",
+     "parts": [
+      "piece",
+      "art-page",
+      "wall"
+     ]
+    },
+    {
+     "id": "words",
+     "v": 1,
+     "title": "Leave words with it",
+     "line": "Anyone can write what they feel or hope for. The words stay with the piece for good.",
+     "screen": "scan-words.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 5.13,
+       "y": 66.11,
+       "w": 89.74,
+       "h": 12.09,
+       "side": "l",
+       "text": "Write here. No account is needed."
+      },
+      {
+       "n": 2,
+       "x": 54.97,
+       "y": 86.68,
+       "w": 39.9,
+       "h": 5.21,
+       "side": "r",
+       "text": "Leave it here. The words show on the wall right away."
+      }
+     ],
+     "link": "https://mandalacodes.com/wall/UL-102",
+     "parts": [
+      "wall"
+     ],
+     "side": true
+    }
+   ]
   }
  ],
  "parts": [
