@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { CARD_BY_NUMBER } from '../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../data/oracleIndex';
 
 const SECTIONS = [
   {

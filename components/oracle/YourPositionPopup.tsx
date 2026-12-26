@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { POSITIONS_BY_KEY, SEQUENCE_LABEL } from '../../data/profilePositions';
 import { PLACEMENT_DESCRIPTIONS, placementSentence } from '../../data/placementDescriptions';
 import { PLACEMENT_THEMES } from '../../data/placementThemes';
-import { CARD_BY_NUMBER } from '../../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../../data/oracleIndex';
 import type { ProfileKey } from '../../lib/astrology/types';
 import SignInModal from '../account/SignInModal';
 

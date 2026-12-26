@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import type { CastResult } from '../utils/ichingCasting';
-import { CARD_BY_NUMBER } from '../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../data/oracleIndex';
 import { HexagramSVG, hexagramLineBooleans } from './oracle/HexagramGlyph';
 import { astrologyGlyph, hebrewLetterGlyph, tarotNumeral } from '../utils/relationsDiagram';
 import { getSynthesis, type CardSynthesis } from '../data/synthesisData';
@@ -63,6 +63,7 @@ const UniversalLanguageCard: React.FC = () => {
   const [liveInvocationState, setLiveInvocationState] = useState<{ cardNum: number; value: LiveInvocation | null }>({ cardNum, value: null });
   const liveInvocation = liveInvocationState.cardNum === cardNum ? liveInvocationState.value : null;
   const [ichingLines, setIchingLines] = useState<MdIchingLine[]>([]);
+  const [ichingSymbol, setIchingSymbol] = useState('');
   /* The full entrance is opt-in and one-shot. Only the deck index and physical
      QR redirect request it; the marker is consumed below so reload, browser
      Back, shared links, Piece/Atlas returns, and every other route stay quiet. */
@@ -89,7 +90,12 @@ const UniversalLanguageCard: React.FC = () => {
     let cancelled = false;
     getSynthesis(cardNum).then(d => { if (!cancelled) setSynthesis(d); }).catch(() => {});
     getParsedCard(cardNum)
-      .then(p => { if (!cancelled) setIchingLines(p ? (mapIching(p)?.lines ?? []) : []); })
+      .then(p => {
+        if (cancelled) return;
+        const iching = p ? mapIching(p) : undefined;
+        setIchingLines(iching?.lines ?? []);
+        setIchingSymbol(iching?.symbol ?? '');
+      })
       .catch(() => {});
     return () => { cancelled = true; };
   }, [cardNum]);
@@ -160,7 +166,7 @@ const UniversalLanguageCard: React.FC = () => {
     overlays: OVERLAYS,
     // This card's own hexagram-symbol reading, when authored (`### The
     // symbol` under `## ICHING`). Most cards do not have one yet.
-    ichingSymbolParas: (card.iching.symbol ?? '').split('\n\n').map(s => s.trim()).filter(Boolean),
+    ichingSymbolParas: ichingSymbol.split('\n\n').map(s => s.trim()).filter(Boolean),
     text: (() => {
       const P = (s?: string): string[] => (s ?? '').split('\n\n').map(x => x.trim()).filter(Boolean);
       const ulP = (synthesis?.essence ?? '').split('\n\n').map(s => s.trim()).filter(Boolean);
@@ -196,11 +202,10 @@ const UniversalLanguageCard: React.FC = () => {
         ulReadingRest: ulP.slice(1),
         ulReading: ulP,
         invocation: '',
-        ichingCombinationHex: synthesis?.synthesis.iching.trigram_combination ?? card.iching.essence,
-        // The card's written trigram paragraphs; the old keyword list only
-        // stands in while the card text has not loaded.
-        ichingCombinationUpper: synthesis?.synthesis.iching.upper_nature || card.iching.upper_trigram.nature,
-        ichingCombinationLower: synthesis?.synthesis.iching.lower_nature || card.iching.lower_trigram.nature,
+        ichingCombinationHex: synthesis?.synthesis.iching.trigram_combination ?? '',
+        // The card's written trigram paragraphs, empty until its text loads.
+        ichingCombinationUpper: synthesis?.synthesis.iching.upper_nature ?? '',
+        ichingCombinationLower: synthesis?.synthesis.iching.lower_nature ?? '',
         ichingReading: (synthesis?.synthesis.iching.reading ?? '').split('\n\n').map(s => s.trim()).filter(Boolean),
         ichingJudgement: (synthesis?.synthesis.iching.judgement_lines ?? []).join('\n'),
         ichingImage: (synthesis?.synthesis.iching.image_lines ?? []).join('\n'),

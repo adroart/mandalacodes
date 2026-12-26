@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CARD_BY_NUMBER } from '../../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../../data/oracleIndex';
 import { artDesignHref } from '../../lib/atlas/artSite';
 import { ulPieceForCard } from '../../utils/universalLanguage';
 import HexagramGlyph from '../oracle/HexagramGlyph';

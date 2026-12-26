@@ -17,6 +17,10 @@ import React, { useEffect, useState } from 'react';
 
 export interface ArtworkPlateProps {
   src: string | null | undefined;
+  /** Smaller served sizes of the same picture, so a phone does not fetch the
+      desktop one. Goes with `sizes`. */
+  srcSet?: string;
+  sizes?: string;
   alt: string;
   /** Shown when there is no image or it fails to load. Defaults to `alt`; pass
       an empty string where the title already stands beside the picture. */
@@ -32,6 +36,8 @@ export interface ArtworkPlateProps {
 
 const ArtworkPlate: React.FC<ArtworkPlateProps> = ({
   src,
+  srcSet,
+  sizes,
   alt,
   title,
   aspect = 'square',
@@ -52,6 +58,8 @@ const ArtworkPlate: React.FC<ArtworkPlateProps> = ({
   if (showImage) {
     return (
       <img
+        srcSet={srcSet}
+        sizes={sizes}
         src={src as string}
         alt={alt}
         loading={loading}

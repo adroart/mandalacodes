@@ -83,7 +83,7 @@ export function LightCodesPage() {
       </div>
       <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 md:grid-cols-4 lg:grid-cols-6" aria-live="polite">
         {shown.map((card) => <Link key={card.number} to={`/light-codes/${card.number}`} className="group block min-w-0 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bronze-700" aria-label={`View ${lightCodeTitle(card.number)}, ${categoryLabels[card.category]}`}>
-          <div className="aspect-square bg-wood-200"><img src={lightCodeSmallImagePath(card.number)} decoding="async" alt={`Artwork for ${lightCodeTitle(card.number)}`} loading={card.number > 8 ? 'lazy' : 'eager'} className="h-full w-full object-contain" /></div>
+          <div className="aspect-square bg-wood-200"><img width={540} height={540} loading={card.number > 8 ? 'lazy' : 'eager'} src={lightCodeSmallImagePath(card.number)} decoding="async" alt={`Artwork for ${lightCodeTitle(card.number)}`} className="h-full w-full object-contain" /></div>
           <h2 className="mt-2 font-display text-card-title leading-tight text-ink group-hover:text-link">{lightCodeTitle(card.number)}</h2>
           <p className="mt-0.5 font-reading text-caption leading-tight text-ink-soft">{categoryLabels[card.category]}</p>
         </Link>)}

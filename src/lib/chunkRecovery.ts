@@ -37,6 +37,9 @@ async function purge(url: string | null): Promise<void> {
 
 export function installChunkRecovery(): void {
   window.addEventListener('vite:preloadError', (event) => {
+    // Offline, neither a refetch nor a reload can help. Let the error reach
+    // ChunkErrorBoundary, which says a connection is needed and offers Retry.
+    if (!navigator.onLine) return;
     let alreadyTried = false;
     try {
       alreadyTried = sessionStorage.getItem(GUARD_KEY) === '1';

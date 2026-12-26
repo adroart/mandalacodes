@@ -190,6 +190,9 @@ const NavigationCore: React.FC<NavigationCoreProps> = ({ pathname, navigate, Lin
       const roomRight = half - controls.offsetWidth;
       const fits = menuHalf + GUTTER <= Math.min(roomLeft, roomRight);
       setMenuFits(fits);
+      // Tells the static library its stand-in phone arrangement (site-bar.css)
+      // is no longer needed: from here the bar places itself.
+      navRef.current?.setAttribute('data-measured', '');
     };
 
     measure();

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import type { OracleCard } from '../../data/oracleData';
+import type { OracleIndexCard } from '../../data/oracleIndex';
 import { useReflectionRecorder } from '../../hooks/useReflectionRecorder';
 import ReflectionRecorderBar from './ReflectionRecorderBar';
 import BirthTimeModal from './BirthTimeModal';
@@ -20,7 +20,7 @@ import './oracle-bottom-navigation.css';
    ever-present bar. */
 
 interface Props {
-  current: OracleCard;
+  current: OracleIndexCard;
   palette: 'daybook' | 'nightfall';
   /** The physical piece id for this code, if one exists. Links "The Piece". */
   pieceId?: string | null;

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { Artwork } from '../types';
-import { img } from '../utils/media';
+import { img, srcset } from '../utils/media';
 import { artDesignHref } from '../lib/atlas/artSite';
 import { useMetaTags } from '../hooks/useMetaTags';
 import { claimSeoTitle } from '../useSeoMeta';
@@ -36,7 +36,7 @@ export default function ArtworkDesignPage({ art }: { art: Artwork }) {
     <div className="max-w-5xl mx-auto">
       {cameFromSite && <button type="button" className="btn btn-quiet -ml-1 mb-4" onClick={() => navigate(-1)}>← Back</button>}
       <div className="grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-12 md:items-start">
-        <img className="w-full aspect-square object-cover bg-card" src={img(art.coverImage, { w: 1100 })} alt={title} width={1100} height={1100} />
+        <img className="w-full aspect-square object-cover bg-card" src={img(art.coverImage, { w: 1100 })} srcSet={srcset(art.coverImage, [400, 640, 800, 1100])} sizes="(min-width: 768px) 500px, 92vw" alt={title} width={1100} height={1100} />
         <div>
           <p className="font-label text-label uppercase tracking-[var(--tracking-caps)] text-ink-muted">{art.series}{art.cardNumber ? ` · Card ${art.cardNumber}` : ''}</p>
           <h1 className="font-display text-page-title leading-tight mt-2">{title}</h1>

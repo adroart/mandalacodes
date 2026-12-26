@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { FULL_ARCHIVE } from '../data/mockData';
 import { CITIES_BY_ID, formatPlaceLabel } from '../data/cities';
-import { CARD_BY_NUMBER } from '../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../data/oracleIndex';
 import { img } from '../utils/media';
 import { ulCardNumber } from '../utils/universalLanguage';
 import { pieceCode } from '../utils/pieceCode';
@@ -351,6 +351,10 @@ const PhysicalPiecePage: React.FC = () => {
       : art.edition || undefined;
 
   const heroImage = art.coverImage ? img(art.coverImage, { w: 1200, crop: 'fit' }) : null;
+  // The plate shows 248 px wide on a phone and 416 px above it.
+  const heroSrcset = art.coverImage
+    ? [400, 800, 1200].map((w) => `${img(art.coverImage, { w, crop: 'fit' })} ${w}w`).join(', ')
+    : undefined;
 
   const sigil = pieceCode({
     pieceId: piece.pieceId,
@@ -444,6 +448,8 @@ const PhysicalPiecePage: React.FC = () => {
             <div className="bg-atlas-night p-3 sm:p-4 shadow-[0_2px_24px_-8px_rgba(0,0,0,0.55)]">
               <ArtworkPlate
                 src={heroImage}
+                srcSet={heroSrcset}
+                sizes="(min-width: 640px) 416px, 248px"
                 alt={`${cleanTitle}${
                   cardNumber != null ? `, Universal Language ${cardNumber}` : ''
                 }. Made by hand by Adrian Rasmussen.`}

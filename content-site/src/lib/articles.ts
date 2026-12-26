@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content'
+import { img } from '../../../utils/media'
 
 export type Article = CollectionEntry<'articles'>
 
@@ -12,10 +13,15 @@ export async function getPublishedArticles(): Promise<Article[]> {
 // Recreates the design's `renderVals()` logic so the Library landing and the
 // Reading Room share one source of truth for covers, tints, plates and meta.
 
-/** Project-owned Cloudflare media URL at a given size (square by default). */
-export function cloud(id: string, w: number, h?: number): string {
-  return `/media/image/${id.split('/').map(encodeURIComponent).join('/')}?w=${w}&h=${h ?? w}&gravity=center`
+/** Project-owned Cloudflare media URL, a square unless `square` is false. It goes
+ *  through the app's own img(), which rounds to a size the media worker serves:
+ *  a size off its list comes back as the full original, about 590 KB. */
+export function cloud(id: string, w: number, square = true): string {
+  return img(id, { w, h: square ? w : undefined, gravity: 'center' })
 }
+
+const cloudSet = (id: string, widths: number[], square = true): string =>
+  widths.map((w) => `${cloud(id, w, square)} ${w}w`).join(', ')
 
 /** Deck plates used as elegant fallbacks when an article has no cover set. */
 const FALLBACK_COVERS = [
@@ -95,8 +101,11 @@ export interface ArticleView {
   author?: string
   authorUrl?: string
   cover: string // square cover for rows/medallions/related
+  /** The same square at smaller served sizes; absent for a cover of its own. */
+  coverSet?: string
   coverWide: string // landscape cover for spotlight/figure
   heroWide: string // large landscape for hero
+  heroSet?: string
   read: string
   date: string
   dateShort: string
@@ -125,9 +134,11 @@ export function toView(article: Article, index: number): ArticleView {
     coverCredit: d.coverCredit || '',
     author: d.author?.trim() || undefined,
     authorUrl: d.authorUrl || undefined,
-    cover: d.coverImage || cloud(coverId, 460),
-    coverWide: d.coverImage || cloud(coverId, 900, 680),
-    heroWide: d.coverImage || cloud(coverId, 1700, 1050),
+    cover: d.coverImage || cloud(coverId, 560),
+    coverSet: d.coverImage ? undefined : cloudSet(coverId, [280, 400, 560]),
+    coverWide: d.coverImage || cloud(coverId, 900, false),
+    heroWide: d.coverImage || cloud(coverId, 1600, false),
+    heroSet: d.coverImage ? undefined : cloudSet(coverId, [640, 900, 1200, 1600], false),
     read,
     date: DATE_LONG.format(d.pubDate),
     dateShort: DATE_LONG.format(d.pubDate),

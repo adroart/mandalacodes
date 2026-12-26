@@ -89,8 +89,7 @@ const previewPrerenderedCards = (): Plugin => ({
 
 // Offline support for the oracle (reading deck + Hologenetic Profile), scoped
 // by what gets cached rather than by route — see docs/offline-oracle.md.
-// Precache is deliberately narrow (the always-needed shell + the birth-place
-// index); everything else — the 64 cards' text/art, and anything from
+// Precache is deliberately narrow (the always-needed shell); everything else — the 64 cards' text/art, and anything from
 // Atlas/admin/account a visitor happens to open — is cached at runtime the
 // first time it's actually fetched, so a device that never visits those
 // surfaces never downloads their (much larger) chunks.
@@ -100,17 +99,12 @@ const vitePWA = VitePWA({
   injectRegister: 'script-defer',
   workbox: {
     globDirectory: 'dist',
-    // Default limit is 2 MiB; the bundled cities index (for offline
-    // birth-place search) is ~4.1 MB and is exactly the kind of static,
-    // essentially-never-changing file precaching exists for.
-    maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
     globPatterns: [
       '*.html',
       'assets/index-*.{js,css}',
       'assets/*.woff2',
       'favicon.svg',
       'site.webmanifest',
-      'data/cities-index.json',
     ],
     /* No precache answer for navigations. With navigateFallback set, every
        document request was served the precached index.html, online or not, so
@@ -196,6 +190,16 @@ const vitePWA = VitePWA({
             },
           ],
         },
+      },
+      {
+        // The birth-place list (~4 MB, ~650 KB compressed). It was precached,
+        // so every first visit downloaded it alongside the page being opened.
+        // Now it is stored when someone searches for a birth place, or at the
+        // end of the quiet warm pass (lib/oracle/offlineWarm.ts). Its name is
+        // not hashed, so a stored copy is refreshed behind the answer.
+        urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname === '/data/cities-index.json',
+        handler: 'StaleWhileRevalidate',
+        options: { cacheName: 'oracle-places', cacheableResponse: { statuses: [200] } },
       },
       // The artwork is deliberately NOT cached by the worker.
       //

@@ -1,7 +1,7 @@
 /* The kin of a card, in reading order. Shared by the Relations panel and by the
    prerendered card page (scripts/cardPageBody.ts), so both name the same bonds
    in the same words. No React and no styles here: the build runs it in Node. */
-import { CARD_BY_NUMBER } from '../../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../../data/oracleIndex';
 import { channelsForGate } from '../astrology/channels';
 import type { OracleRelations } from './types';
 

@@ -19,7 +19,7 @@ const tabHref = (slug: string) => slug ? `${base}/category/${slug}/` : `${base}/
 <div class="library-experience" data-library>
 {featured && (
   <section class="lp-hero" data-r="hero" data-library-feature>
-    <img class="lp-hero-img" data-r="heroimg" src={featured.heroWide} alt="" fetchpriority="high" width="1600" height="900" />
+    <img class="lp-hero-img" data-r="heroimg" src={featured.heroWide} srcset={featured.heroSet} sizes="(max-width: 720px) 130vw, 100vw" alt="" fetchpriority="high" width="1600" height="900" />
     <div class="lp-hero-scrim-side"></div>
     <div class="lp-hero-scrim-bottom"></div>
     <div class="lp-hero-frame f1"></div>
@@ -85,7 +85,7 @@ const tabHref = (slug: string) => slug ? `${base}/category/${slug}/` : `${base}/
         </a>
 ) : (
         <a class="lp-row" data-field={a.field} href={`${base}/${a.id}/`}>
-          <div class="lp-row-thumb"><img class="lp-row-img" src={a.cover} alt="" width="460" height="460" loading="lazy" decoding="async" /></div>
+          <div class="lp-row-thumb"><img class="lp-row-img" src={a.cover} srcset={a.coverSet} sizes="188px" alt="" width="560" height="560" loading="lazy" decoding="async" /></div>
           <div>
             <div class="lp-row-field" style={`--tint:${a.tint}`}>{a.field} · {a.culture}</div>
             <h2 class="lp-row-title">{a.title}</h2>

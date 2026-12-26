@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { CARD_BY_NUMBER } from '../../../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../../../data/oracleIndex';
 import { UL_CARD_HERO_SIZES, ulAltText, ulCardHeroImageUrl, ulCardHeroSrcset, ulPieceForCard } from '../../../utils/universalLanguage';
 import { hexagramLineBooleans } from '../HexagramGlyph';
 import './card-artwork.css';

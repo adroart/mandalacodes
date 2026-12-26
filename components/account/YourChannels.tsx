@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { definedChannels } from '../../lib/astrology/channels';
 import type { HologeneticProfile } from '../../lib/astrology/types';
-import { CARD_BY_NUMBER } from '../../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../../data/oracleIndex';
 
 interface Props {
   profile: HologeneticProfile;
