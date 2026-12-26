@@ -10,7 +10,7 @@
 
 import React, { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ALL_CARDS } from '../data/oracleData';
+import { INDEX_CARDS as ALL_CARDS } from '../data/oracleIndex';
 import { hexagramLineBooleans, TRIGRAM_LINES } from './oracle/HexagramGlyph';
 
 /* ─── Ring geometry ──────────────────────────────────────────────────────── */

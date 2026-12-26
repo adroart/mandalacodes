@@ -52,6 +52,21 @@ export function deckWarmOrder(startAt?: number): number[] {
   return Array.from({ length: DECK_SIZE }, (_, i) => ((first - 1 + i) % DECK_SIZE) + 1);
 }
 
+/**
+ * The birth-place list, so a chart can be entered offline too. Last in the
+ * pass because it is the largest single file and the least likely to be needed
+ * next. Skipped when the worker already holds it: it is not content-hashed, so
+ * asking again would download it again.
+ */
+export async function warmPlaces(): Promise<void> {
+  try {
+    if (await caches.match('/data/cities-index.json')) return;
+    await fetch('/data/cities-index.json');
+  } catch {
+    // Offline or no cache storage: the search itself says so if it is needed.
+  }
+}
+
 export interface WarmOptions {
   /**
    * The card on screen. Warmed first, and warmed even when the full pass has
@@ -101,6 +116,7 @@ export function warmOracleForOffline(options: WarmOptions = {}): void {
   const step = () => {
     if (i >= order.length || !navigator.onLine) {
       pass.running = false;
+      if (pass.complete.size === DECK_SIZE) void warmPlaces();
       return;
     }
     const current = order[i++];

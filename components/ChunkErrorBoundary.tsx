@@ -10,7 +10,9 @@ const RELOAD_GUARD_KEY = 'mc-chunk-reload-once';
  */
 export function isChunkLoadError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
-  return /dynamically imported module|Failed to fetch|Loading chunk|ChunkLoadError/i.test(message);
+  // "Unable to preload CSS" is Vite's own wording when a chunk's stylesheet
+  // is the part that never arrived.
+  return /dynamically imported module|Unable to preload CSS|Failed to fetch|Loading chunk|ChunkLoadError/i.test(message);
 }
 
 interface State {

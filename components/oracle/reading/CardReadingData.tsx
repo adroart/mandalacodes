@@ -9,7 +9,7 @@
    Nothing here is written by hand. Where a card has no prose authored yet for a
    lens, that slot is left empty rather than filled with sample text. */
 import React, { useEffect, useState } from 'react';
-import { CARD_BY_NUMBER } from '../../../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../../../data/oracleIndex';
 import { getSynthesis, type CardSynthesis } from '../../../data/synthesisData';
 import { ulCardArtFloatsFree, ulPieceForCard } from '../../../utils/universalLanguage';
 import CardReading, { type CardReadingLens } from './CardReading';

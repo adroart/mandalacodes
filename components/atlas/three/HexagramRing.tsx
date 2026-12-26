@@ -13,7 +13,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { CARD_BY_NUMBER } from '../../../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../../../data/oracleIndex';
 import { COLOR_BRONZE, GLOBE_RADIUS, latLngToVec3, useRig } from './rig';
 
 const RING_RADIUS = GLOBE_RADIUS * 1.52;

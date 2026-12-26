@@ -83,7 +83,7 @@ const jsonLd = articleMetadata(article, view.heroWide)
 
       <figure class="lp-figure" data-reveal>
         <div class="frame">
-          <img src={view.heroWide} alt={view.coverAlt} />
+          <img src={view.heroWide} srcset={view.heroSet} sizes="(max-width: 960px) 100vw, 870px" alt={view.coverAlt} />
           <div class="inner"></div>
         </div>
         {(!article.data.coverImage || view.coverCaption || view.coverCredit) && <figcaption class="lp-figcaption">
@@ -117,7 +117,7 @@ const jsonLd = articleMetadata(article, view.heroWide)
         <div class="lp-related" data-r="related">
           {related.map(r => (
             <a class="lp-rel-card" href={`${base}/${r.id}/`}>
-              <div class="frame"><img class="lp-rel-img" src={r.cover} alt="" /></div>
+              <div class="frame"><img class="lp-rel-img" src={r.cover} srcset={r.coverSet} sizes="(max-width: 720px) 90vw, 280px" alt="" loading="lazy" decoding="async" /></div>
               <div class="lp-rel-field" style={`--tint:${r.tint}`}>{r.field}</div>
               <h2 class="lp-rel-title">{r.title}</h2>
               <div class="lp-rel-read">{r.read} read</div>

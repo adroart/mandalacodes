@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import AccountLayout from './AccountLayout';
 import { useCollections, type CollectionItem } from '../../lib/collections/context';
 import { cardNumberFromItem } from '../../lib/collections/items';
-import { CARD_BY_NUMBER } from '../../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../../data/oracleIndex';
 import { Link } from 'react-router-dom';
 import { loadAtlasState, findPlacementForCard, type CardPlacement } from '../../lib/atlas/state';
 import type { PublicAtlasState } from '../../types';

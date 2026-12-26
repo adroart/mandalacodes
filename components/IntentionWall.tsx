@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { apiUrl } from '../lib/apiOrigin';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { FULL_ARCHIVE } from '../data/mockData';
-import { CARD_BY_NUMBER } from '../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../data/oracleIndex';
 import { img } from '../utils/media';
 import { LASTING_LINE } from '../utils/lastingLine';
 import { todaysEnergy } from '../lib/astrology/today';

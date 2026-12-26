@@ -11,7 +11,7 @@ import type {
   ProfileKey,
   ProfileSequence,
 } from '../../lib/astrology/types';
-import { CARD_BY_NUMBER } from '../../data/oracleData';
+import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../../data/oracleIndex';
 
 interface Props {
   profile: HologeneticProfile;
