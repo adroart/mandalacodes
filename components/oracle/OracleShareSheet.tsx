@@ -98,7 +98,9 @@ export const OracleShareSheet: React.FC<{
     } catch {} finally { setStoryLoading(false); }
   };
 
-  const tile = 'flex items-center gap-3 px-4 py-3 bg-page-paper hover:bg-band border border-line/60 hover:border-line-strong transition-colors';
+  // Below 430 px two columns leave too little room for "Instagram" at the full
+  // tracking, and the names ran out of their boxes.
+  const tile = 'flex items-center gap-3 px-4 py-3 max-[430px]:gap-2 max-[430px]:px-3 max-[430px]:[&>span]:tracking-[0.04em] max-[340px]:[&>span]:text-label bg-page-paper hover:bg-band border border-line/60 hover:border-line-strong transition-colors';
   return (
     <div className="eb-reading fixed inset-0 z-[300] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={`Share ${cardName}`} data-palette={isDarkMode ? 'nightfall' : 'daybook'}>
       <button type="button" aria-label="Dismiss" onClick={onClose} className="absolute inset-0 bg-stone-900/55 backdrop-blur-[2px]" style={{ animation: 'ulFadeIn 200ms ease both' }} />

@@ -319,7 +319,7 @@ const PhysicalPiecePage: React.FC = () => {
           This link does not match a piece on the public record.
         </p>
         <div className="flex flex-col items-center gap-4">
-          <Link to="/atlas" className="btn btn-primary">
+          <Link to="/atlas" className="btn btn-primary max-w-full whitespace-normal leading-snug text-balance">
             See the artworks on the Atlas
           </Link>
           <Link to="/atlas/homecoming" className={LINK}>
