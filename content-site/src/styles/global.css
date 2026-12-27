@@ -365,6 +365,10 @@ a, button, [role='button'], .lp-row, .lp-rel-card { -webkit-tap-highlight-color:
   .lp-spot-img { aspect-ratio: 1 / 1; }
   .lp-spot-title { font-size: 32px; }
 
+  /* A long field name takes a second line rather than widening the page. */
+  .lp-read-topbar { padding-left: 24px; padding-right: 24px; }
+  .lp-read-topbar .back { flex: none; }
+  .lp-read-topbar span { white-space: normal; text-align: right; }
   .lp-read-pad { padding-left: 26px; padding-right: 26px; }
   .lp-progress-wrap { display: none; }
   .lp-read-body h2 { font-size: 26px; }
