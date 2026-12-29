@@ -1,3 +1,12 @@
+---
+title: "What Mandala Codes is for, and the outcome being worked on now"
+kg:
+  id: mandala:product
+  type: document
+  status: active
+  audience: public
+---
+
 # Product
 
 ## Product direction
