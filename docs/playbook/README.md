@@ -4,7 +4,7 @@ kg:
   id: mandala:playbook
   type: document
   status: active
-  audience: private
+  audience: public
   relations:
     depends_on: ["mandala:card-links", "art:part:work", "art:part:atlas"]
 ---

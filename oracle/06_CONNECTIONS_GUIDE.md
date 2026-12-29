@@ -1,3 +1,12 @@
+---
+title: "Old guide to connections between cards"
+kg:
+  id: mandala:guide-connections
+  type: document
+  status: archived
+  audience: public
+---
+
 > **Superseded 2026-09-12.** The one writing guideline is [GUIDELINE.md](GUIDELINE.md); where this file disagrees with it, the guideline wins. Kept for history.
 
 # 06 — The Connections Guide (Relations)

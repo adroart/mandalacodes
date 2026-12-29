@@ -1,3 +1,12 @@
+---
+title: "Old master writing guide for the cards"
+kg:
+  id: mandala:guide-master
+  type: document
+  status: archived
+  audience: public
+---
+
 > **Superseded 2026-09-12.** The one writing guideline is [GUIDELINE.md](GUIDELINE.md); where this file disagrees with it, the guideline wins. Kept for history.
 
 # Universal Language Oracle — Master Writing Guide

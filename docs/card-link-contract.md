@@ -4,7 +4,7 @@ kg:
   id: mandala:card-links
   type: document
   status: active
-  audience: private
+  audience: public
   relations:
     depends_on: ["art:part:work"]
 ---

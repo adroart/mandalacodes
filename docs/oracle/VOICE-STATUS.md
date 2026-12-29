@@ -4,7 +4,7 @@ kg:
   id: mandala:voice
   type: document
   status: active
-  audience: private
+  audience: public
   relations:
     depends_on: ["ar-create:words"]
 ---

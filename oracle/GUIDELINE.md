@@ -1,3 +1,30 @@
+---
+title: "The one writing guideline for the 64 cards"
+kg:
+  id: mandala:writing-guideline
+  type: document
+  status: active
+  audience: public
+  relations:
+    supersedes:
+      - mandala:guide-master
+      - mandala:guide-description
+      - mandala:guide-invocation
+      - mandala:guide-iching
+      - mandala:guide-translation
+      - mandala:guide-keywords
+      - mandala:guide-connections
+      - mandala:guide-concept
+      - mandala:guide-write
+      - mandala:guide-method
+      - mandala:guide-deep-pass
+      - mandala:guide-openings
+      - mandala:guide-openings-3
+      - mandala:guide-openings-4
+      - mandala:guide-template
+      - mandala:guide-reading-rewrite
+---
+
 # The Mandala Codes writing guideline
 
 One document for building a card. It replaces the sixteen that came before it

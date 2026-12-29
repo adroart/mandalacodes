@@ -1,3 +1,12 @@
+---
+title: "Old concept for the card writing"
+kg:
+  id: mandala:guide-concept
+  type: document
+  status: archived
+  audience: public
+---
+
 > **Superseded 2026-09-12.** The one writing guideline is [GUIDELINE.md](GUIDELINE.md); where this file disagrees with it, the guideline wins. Kept for history.
 
 # The Universal Language Oracle — The Concept
