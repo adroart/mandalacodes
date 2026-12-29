@@ -1,3 +1,12 @@
+---
+title: "Old instructions for writing a card"
+kg:
+  id: mandala:guide-write
+  type: document
+  status: archived
+  audience: public
+---
+
 > **Superseded 2026-09-12.** The one writing guideline is [GUIDELINE.md](GUIDELINE.md); where this file disagrees with it, the guideline wins. Kept for history.
 
 # WRITE.md — the enforced loader for all oracle card writing

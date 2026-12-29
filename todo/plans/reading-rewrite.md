@@ -1,3 +1,12 @@
+---
+title: "Old plan for rewriting the opening readings"
+kg:
+  id: mandala:guide-reading-rewrite
+  type: document
+  status: archived
+  audience: public
+---
+
 > **Superseded 2026-09-12.** The one writing guideline is [GUIDELINE.md](../../oracle/GUIDELINE.md); where this file disagrees with it, the guideline wins. Kept for history.
 
 # Rewrite the 64 opening readings — synthesis of the whole code, with lift

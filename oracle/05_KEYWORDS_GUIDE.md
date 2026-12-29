@@ -1,3 +1,12 @@
+---
+title: "Old guide to keywords"
+kg:
+  id: mandala:guide-keywords
+  type: document
+  status: archived
+  audience: public
+---
+
 > **Superseded 2026-09-12.** The one writing guideline is [GUIDELINE.md](GUIDELINE.md); where this file disagrees with it, the guideline wins. Kept for history.
 
 # 05 — The Keywords Guide

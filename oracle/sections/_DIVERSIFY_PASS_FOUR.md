@@ -1,3 +1,12 @@
+---
+title: "Old fourth pass on the openings"
+kg:
+  id: mandala:guide-openings-4
+  type: document
+  status: archived
+  audience: public
+---
+
 > **Superseded 2026-09-12.** The one writing guideline is [GUIDELINE.md](../GUIDELINE.md); where this file disagrees with it, the guideline wins. Kept for history.
 
 # Diversify pass four, the closing sentences

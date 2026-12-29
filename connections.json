@@ -1,7 +1,8 @@
 {
   "project": "mandala",
+  "readBoundary": "public",
   "neighbours": ["art", "ar-create"],
-  "pages": ["docs/*.md", "docs/oracle/*.md", "docs/playbook/*.md"],
+  "pages": ["docs/*.md", "docs/oracle/*.md", "docs/playbook/*.md", "oracle/*.md", "oracle/sections/_*.md", "todo/plans/reading-rewrite.md"],
   "series": [
     { "files": ["oracle/cards/*.md"], "kind": "card", "key": "number", "title": "card_name" }
   ]

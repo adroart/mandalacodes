@@ -1,3 +1,12 @@
+---
+title: "Old brief for varying the openings"
+kg:
+  id: mandala:guide-openings
+  type: document
+  status: archived
+  audience: public
+---
+
 > **Superseded 2026-09-12.** The one writing guideline is [GUIDELINE.md](../GUIDELINE.md); where this file disagrees with it, the guideline wins. Kept for history.
 
 # Opening-diversification brief — ICHING, BODY, RELATIONS

@@ -1,3 +1,12 @@
+---
+title: "Old guide to the I Ching section"
+kg:
+  id: mandala:guide-iching
+  type: document
+  status: archived
+  audience: public
+---
+
 > **Superseded 2026-09-12.** The one writing guideline is [GUIDELINE.md](GUIDELINE.md); where this file disagrees with it, the guideline wins. Kept for history.
 
 # 03 — The I-Ching Guide

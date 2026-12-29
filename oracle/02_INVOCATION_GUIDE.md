@@ -1,3 +1,12 @@
+---
+title: "Old guide to invocations"
+kg:
+  id: mandala:guide-invocation
+  type: document
+  status: archived
+  audience: public
+---
+
 > **Superseded 2026-09-12.** The one writing guideline is [GUIDELINE.md](GUIDELINE.md); where this file disagrees with it, the guideline wins. Kept for history.
 
 # 02 — The Invocation Guide
