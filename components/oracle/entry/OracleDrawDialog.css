@@ -77,7 +77,10 @@
 @keyframes oracle-draw-fade-a { from { opacity:0; } to { opacity:1; } }
 @keyframes oracle-draw-fade-b { from { opacity:0; } to { opacity:1; } }
 /* The three coins are one button. It says which throw is next, and rests while they are in the air. */
-.oracle-draw-throw { align-self:center; flex-shrink:0; padding:0 var(--space-5) var(--space-1); border:0; border-radius:var(--radius-control); background:transparent; }
+.oracle-draw-throw { align-self:center; flex-shrink:0; margin-top:var(--space-4); padding:0 var(--space-5) var(--space-1); border:0; border-radius:var(--radius-control); background:transparent; }
+/* Part of the room for the toss sits outside the button, so its focus ring stays clear of the words above. */
+:where(.oracle-draw-throw) .oracle-draw-coin-row { padding-top:var(--space-5); }
+.oracle-draw .oracle-draw-throw:focus-visible { outline-offset:0; }
 .oracle-draw-throw[aria-disabled=true],.oracle-draw-throw[aria-disabled=true] .oracle-draw-coin-row { cursor:default; }
 .oracle-draw .oracle-draw-throw[aria-disabled=true]:active { transform:none; }
 .oracle-draw-throw.is-ready .oracle-draw-coin:is(.is-heads,.is-tails) { animation:oracle-draw-land 340ms cubic-bezier(.16,1,.3,1) both,oracle-draw-idle 3200ms ease-in-out infinite; }
@@ -224,6 +227,8 @@
   .oracle-draw-coins-stage h3 { font-size:28px; }
   .oracle-draw-intro { margin-top:6px; font-size:14px; line-height:1.45; }
   .oracle-draw-coin-row { padding-top:22px; }
+  .oracle-draw-throw { margin-top:var(--space-2); }
+  :where(.oracle-draw-throw) .oracle-draw-coin-row { padding-top:var(--space-3); }
   .oracle-draw-prompt { margin-top:0; }
   .oracle-draw-rule { margin-top:10px; }
   .oracle-draw-coin { width:52px; height:52px; }
