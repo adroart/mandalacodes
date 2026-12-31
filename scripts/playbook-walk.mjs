@@ -78,10 +78,11 @@ await draw.click();
 const dialog = page.getByRole('dialog', { name: 'Draw a card' });
 const coins = dialog.getByRole('button', { name: 'Throw the coins', exact: true });
 await settle(900);
-await shoot('throw', [dialog.getByRole('tablist'), coins]);
+const auto = dialog.getByRole('button', { name: 'Auto throw', exact: true });
+await shoot('throw', [dialog.getByRole('tablist'), coins, auto]);
 
 await page.evaluate((queue) => { const real = Math.random; let i = 0; Math.random = () => (i < queue.length ? queue[i++] : real()); }, THROW);
-await coins.click();
+await auto.click();
 const skip = dialog.getByRole('button', { name: 'Skip to card', exact: true });
 await settle(5200);
 await shoot('watch', [dialog.locator('.oracle-draw-build'), skip]);

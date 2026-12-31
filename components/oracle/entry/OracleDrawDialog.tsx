@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { INDEX_CARDS as ALL_CARDS, INDEX_BY_NUMBER as CARD_BY_NUMBER, type OracleIndexCard as OracleCard } from '../../../data/oracleIndex';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
-import { castFree, castFromValues, type CastResult, type CoinValue } from '../../../utils/ichingCasting';
+import { castFromValues, coinTotal, tossCoins, type CastResult, type CoinValue } from '../../../utils/ichingCasting';
 import { hexagramLineBooleans } from '../HexagramGlyph';
 import { ulCardImageUrl } from '../../../utils/universalLanguage';
 import './OracleDrawDialog.css';
@@ -20,9 +20,17 @@ const plainTrigram = (name: string) => name.replace(/\s*\(.*\)\s*$/, '').trim();
 const LINE_NAME: Record<CoinValue, string> = { 6: 'Yin, changing', 7: 'Yang', 8: 'Yin', 9: 'Yang, changing' };
 const LINE_SENTENCE: Record<CoinValue, string> = { 6: 'a changing yin line', 7: 'a yang line', 8: 'a yin line', 9: 'a changing yang line' };
 const KEY: { value: CoinValue; yang: boolean }[] = [{ value: 6, yang: false }, { value: 7, yang: true }, { value: 8, yang: false }, { value: 9, yang: true }];
-// One throw: coins land, then are counted, then read, then placed. Six throws take about twelve seconds.
-const THROW_MS = 2100;
-const PHASE_AT = [700, 1050, 1400, 1700];
+// One throw: coins land, then are counted, then read, then placed. `end` is when the next throw may
+// begin. Auto throw takes its time, about two seconds a line; a tapped throw settles sooner, so the
+// next tap is never far off, yet a fast double tap always falls inside the throw it started.
+const PACE = {
+  auto: { at: [700, 1050, 1400, 1700], end: 2100, hold: 300 },
+  tap: { at: [700, 850, 1000, 1100], end: 1200, hold: 900 },
+  // Reduced motion: the line is simply there. The pause only keeps one tap from counting twice.
+  still: { at: [] as number[], end: 500, hold: 900 },
+};
+// Auto throw stays put for a moment before Pause and Skip take its place, so a double tap cannot reach them.
+const AUTO_SWAP_MS = 450;
 
 interface Props {
   theme: 'light' | 'dark';
@@ -32,17 +40,7 @@ interface Props {
   onOpen: (number: number, cast?: CastResult) => void;
 }
 
-/** Three coin faces (3 = heads, 2 = tails) that add up to a line's value, in a random order. */
-function facesFor(value: CoinValue): number[] {
-  const faces = [3, 3, 3].map((face, index) => index < value - 6 ? face : 2);
-  for (let i = faces.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [faces[i], faces[j]] = [faces[j], faces[i]];
-  }
-  return faces;
-}
-
-/* Three equal ways to reach a card: the site throws, you throw your own coins
+/* Three equal ways to reach a card: you tap the site's coins, you throw your own
    and say what landed, or you choose the two halves yourself. */
 const METHODS = ['coins', 'hand', 'trigrams'] as const;
 type Method = typeof METHODS[number];
@@ -93,13 +91,8 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
     };
   }, []);
 
-  const throwCoins = () => {
-    if (cast || play.busy) return;
-    onInteraction?.();
-    const result = castFree();
-    if (reducedMotion()) { setCast(result); return; }
-    play.start(result, () => setCast(result));
-  };
+  const throwCoins = () => { if (!cast && play.throwOnce(setCast)) onInteraction?.(); };
+  const autoThrow = () => { if (!cast && play.throwRest(setCast)) onInteraction?.(); };
   const enterThrow = (value: CoinValue) => {
     if (handCast || hand.length >= 6) return;
     onInteraction?.();
@@ -107,7 +100,7 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
     setHand(next);
     if (next.length === 6) window.setTimeout(() => setHandCast(castFromValues(next)), reducedMotion() ? 0 : 650);
   };
-  const skip = () => { const result = play.stop(); if (result) setCast(result); };
+  const skip = () => setCast(play.skip());
 
   const card = mode !== 'trigrams'
     ? shown && CARD_BY_NUMBER.get(shown.primaryNumber)
@@ -120,7 +113,7 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
     else setUpper(trigram);
   }, [step, onInteraction]);
 
-  const status = play.busy ? play.status
+  const status = mode === 'coins' && !cast ? play.status
     : mode === 'hand' && !handCast ? (hand.length ? `Line ${hand.length}: ${hand[hand.length - 1]}, ${LINE_SENTENCE[hand[hand.length - 1]]}. ${hand.length < 6 ? `Throw ${hand.length + 1} of 6.` : ''}` : 'Throw your three coins, then tap each coin to show how it landed.')
     : shown && card ? `Currently at Hexagram ${card.number}, ${card.card_name}.${changed ? ` Moving to Hexagram ${changed.number}, ${changed.card_name}.` : ' Begin with this card as it stands.'}`
     : mode === 'trigrams' && lower ? `Lower trigram: ${lower.name}. ${upper ? `Upper trigram: ${upper.name}. Your hexagram is ready.` : 'Choose the upper trigram.'}` : '';
@@ -134,10 +127,10 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
         {/* A span, not a div: the home page styles every header > div. */}
         <span className="oracle-draw-tabs" role="tablist" aria-label="Drawing method">
           <span className="oracle-draw-tab-marker" aria-hidden="true" data-at={mode} />
-          {METHODS.map((method, index) => <button key={method} id={`draw-tab-${method}`} role="tab" type="button" aria-label={METHOD_LABEL[method]} aria-selected={mode === method} aria-controls="draw-method" tabIndex={mode === method ? 0 : -1} disabled={play.busy && mode !== method} onClick={() => setMode(method)} onKeyDown={event => {
+          {METHODS.map((method, index) => <button key={method} id={`draw-tab-${method}`} role="tab" type="button" aria-label={METHOD_LABEL[method]} aria-selected={mode === method} aria-controls="draw-method" tabIndex={mode === method ? 0 : -1} disabled={play.locked && mode !== method} onClick={() => setMode(method)} onKeyDown={event => {
             if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
               event.preventDefault();
-              if (play.busy) return;
+              if (play.locked) return;
               const next = event.key === 'Home' ? METHODS[0] : event.key === 'End' ? METHODS[METHODS.length - 1] : METHODS[(index + (event.key === 'ArrowRight' ? 1 : METHODS.length - 1)) % METHODS.length];
               setMode(next);
               document.getElementById(`draw-tab-${next}`)?.focus();
@@ -149,7 +142,7 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
       {introduction}
       <p className="oracle-draw-sr" role="status" aria-live="polite" aria-atomic="true">{status}</p>
       <div id="draw-method" role="tabpanel" aria-labelledby={`draw-tab-${mode}`} className="oracle-draw-body">
-        {mode === 'coins' && !cast && <CoinStage play={play} onThrow={throwCoins} onSkip={skip} />}
+        {mode === 'coins' && !cast && <CoinStage play={play} onThrow={throwCoins} onAuto={autoThrow} onSkip={skip} />}
         {mode === 'hand' && !handCast && <HandStage values={hand} onTap={onInteraction} onEnter={enterThrow} onUndo={() => setHand(values => values.slice(0, -1))} />}
         {shown && card && <DrawCastResult card={card} changed={changed || null} cast={shown} onOpen={onOpen} />}
         {mode === 'trigrams' && <TrigramRing lower={lower} upper={upper} step={step} picks={picks} card={card || null} onPick={pick} onEdit={setStep} onOpen={onOpen} />}
@@ -158,21 +151,25 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
   </div></div>, document.body);
 }
 
-/* The cast plays on its own clock so it can pause, skip, and be cleared on close. */
+/* The throws so far, and the one in the air. Each throw is tossed when it is asked for, by a tap or
+   by Auto throw, which carries on from whatever is already there. It runs on its own clock so it can
+   pause, skip, and be cleared on close. */
+interface Throws { coins: number[][]; phase: number; throwing: boolean; auto: boolean; swapped: boolean; leaving: boolean; paused: boolean }
 function usePlayer() {
-  const [state, setState] = useState<{ result: CastResult | null; faces: number[][]; throwNumber: number; phase: number; busy: boolean; leaving: boolean; paused: boolean }>({ result: null, faces: [], throwNumber: 0, phase: 0, busy: false, leaving: false, paused: false });
+  const [state, setState] = useState<Throws>({ coins: [], phase: 0, throwing: false, auto: false, swapped: false, leaving: false, paused: false });
+  // The live copy. Two taps can arrive before React draws the first, so the guards read this one.
+  const now = useRef(state);
+  const set = (change: Partial<Throws>) => { now.current = { ...now.current, ...change }; setState(now.current); };
   const clock = useRef(0);
   const queue = useRef<{ at: number; run: () => void }[]>([]);
   const ticker = useRef<ReturnType<typeof setInterval>>();
-  const paused = useRef(false);
-  const result = useRef<CastResult | null>(null);
   const clear = () => { queue.current = []; clearInterval(ticker.current); ticker.current = undefined; clock.current = 0; };
   useEffect(() => clear, []);
   const later = (ms: number, run: () => void) => {
     queue.current.push({ at: clock.current + ms, run });
     if (ticker.current) return;
     ticker.current = setInterval(() => {
-      if (paused.current) return;
+      if (now.current.paused) return;
       clock.current += 50;
       const due = queue.current.filter(item => item.at <= clock.current);
       queue.current = queue.current.filter(item => item.at > clock.current);
@@ -180,61 +177,102 @@ function usePlayer() {
       if (!queue.current.length) { clearInterval(ticker.current); ticker.current = undefined; }
     }, 50);
   };
-  const start = (cast: CastResult, done: () => void) => {
-    clear();
-    paused.current = false;
-    result.current = cast;
-    setState({ result: cast, faces: cast.lines.map(line => facesFor(line.value)), throwNumber: 0, phase: 0, busy: true, leaving: false, paused: false });
-    for (let n = 1; n <= 6; n++) {
-      const base = (n - 1) * THROW_MS;
-      later(base, () => setState(s => ({ ...s, throwNumber: n, phase: 0 })));
-      PHASE_AT.forEach((at, index) => later(base + at, () => setState(s => ({ ...s, phase: index + 1 }))));
-    }
-    later(6 * THROW_MS + 300, () => setState(s => ({ ...s, leaving: true })));
-    later(6 * THROW_MS + 620, () => { setState(s => ({ ...s, busy: false, leaving: false })); done(); });
+  const read = () => castFromValues(now.current.coins.map(coinTotal));
+  const finish = (hold: number, done: (cast: CastResult) => void) => {
+    later(hold, () => set({ leaving: true }));
+    later(hold + 320, () => { set({ throwing: false, auto: false, leaving: false }); done(read()); });
   };
-  const stop = () => { clear(); paused.current = false; setState(s => ({ ...s, busy: false, leaving: false, paused: false })); return result.current; };
-  const togglePause = () => { paused.current = !paused.current; setState(s => ({ ...s, paused: paused.current })); };
-  const { throwNumber: t, phase, result: r } = state;
-  const line = r && t ? r.lines[t - 1] : null;
-  const status = !line ? 'Throwing the coins.' : phase === 0 ? `Throwing line ${t}.` : phase < 3 ? `Line ${t}: ${state.faces[t - 1].filter(face => face === 3).length} heads.` : `Line ${t}: ${line.value}, ${LINE_SENTENCE[line.value]}.`;
-  return { ...state, start, stop, togglePause, status };
+  const toss = (done: (cast: CastResult) => void) => {
+    const pace = reducedMotion() ? PACE.still : now.current.auto ? PACE.auto : PACE.tap;
+    set({ coins: [...now.current.coins, tossCoins()], phase: pace.at.length ? 0 : 4, throwing: true });
+    pace.at.forEach((at, index) => later(at, () => set({ phase: index + 1 })));
+    later(pace.end, () => {
+      if (now.current.coins.length === 6) finish(pace.hold, done);
+      else if (now.current.auto) toss(done);
+      else set({ throwing: false });
+    });
+  };
+  /** One tap, one line. Says whether the tap counted: it does not while coins are in the air. */
+  const throwOnce = (done: (cast: CastResult) => void) => {
+    const { throwing, auto, coins } = now.current;
+    if (throwing || auto || coins.length >= 6) return false;
+    toss(done);
+    return true;
+  };
+  /** The lines that are left. A throw already in the air lands first and is kept. */
+  const throwRest = (done: (cast: CastResult) => void) => {
+    const { throwing, auto, coins } = now.current;
+    if (auto || coins.length >= 6) return false;
+    if (reducedMotion()) {
+      clear();
+      set({ coins: complete(coins), phase: 4, throwing: true, auto: true });
+      finish(PACE.still.hold, done);
+      return true;
+    }
+    set({ auto: true, swapped: false });
+    later(AUTO_SWAP_MS, () => set({ swapped: true }));
+    if (!throwing) toss(done);
+    return true;
+  };
+  const complete = (coins: number[][]) => [...coins, ...Array.from({ length: 6 - coins.length }, tossCoins)];
+  const skip = () => { clear(); set({ coins: complete(now.current.coins), phase: 4, throwing: false, auto: false, leaving: false, paused: false }); return read(); };
+  const togglePause = () => set({ paused: !now.current.paused });
+  const { coins, phase, throwing } = state;
+  const t = coins.length;
+  const line = t ? coins[t - 1] : null;
+  const ready = !throwing && !state.auto && t < 6;
+  const status = !line ? '' : phase === 0 ? `Throwing line ${t}.` : phase < 3 ? `Line ${t}: ${line.filter(coin => coin === 3).length} heads.`
+    : `Line ${t}: ${coinTotal(line)}, ${LINE_SENTENCE[coinTotal(line)]}.${ready ? ` Throw ${t + 1} of 6.` : ''}`;
+  return { ...state, ready, locked: state.auto || state.leaving, throwOnce, throwRest, skip, togglePause, status };
 }
 type Player = ReturnType<typeof usePlayer>;
 
-function CoinStage({ play, onThrow, onSkip }: { play: Player; onThrow: () => void; onSkip: () => void }) {
-  const { result, faces, throwNumber: t, phase, busy, leaving, paused } = play;
-  const current = result && t ? result.lines[t - 1] : null;
+function CoinStage({ play, onThrow, onAuto, onSkip }: { play: Player; onThrow: () => void; onAuto: () => void; onSkip: () => void }) {
+  const { coins, phase, ready, auto, swapped, leaving, paused } = play;
+  const actions = useRef<HTMLDivElement>(null);
+  const autoHadFocus = useRef(false);
+  const t = coins.length;
+  const current = t ? coins[t - 1] : null;
   const target = current && phase < 4 ? t - 1 : t < 6 ? t : -1;
+  // Auto throw gives way to Pause and Skip. Keyboard focus goes with it instead of falling off the page.
+  const running = auto && swapped && !leaving;
+  useEffect(() => { if (running && autoHadFocus.current) actions.current?.querySelector('button')?.focus(); }, [running]);
+  // Holding Enter or Space is one throw, not a stream of them.
+  const once = (event: React.KeyboardEvent) => { if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault(); };
   return <section className={`oracle-draw-coins-stage ${leaving ? 'is-leaving' : ''} ${paused ? 'is-paused' : ''}`}>
     <h3>Use the oracle</h3>
     <p className="oracle-draw-intro">The I Ching is an oracle, a way of reading a moment. Three coins thrown six times build your card, one line at a time.</p>
-    <div className="oracle-draw-coin-row" aria-hidden="true" onClick={busy ? undefined : onThrow}>
-      {[0, 1, 2].map(k => {
-        const face = current ? faces[t - 1][k] : 0;
-        const landed = !!current && phase >= 1;
-        const look = !current ? 'is-idle' : phase === 0 ? (t % 2 ? 'is-spin-a' : 'is-spin-b') : face === 3 ? 'is-heads' : 'is-tails';
-        return <span key={k} className="oracle-draw-coin-slot">
-          <span className={`oracle-draw-coin ${look}`} style={{ animationDelay: `${k * 90}ms` }}><span><span /></span></span>
-          <span className={`oracle-draw-coin-face ${landed ? (t % 2 ? 'is-in-a' : 'is-in-b') : ''}`} style={{ animationDelay: `${k * 90}ms` }}>{landed ? (face === 3 ? 'Heads, 3' : 'Tails, 2') : ''}</span>
-        </span>;
-      })}
-    </div>
+    {/* The coins are the button: one tap throws all three. */}
+    <button type="button" className={`oracle-draw-throw ${ready ? 'is-ready' : ''}`} aria-label="Throw the coins" aria-describedby="oracle-draw-prompt" aria-disabled={!ready} onClick={onThrow} onKeyDown={once}>
+      <span className="oracle-draw-coin-row" aria-hidden="true">
+        {[0, 1, 2].map(k => {
+          const face = current ? current[k] : 0;
+          const landed = !!current && phase >= 1;
+          const look = !current ? 'is-idle' : phase === 0 ? (t % 2 ? 'is-spin-a' : 'is-spin-b') : face === 3 ? 'is-heads' : 'is-tails';
+          return <span key={k} className="oracle-draw-coin-slot">
+            <span className={`oracle-draw-coin ${look}`} style={{ animationDelay: `${k * 90}ms` }}><span><span /></span></span>
+            <span className={`oracle-draw-coin-face ${landed ? (t % 2 ? 'is-in-a' : 'is-in-b') : ''}`} style={{ animationDelay: `${k * 90}ms` }}>{landed ? (face === 3 ? 'Heads, 3' : 'Tails, 2') : ''}</span>
+          </span>;
+        })}
+      </span>
+      <span id="oracle-draw-prompt" className="oracle-draw-prompt">{ready ? `Tap the coins for throw ${t + 1} of 6` : t === 6 && phase === 4 ? 'Your card is ready' : `Throw ${Math.max(t, 1)} of 6`}</span>
+    </button>
     <p className="oracle-draw-rule">Heads count 3, tails count 2. The total makes each line.</p>
     <div className="oracle-draw-build" aria-label="Your six lines, line 1 at the bottom">
       {[5, 4, 3, 2, 1, 0].map(index => {
-        const line = result?.lines[index];
-        const reached = !!line && (index < t - 1 || (index === t - 1 && phase >= 1));
-        const placed = !!line && (index < t - 1 || (index === t - 1 && phase >= 4));
-        const read = !!line && (index < t - 1 || (index === t - 1 && phase >= 3));
-        const lineFaces = faces[index] ?? [];
+        const lineCoins = coins[index] ?? [];
+        const value = lineCoins.length ? coinTotal(lineCoins) : null;
+        const moving = value === 6 || value === 9;
+        const yang = value === 7 || value === 9;
+        const at = (step: number) => value !== null && (index < t - 1 || phase >= step);
+        const reached = at(1), read = at(3), placed = at(4);
         return <div key={index} className={`oracle-draw-build-row ${index === target ? 'is-target' : ''}`}>
           <span className={`oracle-draw-build-coins ${reached ? 'is-in' : ''}`} aria-label={`Line ${index + 1}`}>
-            {reached && lineFaces.map((face, k) => <span key={k} className={face === 3 ? 'is-heads' : ''} />)}
+            {reached && lineCoins.map((face, k) => <span key={k} className={face === 3 ? 'is-heads' : ''} />)}
           </span>
-          <span className={`oracle-draw-bar ${placed ? 'is-placed' : ''} ${placed && line!.moving ? 'is-moving' : ''} ${placed && !line!.yang ? 'is-yin' : ''}`} aria-hidden="true"><span /><span /></span>
+          <span className={`oracle-draw-bar ${placed ? 'is-placed' : ''} ${placed && moving ? 'is-moving' : ''} ${placed && !yang ? 'is-yin' : ''}`} aria-hidden="true"><span /><span /></span>
           <span className="oracle-draw-build-total">
-            {read && <strong className={line!.moving ? 'is-moving' : ''}>{line!.value}</strong>}
+            {read && <strong className={moving ? 'is-moving' : ''}>{value}</strong>}
           </span>
         </div>;
       })}
@@ -242,7 +280,7 @@ function CoinStage({ play, onThrow, onSkip }: { play: Player; onThrow: () => voi
     <div className="oracle-draw-key" aria-label="What each total makes">
       {KEY.map(({ value, yang }) => {
         const lit = !!current && phase >= 3;
-        const hit = lit && current!.value === value;
+        const hit = lit && coinTotal(current!) === value;
         return <div key={value} className={`${hit ? 'is-hit' : ''} ${lit && !hit ? 'is-dim' : ''} ${value === 6 || value === 9 ? 'is-moving' : ''}`}>
           <strong>{value}</strong>
           <span className={`oracle-draw-bar is-placed ${yang ? '' : 'is-yin'}`} aria-hidden="true"><span /><span /></span>
@@ -250,11 +288,11 @@ function CoinStage({ play, onThrow, onSkip }: { play: Player; onThrow: () => voi
         </div>;
       })}
     </div>
-    <div className="oracle-draw-actions">
-      {busy && !leaving ? <>
+    <div className="oracle-draw-actions" ref={actions}>
+      {running ? <>
         <button type="button" className={`oracle-draw-secondary ${paused ? 'is-on' : ''}`} aria-pressed={paused} onClick={play.togglePause}>{paused ? 'Resume' : 'Pause'}</button>
         <button type="button" className="oracle-draw-secondary is-quiet" onClick={onSkip}>Skip to card</button>
-      </> : <button type="button" className="oracle-draw-primary" disabled={busy} onClick={onThrow}>Throw the coins</button>}
+      </> : <button type="button" className="oracle-draw-secondary" aria-disabled={auto || t === 6} onFocus={() => { autoHadFocus.current = true; }} onBlur={() => { autoHadFocus.current = false; }} onKeyDown={once} onClick={onAuto}>Auto throw</button>}
     </div>
   </section>;
 }

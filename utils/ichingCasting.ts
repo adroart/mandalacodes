@@ -103,32 +103,19 @@ export function bitsForCard(cardNumber: number): boolean[] | null {
   );
 }
 
-/** One toss of three coins. Heads = 3, tails = 2; the sum is 6–9. */
-function tossThreeCoins(): CoinValue {
-  let sum = 0;
-  for (let i = 0; i < 3; i++) sum += Math.random() < 0.5 ? 2 : 3;
-  return sum as CoinValue;
+/** One toss of three coins, as they landed: heads = 3, tails = 2. */
+export function tossCoins(): number[] {
+  return [0, 1, 2].map(() => (Math.random() < 0.5 ? 2 : 3));
+}
+
+/** What a toss of three coins adds up to: 6, 7, 8 or 9. */
+export function coinTotal(coins: number[]): CoinValue {
+  return coins.reduce((sum, coin) => sum + coin, 0) as CoinValue;
 }
 
 /**
- * A free six-line cast with no fixed primary hexagram, used by the deck
- * chooser. Each line is one toss of three coins.
- */
-export function castFree(): CastResult {
-  const lines: CastLine[] = [];
-  for (let i = 0; i < 6; i++) {
-    const value = tossThreeCoins();
-    const yang = value === 7 || value === 9;
-    const moving = value === 6 || value === 9;
-    lines.push({ position: i + 1, value, yang, moving });
-  }
-  const primaryNumber = numberFromBits(lines.map((l) => l.yang)) ?? 1;
-  return finalizeCast(lines, primaryNumber);
-}
-
-/**
- * A cast from coins thrown by hand: the six totals in the order thrown, the
- * first throw being the bottom line.
+ * A cast from six throws, on screen or by hand: the totals in the order
+ * thrown, the first throw being the bottom line.
  */
 export function castFromValues(values: CoinValue[]): CastResult {
   if (values.length !== 6) throw new Error('A cast needs six lines');
@@ -142,7 +129,7 @@ export function castFromValues(values: CoinValue[]): CastResult {
   return finalizeCast(lines, primaryNumber);
 }
 
-/** Shared tail of both cast paths: derive the changed hexagram. */
+/** Derive the changed hexagram from the lines that move. */
 function finalizeCast(lines: CastLine[], primaryNumber: number): CastResult {
   const movingPositions = lines.filter((l) => l.moving).map((l) => l.position);
 

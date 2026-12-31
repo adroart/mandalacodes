@@ -13,7 +13,7 @@ test('bundled deck, drawing, and reading work without external network', async (
   await page.getByRole('button', { name: /draw a card/i }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.getByRole('dialog').getByRole('button', { name: 'Throw the coins', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Auto throw', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible();
   await page.getByRole('button', { name: /^Open card \d+$/ }).first().click();
   await expect(page).toHaveURL(/\/universal-language\/\d+$/);
@@ -219,7 +219,7 @@ test('a draw opens the card directly, and its question, reflection and follow-up
   await page.getByText('Bring a question (optional)',{exact:true}).click();
   await page.getByLabel('Your question',{exact:true}).fill('What deserves my attention today?');
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.getByRole('button',{name:'Throw the coins',exact:true}).click();
+  await page.getByRole('button',{name:'Auto throw',exact:true}).click();
   await page.getByRole('button',{name:/^Open card \d+$/}).first().click();
   await expect(page).toHaveURL(/\/universal-language\/\d+$/);
   await expect(page.getByRole('dialog',{name:'Your drawn card'})).toHaveCount(0);
@@ -283,7 +283,7 @@ test('opens with the original I Ching grid and keeps artwork hidden until select
 
 test('draw uses the shared web coin sequence with pause and skip', async ({page}) => {
   await page.goto('/draw');
-  await page.getByRole('button', {name:'Throw the coins',exact:true}).click();
+  await page.getByRole('button', {name:'Auto throw',exact:true}).click();
   await page.getByRole('button', {name:'Pause',exact:true}).click();
   await expect(page.getByRole('button', {name:'Resume',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.getByRole('button', {name:'Resume',exact:true}).click();
