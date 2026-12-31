@@ -192,7 +192,7 @@ lib/  (59 files, 6,890 lines)
 │   │   ├── gates.ts  → DEG_PER_GATE, DEG_PER_LINE, WHEEL_START_DEG, GATE_SEQUENCE, longitudeToGateLine +2 more
 │   │   ├── places.ts  → Place, searchPlaces, placeToUtc
 │   │   ├── profile.ts  → ProfileInputs, buildHologeneticProfile
-│   │   ├── today.ts  → todaysEnergy, yearsEnergy
+│   │   ├── today.ts  → todaysEnergy, yearsEnergy, ICHING_YEAR_SEQUENCE, ichingYear
 │   │   └── types.ts  → PlanetKey, GateLine, ProfileKey, ProfileSequence, HologeneticProfile +1 more
 │   ├── atlas/  (7 files, 1,047 lines)
 │   │   ├── artSite.ts  → ART_ORIGIN, artDesignHref, artInstanceHref
@@ -473,7 +473,7 @@ lib/astrology/ephemeris.ts → EclipticLongitudes, eclipticLongitudes, sunLongit
 lib/astrology/gates.ts → DEG_PER_GATE, DEG_PER_LINE, WHEEL_START_DEG, GATE_SEQUENCE, longitudeToGateLine, findDesignTime, findSunCrossing
 lib/astrology/places.ts → Place, searchPlaces, placeToUtc
 lib/astrology/profile.ts → ProfileInputs, buildHologeneticProfile
-lib/astrology/today.ts → todaysEnergy, yearsEnergy
+lib/astrology/today.ts → todaysEnergy, yearsEnergy, ICHING_YEAR_SEQUENCE, ichingYear
 lib/astrology/types.ts → PlanetKey, GateLine, ProfileKey, ProfileSequence, HologeneticProfile, DailyEnergy
 lib/atlas/artSite.ts → ART_ORIGIN, artDesignHref, artInstanceHref
 lib/atlas/boundary.ts → AtlasBoundaryCode, ATLAS_BOUNDARY_DESTINATION, ATLAS_BOUNDARY_SENTENCE, ATLAS_BOUNDARY_LINK_LABEL, AtlasBoundary, humanAtlasDestination, atlasBoundaryFrom, readAtlasBoundary, atlasFailureMessage

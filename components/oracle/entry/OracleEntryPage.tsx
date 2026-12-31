@@ -27,7 +27,7 @@ import { signOut } from '../../../lib/account/authClient';
 import { POSITION_KEYS, PROFILE_POSITIONS } from '../../../data/profilePositions';
 import type { ProfileSequence } from '../../../lib/astrology/types';
 import { LAUNCH_FLAGS } from '../../../launchFlags';
-import { todaysEnergy, yearsEnergy } from '../../../lib/astrology/today';
+import { ichingYear, todaysEnergy, yearsEnergy } from '../../../lib/astrology/today';
 import { OracleEntryHost, type EntryCard, type EntryAdapter } from './generated/OracleEntry.host';
 import OracleRailTop from './OracleRailTop';
 import OracleDrawDialog from './OracleDrawDialog';
@@ -187,9 +187,17 @@ const OracleEntryPage: React.FC = () => {
       tintFor: (card: EntryCard) => tintForCard(card.n),
       cardImg: (card: EntryCard, size: number) => ulCardImageUrl(card.n, size),
       // The real Sun-transit engine: gate 1-64 equals the card number. The year
-      // gate is Gate 41 by definition of the Human Design year, not a bug.
+      // shows in both traditions, each named (Adrian, 2026-12-31): the I Ching
+      // sign changes yearly; the Human Design year opens on Gate 41 every time.
       cardForToday: () => byNumber.get(todaysEnergy().gate),
-      cardForYear: () => byNumber.get(yearsEnergy().gate),
+      cardsForYear: () => {
+        const iching = ichingYear();
+        const design = yearsEnergy();
+        return [
+          { system: 'I Ching', year: iching.year, card: byNumber.get(iching.sign)! },
+          { system: 'Human Design', year: design.year, card: byNumber.get(design.gate)! },
+        ];
+      },
     };
   }, [entryCards, byNumber]);
 
@@ -286,13 +294,13 @@ const OracleEntryPage: React.FC = () => {
       out.push(`${deckCell(n)}{--oe-family:var(--seq-${cell.sequence});--oe-role:${cssWord(word)}${cell.prime ? ';--oe-ring-w:1px' : ''}}`);
     }
     const today = todaysEnergy().gate;
-    const year = yearsEnergy().gate;
+    const years = new Set([ichingYear().sign, yearsEnergy().gate]);
     const sky = (n: number, ink: string, label: string, width: string) => {
       const yours = birthCells.has(n);
       return `${deckCell(n)}{--oe-when:${cssWord(label)};--oe-when-ink:var(${ink});--oe-ring:var(${ink});--oe-ring-w:${width}${yours ? '' : `;--ink3:var(${ink})`}}`;
     };
     out.push(sky(today, '--dayInk', 'Today', '2px'));
-    if (year !== today) out.push(sky(year, '--yearInk', 'This year', '1px'));
+    for (const year of years) if (year !== today) out.push(sky(year, '--yearInk', 'This year', '1px'));
     return out.join('\n');
   }, [birthCells]);
 

@@ -1,29 +1,34 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { yearsEnergy } from '../../lib/astrology/today';
+import { ichingYear, yearsEnergy } from '../../lib/astrology/today';
 import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../../data/oracleIndex';
 import { ulCardImageUrl } from '../../utils/universalLanguage';
 import './ul-energy-panel.css';
 
 /**
- * "Year's keynote" — the gate the Sun sits in at the Human Design new year
- * (Jan 22 ~09:30 UTC = Gate 41 transit). Always Gate 41 by definition, but
- * the line shifts year by year, and we render it for parity with the daily
- * panel.
+ * The year's card in one tradition, named on the panel. The I Ching sign
+ * changes every year; the Human Design year opens on Gate 41, line 1, every
+ * time, because it begins when the Sun reaches that gate (around January 22).
  */
-const YearEnergyPanel: React.FC<{ now?: Date }> = ({ now }) => {
-  const { gate, line, year, card, thumb } = useMemo(() => {
-    const energy = yearsEnergy(now);
-    const card = CARD_BY_NUMBER.get(energy.gate) ?? null;
-    const thumb = ulCardImageUrl(energy.gate, 80);
-    return { gate: energy.gate, line: energy.line, year: energy.year, card, thumb };
-  }, [now]);
+const YearEnergyPanel: React.FC<{ system: 'I Ching' | 'Human Design'; now?: Date }> = ({ system, now }) => {
+  const { number, year, card, thumb, place } = useMemo(() => {
+    const sign = ichingYear(now);
+    const design = yearsEnergy(now);
+    const { number, year } = system === 'I Ching'
+      ? { number: sign.sign, year: sign.year }
+      : { number: design.gate, year: design.year };
+    const card = CARD_BY_NUMBER.get(number) ?? null;
+    const place = system === 'I Ching'
+      ? `${number}${card ? `, ${card.iching.hexagram_name}` : ''}`
+      : `Gate ${number}, line ${design.line}`;
+    return { number, year, card, thumb: ulCardImageUrl(number, 80), place };
+  }, [system, now]);
 
   return (
     <Link
-      to={`/universal-language/${gate}`}
+      to={`/universal-language/${number}`}
       className="ul-energy-panel"
-      aria-label={`The year ${year}'s keynote: gate ${gate} line ${line}${card ? `, ${card.card_name}` : ''}`}
+      aria-label={`The year ${year} in ${system}: ${place}${card ? `, ${card.card_name}` : ''}`}
     >
       <div className="ul-energy-panel__label">The Year {year}</div>
       {thumb && (
@@ -38,11 +43,10 @@ const YearEnergyPanel: React.FC<{ now?: Date }> = ({ now }) => {
       )}
       <div className="ul-energy-panel__body">
         <div className="ul-energy-panel__title">
-          {card ? card.card_name : `Gate ${gate}`}
+          {card ? card.card_name : place}
         </div>
         <div className="ul-energy-panel__meta">
-          Gate {gate} · Line {line}
-          {card ? <> · {card.gene_keys.gift}</> : null}
+          {system} · {place}
         </div>
       </div>
     </Link>

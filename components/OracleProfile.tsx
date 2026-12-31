@@ -200,7 +200,8 @@ const OracleProfile: React.FC = () => {
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
           <TodayEnergyPanel />
-          <YearEnergyPanel />
+          <YearEnergyPanel system="I Ching" />
+          <YearEnergyPanel system="Human Design" />
         </div>
       </section>
 
