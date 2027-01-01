@@ -83,3 +83,12 @@ for (const dark of [true, false]) {
     });
   }
 }
+
+test('the words shown while the artwork loads can be read in light mode', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('dark-mode', 'false'));
+  await page.route(/\/media\//, () => { /* never answered: the picture is still on its way */ });
+  await page.goto('/universal-language/2', { waitUntil: 'commit' });
+  await expect(page.locator('.card-artwork__code')).toBeVisible();
+  expect(await shortfalls(page)).toEqual([]);
+});
