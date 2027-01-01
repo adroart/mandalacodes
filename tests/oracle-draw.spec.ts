@@ -161,9 +161,9 @@ test('trigram selection keeps its frame and joins both halves with uniform spaci
   expect(after).toEqual(before);
   expect(middle).toEqual(before);
   expect(glyphAfter).toEqual(glyphBefore);
-  const tabs = await dialog.getByRole('tablist').boundingBox();
+  const close = await dialog.getByRole('button', { name: 'Close draw a card' }).boundingBox();
   const lowerStep = await dialog.getByRole('button', { name: /1.*Bottom half.*Fire/ }).boundingBox();
-  expect(lowerStep!.y).toBeGreaterThanOrEqual(tabs!.y + tabs!.height);
+  expect(lowerStep!.y).toBeGreaterThanOrEqual(close!.y + close!.height);
   const rows = await dialog.locator('.oracle-draw-selection > svg > g').evaluateAll(groups => groups.map(group => (group as SVGGraphicsElement).getBBox().y));
   expect(rows).toEqual([0, 14, 28, 42, 56, 70]);
   await expect(dialog.getByText('Hexagram 30', { exact: true })).toBeVisible();
@@ -200,7 +200,7 @@ test('each displayed hexagram opens its own card from one header', async ({ page
   await page.evaluate(() => { Math.random = () => 0; });
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
   await expect(dialog.locator('header')).toHaveCount(1);
-  await expect(dialog.locator('header').getByRole('tablist')).toBeVisible();
+  await expect(dialog.getByRole('tablist')).toBeVisible();
   await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
   await expect(dialog.getByRole('figure', { name: 'Your throw' }).getByRole('button', { name: 'Open card 2', exact: true })).toBeVisible();
   await expect(dialog.locator('.oracle-draw-footer')).toHaveCount(0);
@@ -247,7 +247,7 @@ test('the dialog never fades with the page behind it, so the site menu cannot sh
 });
 
 // Both pages ask for viewport-fit=cover, so on an iPhone the full-screen dialog runs under
-// the status bar. Until 2026-10-31 nothing stepped it in: the method tabs and the close
+// the status bar. Until 2026-10-31 nothing stepped it in: the method tabs (then at the top) and the close
 // button sat under the clock, half hidden and hard to tap. Chromium can emulate the insets.
 test('on a notched phone the tabs and close button clear the status bar', async ({ page, browserName }) => {
   test.skip(page.viewportSize()!.width > 600 || browserName !== 'chromium', 'Phone safe area, emulated through Chromium');
@@ -255,11 +255,10 @@ test('on a notched phone the tabs and close button clear the status bar', async 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom, left: 0, right: 0 } });
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  for (const control of [dialog.getByRole('tab', { name: 'Throw for me' }), dialog.getByRole('tab', { name: 'Pick trigrams' }), dialog.getByRole('button', { name: 'Close draw a card' })]) {
-    expect((await control.boundingBox())!.y).toBeGreaterThanOrEqual(top);
-  }
-  const body = await dialog.locator('.oracle-draw-body').boundingBox();
-  expect(body!.y + body!.height).toBeLessThanOrEqual(page.viewportSize()!.height - bottom + 1);
+  expect((await dialog.getByRole('button', { name: 'Close draw a card' }).boundingBox())!.y).toBeGreaterThanOrEqual(top);
+  // The ways to draw sit at the foot, so it is the home indicator they must clear.
+  const ways = await dialog.getByRole('tablist').boundingBox();
+  expect(ways!.y + ways!.height).toBeLessThanOrEqual(page.viewportSize()!.height - bottom + 1);
   await page.screenshot({ path: `test-results/oracle-draw-safe-area-${test.info().project.name}.png` });
 });
 
@@ -307,7 +306,7 @@ test('own coins: the three ways sit side by side and keep their own place', asyn
 /* The coins are tapped, one tap for each of the six throws, and Auto throw below finishes the card
    (Adrian, 2026-12-31). It keeps the lines already thrown. */
 const placed = (dialog: Locator) => dialog.locator('.oracle-draw-build .oracle-draw-bar.is-placed');
-const totals = (dialog: Locator) => dialog.locator('.oracle-draw-build-total').allTextContents();
+const totals = (dialog: Locator) => dialog.locator('.oracle-draw-build-row').evaluateAll(rows => rows.map(row => row.getAttribute('data-value') ?? ''));
 
 test('tapping the coins: six taps throw six lines, and a double tap throws one', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -375,4 +374,26 @@ test('the coins, all six lines and Auto throw fit on the screen without scrollin
   await expect(dialog.getByRole('button', { name: 'Auto throw', exact: true })).toBeInViewport({ ratio: 1 });
   const size = await dialog.locator('.oracle-draw-coins-stage').evaluate(el => ({ scroll: el.scrollHeight, client: el.clientHeight }));
   expect(size.scroll).toBeLessThanOrEqual(size.client + 1);
+});
+
+/* Adrian, 2027-01-01: the three coins are thrown, then the line they make is seen, then the hexagram
+   with that line in it, and then again, six times, from one press of Auto throw. */
+test('Auto throw shows the coins, then their line, then the hexagram with it, six times', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => { Math.random = () => 0.9; });
+  const dialog = page.getByRole('dialog', { name: 'Draw a card' });
+  await expect(dialog.getByRole('heading', { name: 'Hold your question' })).toBeVisible();
+  await dialog.evaluate(element => {
+    const seen: string[] = [];
+    (window as any).seen = seen;
+    const look = () => {
+      const faces = [...element.querySelectorAll('.oracle-draw-coin-face')].filter(face => face.textContent).length;
+      const now = element.querySelector('.oracle-draw-made') ? 'line' : faces === 3 ? 'coins' : `hexagram ${element.querySelectorAll('.oracle-draw-build .is-placed').length}`;
+      if (element.querySelector('.oracle-draw-build') && seen[seen.length - 1] !== now) seen.push(now);
+    };
+    new MutationObserver(look).observe(element, { subtree: true, childList: true, characterData: true, attributes: true });
+  });
+  await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible({ timeout: 30_000 });
+  expect(await page.evaluate(() => (window as any).seen)).toEqual(['hexagram 0', ...[1, 2, 3, 4, 5, 6].flatMap(line => ['coins', 'line', `hexagram ${line}`])]);
 });
