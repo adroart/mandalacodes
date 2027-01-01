@@ -123,7 +123,7 @@
     },
     {
      "id": "throw",
-     "v": 2,
+     "v": 3,
      "title": "Choose how to find your card",
      "line": "Two ways use coins, thrown six times. The third uses no coins: you pick the two halves of the card.",
      "screen": "throw.jpg",
@@ -135,16 +135,25 @@
        "w": 76.92,
        "h": 6.16,
        "side": "l",
-       "text": "Throw for me: the site throws. My own coins: you throw three real coins and tap in how they landed. Pick trigrams: choose the bottom half, then the top half."
+       "text": "Throw for me: tap the coins on the screen. My own coins: you throw three real coins and tap in how they landed. Pick trigrams: choose the bottom half, then the top half."
       },
       {
        "n": 2,
+       "x": 13.08,
+       "y": 28.1,
+       "w": 73.85,
+       "h": 17.1,
+       "side": "r",
+       "text": "Tap the coins. One tap throws all three and adds one line. Six taps make the card."
+      },
+      {
+       "n": 3,
        "x": 5.13,
        "y": 88.76,
        "w": 89.74,
        "h": 6.4,
        "side": "l",
-       "text": "Throw the coins. This button belongs to “Throw for me”, the way shown here. The other two ways have their own buttons."
+       "text": "Auto throw does it for you. It keeps any lines you have already thrown and adds the rest."
       }
      ],
      "link": "https://mandalacodes.com/universal-language?draw=1",
@@ -154,7 +163,7 @@
     },
     {
      "id": "watch",
-     "v": 1,
+     "v": 2,
      "title": "Watch your card being built",
      "line": "Each throw adds one line, from the bottom up, until there are six.",
      "screen": "watch.jpg",
@@ -162,7 +171,7 @@
       {
        "n": 1,
        "x": 5.13,
-       "y": 45.39,
+       "y": 48.2,
        "w": 89.74,
        "h": 29.62,
        "side": "l",
@@ -175,7 +184,7 @@
        "w": 43.85,
        "h": 6.4,
        "side": "r",
-       "text": "Skip to card, for anyone in a hurry."
+       "text": "While Auto throw plays: Skip to card, for anyone in a hurry."
       }
      ],
      "link": "https://mandalacodes.com/universal-language?draw=1",
@@ -656,7 +665,7 @@
    "name": "Draw a card",
    "kind": "feature",
    "col": 0,
-   "for": "Throw three coins six times and find your card.",
+   "for": "Tap three coins six times, or let Auto throw do it, and find your card.",
    "people": [
     "newcomer",
     "knower"

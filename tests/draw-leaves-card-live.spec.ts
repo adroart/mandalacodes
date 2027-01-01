@@ -11,7 +11,7 @@ for (const method of ['coins', 'trigrams'] as const) {
     const dialog = page.getByRole('dialog', { name: 'Draw a card' });
     if (method === 'coins') {
       await page.evaluate(() => { Math.random = () => 0.1; });
-      await dialog.getByRole('button', { name: 'Throw the coins', exact: true }).click();
+      await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
       await dialog.getByRole('button', { name: /^Skip/ }).click().catch(() => {});
     } else {
       await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
