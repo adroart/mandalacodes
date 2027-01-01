@@ -437,7 +437,13 @@ test('Auto throw shows the coins, then their line, then the hexagram with it, si
     (window as any).seen = seen;
     const look = () => {
       const faces = [...element.querySelectorAll('.oracle-draw-coin-face')].filter(face => face.textContent).length;
-      const now = element.querySelector('.oracle-draw-made') ? 'line' : faces === 3 ? 'coins' : `hexagram ${element.querySelectorAll('.oracle-draw-build .is-placed').length}`;
+      const words = element.querySelector('.oracle-draw-caption')?.textContent?.trim();
+      // The coins and the words are still there to read while the line appears and goes down.
+      const readable = faces === 3 && words === 'A solid line, changing';
+      const placed = element.querySelectorAll('.oracle-draw-build .is-placed').length;
+      const thrown = Number(element.querySelector('.oracle-draw-say h3')?.textContent?.match(/Line (\d)/)?.[1] ?? 0);
+      const step = element.querySelector('.oracle-draw-made') ? 'line' : placed < thrown && faces === 3 ? 'coins' : `hexagram ${placed}`;
+      const now = (step === 'line' || (thrown && placed === thrown)) && !readable ? `${step}, words gone` : step;
       if (element.querySelector('.oracle-draw-build') && seen[seen.length - 1] !== now) seen.push(now);
     };
     new MutationObserver(look).observe(element, { subtree: true, childList: true, characterData: true, attributes: true });

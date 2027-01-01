@@ -18,16 +18,16 @@ type Trigram = typeof RING[number];
 const plainTrigram = (name: string) => name.replace(/\s*\(.*\)\s*$/, '').trim();
 
 const LINE_SENTENCE: Record<CoinValue, string> = { 6: 'a changing yin line', 7: 'a yang line', 8: 'a yin line', 9: 'a changing yang line' };
-// What a person sees when a throw lands: the coins in words, then the line they make.
-const COINS_SAY = ['Three tails', 'One head, two tails', 'Two heads, one tail', 'Three heads'];
-const LINE_SAY: Record<CoinValue, string> = { 6: 'A broken line, and it moves', 7: 'A solid line', 8: 'A broken line', 9: 'A solid line, and it moves' };
-// One throw, in the order Adrian asked for (2027-01-01): the coins land, the line they make appears
-// where they lay, the line goes down into the hexagram, and the hexagram rests before the next throw.
+// What a person reads under the coins when a throw lands.
+const LINE_SAY: Record<CoinValue, string> = { 6: 'A broken line, changing', 7: 'A solid line, not changing', 8: 'A broken line, not changing', 9: 'A solid line, changing' };
+// One throw, in the order Adrian asked for (2027-01-01): the coins land and words say what they
+// made, the line appears under the words, it goes down into the hexagram, and it rests there. The coins
+// and the words stay until the next throw, so there is time to read them while the line moves.
 // `at` is when each of those four begins; `end` is when the next throw may begin. A tapped throw is a
 // little quicker than Auto throw, yet a fast double tap always falls inside the throw it started.
 const PACE = {
-  auto: { at: [700, 1350, 2050, 2600], end: 3100, hold: 900 },
-  tap: { at: [700, 1150, 1650, 2150], end: 2250, hold: 1100 },
+  auto: { at: [700, 1250, 2050, 2800], end: 4100, hold: 600 },
+  tap: { at: [700, 1150, 1850, 2600], end: 2700, hold: 1900 },
   // Reduced motion: the line is simply there. The pause only keeps one tap from counting twice.
   still: { at: [] as number[], end: 500, hold: 900 },
 };
@@ -233,7 +233,7 @@ function CoinStage({ typed, play, onThrow, onAuto, onSkip }: { typed: boolean; p
   const t = coins.length;
   const current = t ? coins[t - 1] : null;
   const value = current ? coinTotal(current) : null;
-  // The line made where the coins lay, and the place in the hexagram it goes down into.
+  // The line made under the words, and the place in the hexagram it goes down into.
   const made = useRef<HTMLSpanElement>(null);
   const slot = useRef<HTMLDivElement>(null);
   const showLine = !!current && (phase === 2 || phase === 3);
@@ -250,25 +250,26 @@ function CoinStage({ typed, play, onThrow, onAuto, onSkip }: { typed: boolean; p
   const once = (event: React.KeyboardEvent) => { if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault(); };
   return <section className={`oracle-draw-coins-stage oracle-draw-cast ${t ? '' : 'is-quiet'} ${leaving ? 'is-leaving' : ''} ${paused ? 'is-paused' : ''}`}>
     <div className="oracle-draw-say">
-      <h3>{!t ? 'Hold your question' : t === 6 && phase === 4 ? 'Your six lines' : `Line ${t} of 6`}</h3>
-      <p>{!t ? (typed ? 'Keep it in mind.' : 'Nothing to type. Keep it in mind.') : phase === 0 ? '\u00a0' : t === 6 && phase === 4 ? 'Your card is ready' : phase === 1 ? COINS_SAY[coinTotal(current!) - 6] : LINE_SAY[value!]}</p>
+      <h3>{!t ? 'Hold your question' : `Line ${t} of 6`}</h3>
+      <p>{t ? '\u00a0' : typed ? 'Keep it in mind.' : 'Nothing to type. Keep it in mind.'}</p>
     </div>
-    {/* The coins are the button: one tap throws all three. Their line is made in the same place. */}
+    {/* The coins are the button: one tap throws all three. What they made is written under them, and their line
+        appears under the words. Coins and words stay while the line goes down. */}
     <div className="oracle-draw-table">
-      <button type="button" className={`oracle-draw-throw ${ready ? 'is-ready' : ''} ${showLine || t === 6 && phase === 4 ? 'is-away' : ''}`} aria-label="Throw the coins" aria-describedby="oracle-draw-prompt" aria-disabled={!ready} onClick={onThrow} onKeyDown={once}>
+      <button type="button" className={`oracle-draw-throw ${ready ? 'is-ready' : ''}`} aria-label="Throw the coins" aria-describedby="oracle-draw-prompt" aria-disabled={!ready} onClick={onThrow} onKeyDown={once}>
         <span className="oracle-draw-coin-row" aria-hidden="true">
           {[0, 1, 2].map(k => {
             const face = current ? current[k] : 0;
-            // Once their line is in the hexagram the coins are picked up again, blank, for the next throw.
-            const lying = !!current && phase >= 1 && phase < 4;
-            const look = !current || phase === 4 ? 'is-idle' : phase === 0 ? (t % 2 ? 'is-spin-a' : 'is-spin-b') : face === 3 ? 'is-heads' : 'is-tails';
+            const lying = !!current && phase >= 1;
+            const look = !current ? 'is-idle' : phase === 0 ? (t % 2 ? 'is-spin-a' : 'is-spin-b') : face === 3 ? 'is-heads' : 'is-tails';
             return <span key={k} className="oracle-draw-coin-slot">
               <span className={`oracle-draw-coin ${look}`} style={{ animationDelay: `${k * 90}ms` }}><span><span /></span></span>
               <span className={`oracle-draw-coin-face ${lying ? 'is-in-a' : ''}`} style={{ animationDelay: `${k * 90}ms` }}>{lying ? (face === 3 ? 'Heads' : 'Tails') : ''}</span>
             </span>;
           })}
         </span>
-        <span id="oracle-draw-prompt" className="oracle-draw-prompt">{ready ? `Tap the coins for throw ${t + 1} of 6` : `Throw ${Math.max(t, 1)} of 6`}</span>
+        <span id="oracle-draw-prompt" className={t ? 'oracle-draw-sr' : 'oracle-draw-prompt'}>{ready ? `Tap the coins for throw ${t + 1} of 6` : `Throw ${Math.max(t, 1)} of 6`}</span>
+        {t > 0 && <span className={`oracle-draw-prompt oracle-draw-caption ${value === 6 || value === 9 ? 'is-changing' : ''} ${phase ? 'is-said' : ''}`} aria-hidden="true">{phase ? LINE_SAY[value!] : '\u00a0'}</span>}
       </button>
       {showLine && <span ref={made} className={`oracle-draw-made oracle-draw-bar is-placed ${value === 6 || value === 9 ? 'is-moving' : ''} ${value === 6 || value === 8 ? 'is-yin' : ''}`} aria-hidden="true"><span /><span /></span>}
     </div>

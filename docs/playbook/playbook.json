@@ -123,7 +123,7 @@
     },
     {
      "id": "throw",
-     "v": 5,
+     "v": 6,
      "title": "Hold your question, then throw",
      "line": "A quiet screen with three coins. The two other ways to find a card wait at the foot.",
      "screen": "throw.jpg",
@@ -131,9 +131,9 @@
       {
        "n": 1,
        "x": 13.08,
-       "y": 32.32,
+       "y": 30.42,
        "w": 73.85,
-       "h": 17.89,
+       "h": 16,
        "side": "l",
        "text": "Tap the coins or press Throw. Each time, all three land and add one line. Six throws make the card."
       },
@@ -163,15 +163,15 @@
     },
     {
      "id": "watch",
-     "v": 3,
+     "v": 4,
      "title": "Watch your card being built",
-     "line": "The coins land, the line they make appears in their place, and it goes down into the hexagram. Then again, six times.",
+     "line": "The coins land, and words under them say what they made: solid or broken, changing or not changing. The line appears under the words and goes down into the hexagram, while the coins and words stay to be read. Then again, six times.",
      "screen": "watch.jpg",
      "marks": [
       {
        "n": 1,
        "x": 5.13,
-       "y": 35.89,
+       "y": 36.25,
        "w": 89.74,
        "h": 35.55,
        "side": "l",

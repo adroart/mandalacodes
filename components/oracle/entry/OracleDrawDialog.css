@@ -73,24 +73,25 @@
 .oracle-draw-coin-face.is-in-b { animation:oracle-draw-fade-b 380ms ease both; }
 @keyframes oracle-draw-fade-a { from { opacity:0; } to { opacity:1; } }
 @keyframes oracle-draw-fade-b { from { opacity:0; } to { opacity:1; } }
-/* Throwing for you: words, then the coins and the line they make in one place, then the hexagram. */
+/* Throwing for you: the coins, what they made in words, the line under the words, then the hexagram. */
 .oracle-draw-cast { padding-top:var(--space-2); padding-bottom:var(--space-3); }
 .oracle-draw-say { flex-shrink:0; }
 .oracle-draw-say h3 { font-variant-numeric:tabular-nums; }
 .oracle-draw-say p { min-height:1.55em; margin:var(--space-2) auto 0; font-size:var(--text-body); line-height:1.55; color:var(--ink2); }
-.oracle-draw-table { position:relative; display:grid; place-items:center; flex-shrink:0; margin-top:var(--space-4); transition:transform 700ms cubic-bezier(.16,1,.3,1); }
+.oracle-draw-table { position:relative; display:grid; place-items:center; flex-shrink:0; margin-bottom:var(--space-6); transition:transform 700ms cubic-bezier(.16,1,.3,1); }
 /* The three coins are one button. It says which throw is next, and rests while they are in the air. */
 .oracle-draw-throw { padding:0 var(--space-5) var(--space-1); border:0; border-radius:var(--radius-control); background:transparent; }
-.oracle-draw .oracle-draw-throw { transition:opacity 260ms ease; }
-.oracle-draw-throw.is-away { opacity:0; }
-.oracle-draw-throw .oracle-draw-coin-row { padding-top:var(--space-6); }
+.oracle-draw-throw .oracle-draw-coin-row { padding-top:var(--space-4); }
 .oracle-draw .oracle-draw-throw:focus-visible { outline-offset:0; }
 .oracle-draw-throw[aria-disabled=true],.oracle-draw-throw[aria-disabled=true] .oracle-draw-coin-row { cursor:default; }
 .oracle-draw .oracle-draw-throw[aria-disabled=true]:active { transform:none; }
 .oracle-draw-prompt { display:block; margin-top:var(--space-2); font-family:var(--font-reading); font-size:var(--text-base); line-height:var(--text-base--line-height); color:var(--ink2); }
-.oracle-draw-throw:not(.is-ready) .oracle-draw-prompt { opacity:0; }
-/* The line, made where the coins lay. It opens from its middle, then goes down into its place. */
-.oracle-draw-bar.oracle-draw-made { position:absolute; top:50%; left:50%; width:var(--draw-line); height:.9375rem; margin:-7px 0 0 calc(var(--draw-line) / -2); pointer-events:none; transition:transform 520ms cubic-bezier(.65,0,.25,1); }
+.oracle-draw-throw:not(.is-ready) .oracle-draw-prompt:not(.oracle-draw-caption) { opacity:0; }
+.oracle-draw-caption { margin-top:var(--space-3); font-size:var(--text-lg); }
+.oracle-draw-caption.is-said { animation:oracle-draw-fade-a 320ms ease both; }
+.oracle-draw-caption.is-changing { color:var(--codeLabel); }
+/* The line, made under the words. It opens from its middle, then goes down into its place. */
+.oracle-draw-bar.oracle-draw-made { position:absolute; top:calc(100% + var(--space-2)); left:50%; width:var(--draw-line); height:.9375rem; margin-left:calc(var(--draw-line) / -2); pointer-events:none; transition:transform 720ms cubic-bezier(.65,0,.25,1); }
 .oracle-draw-made > span { animation:oracle-draw-grow 480ms cubic-bezier(.16,1,.3,1) both; }
 .oracle-draw-cast { --draw-line:min(176px,52%); }
 .oracle-draw-cast .oracle-draw-bar.is-placed:not(.is-yin) > span { width:50.5%; }
