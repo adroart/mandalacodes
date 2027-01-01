@@ -105,11 +105,12 @@ test('the Oracle reading frame follows Daybook while the artwork mat stays dark'
   await page.goto(`${BASE}/universal-language/14`);
 
   const frame = page.locator('.card-reading');
-  const jumpRail = frame.locator('[data-jumpbar]');
+  const name = frame.locator('.card-fold-host').first();
   const artworkMat = frame.locator('[data-artparallax]').locator('..');
 
   await expect(frame).toHaveCSS('background-color', 'rgb(243, 239, 231)');
-  await expect(jumpRail).toHaveCSS('background-color', 'rgb(234, 228, 215)');
+  await expect(name).toHaveCSS('background-color', 'rgb(243, 239, 231)');
+  await expect(name.locator('.card-fold__name')).toHaveCSS('color', 'rgb(39, 34, 25)');
   await expect(frame.locator('.card-reading__designed-header h1')).toHaveCSS('color', 'rgb(39, 34, 25)');
   await expect(artworkMat).toHaveCSS(
     'background-color',

@@ -77,6 +77,9 @@ for (const dark of [true, false]) {
         for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(60); }
         expect(await shortfalls(page), part).toEqual([]);
       }
+      // Under the mouse too: a pale hover colour once disappeared on light paper.
+      await page.locator('.card-systems a').nth(1).hover();
+      expect(await shortfalls(page), 'hover').toEqual([]);
     });
   }
 }
