@@ -18,11 +18,11 @@
 .oracle-draw-header { display:flex; justify-content:flex-end; padding:var(--space-3) var(--space-3) 0; flex-shrink:0; }
 .oracle-draw-tabs { display:flex; flex-shrink:0; justify-content:center; gap:var(--space-1); padding:0 var(--space-3) var(--space-3); transition:opacity 320ms ease; }
 .oracle-draw-tabs.is-away { opacity:0; visibility:hidden; transition:opacity 320ms ease,visibility 0s 320ms; }
-.oracle-draw-tabs button { min-height:44px; padding:0 var(--space-3); border:0; background:transparent; color:var(--ink2); font-size:var(--text-sm); white-space:nowrap; }
+.oracle-draw-tabs button { min-height:2.75rem; padding:0 var(--space-3); border:0; background:transparent; color:var(--ink2); font-size:var(--text-sm); white-space:nowrap; }
 .oracle-draw-tabs button[aria-selected=true] { color:var(--accent); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.45em; }
-.oracle-draw-close { position:relative; flex-shrink:0; width:44px; height:44px; padding:0; border:0; border-radius:var(--radius-control); background:transparent; color:var(--ink2); }
+.oracle-draw-close { position:relative; flex-shrink:0; width:2.75rem; height:2.75rem; padding:0; border:0; border-radius:var(--radius-control); background:transparent; color:var(--ink2); }
 .oracle-draw-close:hover { background:var(--bg2); color:var(--ink); }
-.oracle-draw-close > span { position:absolute; left:13px; top:21.5px; width:18px; height:1.5px; background:currentColor; transform:rotate(45deg); }
+.oracle-draw-close > span { position:absolute; left:13px; top:21.5px; width:18px; height:.1rem; background:currentColor; transform:rotate(45deg); }
 .oracle-draw-close > span + span { transform:rotate(-45deg); }
 .oracle-draw-body { display:flex; flex-direction:column; flex:1; min-height:0; }
 
@@ -90,11 +90,11 @@
 .oracle-draw-prompt { display:block; margin-top:var(--space-2); font-family:var(--font-reading); font-size:var(--text-base); line-height:var(--text-base--line-height); color:var(--ink2); }
 .oracle-draw-throw:not(.is-ready) .oracle-draw-prompt { opacity:0; }
 /* The line, made where the coins lay. It opens from its middle, then goes down into its place. */
-.oracle-draw-bar.oracle-draw-made { position:absolute; top:50%; left:50%; width:var(--draw-line); height:15px; margin:-7px 0 0 calc(var(--draw-line) / -2); pointer-events:none; transition:transform 520ms cubic-bezier(.65,0,.25,1); }
+.oracle-draw-bar.oracle-draw-made { position:absolute; top:50%; left:50%; width:var(--draw-line); height:.9375rem; margin:-7px 0 0 calc(var(--draw-line) / -2); pointer-events:none; transition:transform 520ms cubic-bezier(.65,0,.25,1); }
 .oracle-draw-made > span { animation:oracle-draw-grow 480ms cubic-bezier(.16,1,.3,1) both; }
 .oracle-draw-cast { --draw-line:min(176px,52%); }
 .oracle-draw-cast .oracle-draw-bar.is-placed:not(.is-yin) > span { width:50.5%; }
-.oracle-draw-cast .oracle-draw-build { width:100%; max-height:300px; transition:opacity 500ms ease; }
+.oracle-draw-cast .oracle-draw-build { width:100%; max-height:18.75rem; transition:opacity 500ms ease; }
 .oracle-draw-cast .oracle-draw-build-row { display:block; }
 .oracle-draw-cast .oracle-draw-build-row .oracle-draw-bar { width:var(--draw-line); margin:0 auto; }
 .oracle-draw-cast .oracle-draw-build .oracle-draw-bar.is-placed > span { animation:none; }
@@ -125,40 +125,6 @@
 .oracle-draw-build-total { display:flex; align-items:center; min-height:20px; }
 .oracle-draw-build-total strong { font-family:var(--font-display); font-size:19px; line-height:1; font-weight:500; color:var(--ink2); font-variant-numeric:tabular-nums; animation:oracle-draw-rise 360ms cubic-bezier(.16,1,.3,1) both; }
 .oracle-draw-build-total strong.is-moving { color:var(--codeLabel); }
-
-.oracle-draw-actions { margin-top:auto; }
-/* Before the first throw there is only the question and the coins. */
-.oracle-draw-cast.is-quiet .oracle-draw-say { padding-top:var(--space-6); }
-.oracle-draw-cast.is-quiet .oracle-draw-table { transform:translateY(min(6rem,11dvh)); }
-.oracle-draw-cast.is-quiet .oracle-draw-build { opacity:0; pointer-events:none; }
-.oracle-draw-rule { margin-top:var(--space-1); }
-.oracle-draw-rule { margin:14px 0 0; font-size:13px; color:var(--ink3); flex-shrink:0; }
-
-/* The hexagram builds upward in the middle: each line's three coins on its left, their total on its right. */
-.oracle-draw-build { display:flex; flex:1; min-height:112px; max-height:250px; flex-direction:column; justify-content:space-evenly; margin:4px 0; }
-.oracle-draw-build-row { display:grid; grid-template-columns:minmax(0,1fr) min(176px,52%) minmax(0,1fr); align-items:center; gap:14px; }
-.oracle-draw-build .oracle-draw-bar { height:15px; color:color-mix(in srgb,var(--line2) 30%,transparent); }
-.oracle-draw-build .is-target .oracle-draw-bar:not(.is-placed) { color:color-mix(in srgb,var(--accent) 32%,transparent); }
-.oracle-draw-build .oracle-draw-bar.is-placed { color:var(--ink2); }
-.oracle-draw-build .oracle-draw-bar.is-placed.is-moving { color:var(--accent); }
-.oracle-draw-build .oracle-draw-bar.is-placed > span { animation:oracle-draw-grow 560ms cubic-bezier(.16,1,.3,1) both; }
-.oracle-draw-build-coins { display:flex; justify-content:flex-end; align-items:center; gap:4px; min-height:20px; }
-.oracle-draw-build-coins.is-in { animation:oracle-draw-rise 360ms cubic-bezier(.16,1,.3,1) both; }
-.oracle-draw-build-coins > span { width:9px; height:9px; box-sizing:border-box; border-radius:50%; border:1.5px solid var(--accent); }
-.oracle-draw-build-coins > span.is-heads { background:var(--accent); }
-.oracle-draw-build-total { display:flex; align-items:center; min-height:20px; }
-.oracle-draw-build-total strong { font-family:var(--font-display); font-size:19px; line-height:1; font-weight:500; color:var(--ink2); font-variant-numeric:tabular-nums; animation:oracle-draw-rise 360ms cubic-bezier(.16,1,.3,1) both; }
-.oracle-draw-build-total strong.is-moving { color:var(--codeLabel); }
-
-/* What each total makes. */
-.oracle-draw-key { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:8px 0 14px; flex-shrink:0; }
-.oracle-draw-key > div { display:flex; flex-direction:column; align-items:center; gap:7px; padding:8px 2px 9px; border:1px solid var(--line); border-radius:3px; transition:opacity 320ms ease,border-color 320ms ease,background-color 320ms ease; }
-.oracle-draw-key strong { font-family:var(--font-display); font-size:22px; line-height:1; font-weight:500; color:var(--ink2); }
-.oracle-draw-key .oracle-draw-bar { width:30px; height:5px; }
-.oracle-draw-key > div > span:last-child { font-size:12px; line-height:1.25; color:var(--ink2); }
-.oracle-draw-key > div.is-moving strong,.oracle-draw-key > div.is-moving > span:last-child,.oracle-draw-key > div.is-moving .oracle-draw-bar { color:var(--accent); }
-.oracle-draw-key > div.is-hit { border-color:var(--accent); background:var(--surface); }
-.oracle-draw-key > div.is-dim { opacity:.32; }
 
 .oracle-draw-actions { display:flex; gap:8px; flex-shrink:0; }
 .oracle-draw-primary,.oracle-draw-secondary { flex:1; height:54px; padding:0 12px; border-radius:3px; font-size:13px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; }
@@ -292,6 +258,9 @@
   .oracle-draw-rule { display:none; }
   .oracle-draw-intro { display:none; }
   .oracle-draw-help { display:none; }
+  .oracle-draw-cast { padding-top:0; padding-bottom:var(--space-1); }
+  .oracle-draw-cast.is-quiet .oracle-draw-say { padding-top:var(--space-2); }
+  .oracle-draw-intention ~ .oracle-draw-body .oracle-draw-build { min-height:5rem; }
 }
 @media (prefers-reduced-motion:reduce) {
   .oracle-draw *,.oracle-draw *::before { animation:none !important; transition:none !important; }

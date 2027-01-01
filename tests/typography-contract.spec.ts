@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from './fixtures';
+import { expect, test, type Locator, type Page, openPart } from './fixtures';
 
 type FontRole = '--font-display' | '--font-reading' | '--font-ui';
 
@@ -60,6 +60,7 @@ test('the oracle reading resolves typography through the shared roles', async ({
   await page.goto('/universal-language/22');
 
   await expect(page.locator('.eb-reading').first()).toBeVisible();
+  await openPart(page, 'ul');
   await waitForFonts(page);
 
   const visibleTitle = page

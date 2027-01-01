@@ -123,37 +123,37 @@
     },
     {
      "id": "throw",
-     "v": 3,
-     "title": "Choose how to find your card",
-     "line": "Two ways use coins, thrown six times. The third uses no coins: you pick the two halves of the card.",
+     "v": 4,
+     "title": "Hold your question, then throw",
+     "line": "A quiet screen with three coins. The two other ways to find a card wait at the foot.",
      "screen": "throw.jpg",
      "marks": [
       {
        "n": 1,
-       "x": 4.1,
-       "y": 1.66,
-       "w": 76.92,
-       "h": 6.16,
-       "side": "l",
-       "text": "Throw for me: tap the coins on the screen. My own coins: you throw three real coins and tap in how they landed. Pick trigrams: choose the bottom half, then the top half."
-      },
-      {
-       "n": 2,
        "x": 13.08,
-       "y": 28.1,
+       "y": 32.32,
        "w": 73.85,
-       "h": 17.1,
-       "side": "r",
+       "h": 17.89,
+       "side": "l",
        "text": "Tap the coins. One tap throws all three and adds one line. Six taps make the card."
       },
       {
-       "n": 3,
+       "n": 2,
        "x": 5.13,
-       "y": 88.76,
+       "y": 85.55,
        "w": 89.74,
        "h": 6.4,
+       "side": "r",
+       "text": "Auto throw does all six by itself. It keeps any lines you have already thrown and adds the rest."
+      },
+      {
+       "n": 3,
+       "x": 0,
+       "y": 93.36,
+       "w": 100,
+       "h": 6.64,
        "side": "l",
-       "text": "Auto throw does it for you. It keeps any lines you have already thrown and adds the rest."
+       "text": "My own coins: throw three real coins and tap in how they landed. Pick trigrams: choose the bottom half, then the top half."
       }
      ],
      "link": "https://mandalacodes.com/universal-language?draw=1",
@@ -163,24 +163,24 @@
     },
     {
      "id": "watch",
-     "v": 2,
+     "v": 3,
      "title": "Watch your card being built",
-     "line": "Each throw adds one line, from the bottom up, until there are six.",
+     "line": "The coins land, the line they make appears in their place, and it goes down into the hexagram. Then again, six times.",
      "screen": "watch.jpg",
      "marks": [
       {
        "n": 1,
        "x": 5.13,
-       "y": 48.2,
+       "y": 35.89,
        "w": 89.74,
-       "h": 29.62,
+       "h": 35.55,
        "side": "l",
-       "text": "The six lines. Heads count 3, tails count 2, and the total makes each line solid or broken."
+       "text": "The hexagram, built from the bottom up. The newest line is on its way to its place."
       },
       {
        "n": 2,
        "x": 51.03,
-       "y": 88.76,
+       "y": 85.55,
        "w": 43.85,
        "h": 6.4,
        "side": "r",
@@ -247,29 +247,69 @@
      ]
     },
     {
-     "id": "read",
-     "v": 2,
-     "title": "Read your card",
-     "line": "First the message in a few sentences, then the full reading, then each tradition in turn.",
-     "screen": "read.jpg",
+     "id": "line",
+     "v": 1,
+     "title": "Read the line that moved",
+     "line": "After a throw with a moving line, that line speaks first, before the card itself.",
+     "screen": "line.jpg",
      "marks": [
       {
        "n": 1,
-       "x": 0,
-       "y": 6.75,
-       "w": 100,
-       "h": 5.69,
+       "x": 7,
+       "y": 35.28,
+       "w": 86,
+       "h": 26.54,
        "side": "l",
-       "text": "Jump to the I Ching, Gene Keys, Human Design or the body."
+       "text": "What this line says, then one short sentence from the I Ching."
       },
       {
        "n": 2,
        "x": 50.26,
-       "y": 25.84,
-       "w": 46.92,
-       "h": 13.41,
+       "y": 69.29,
+       "w": 42.49,
+       "h": 13.55,
        "side": "r",
        "text": "The other card from your throw stays one tap away."
+      },
+      {
+       "n": 3,
+       "x": 27.08,
+       "y": 85.8,
+       "w": 45.84,
+       "h": 5.21,
+       "side": "l",
+       "text": "Read your card: on to the artwork and the message."
+      }
+     ],
+     "link": "https://mandalacodes.com/universal-language/48",
+     "parts": [
+      "card"
+     ]
+    },
+    {
+     "id": "read",
+     "v": 3,
+     "title": "Read your card",
+     "line": "The artwork, a message of a few sentences, and seven names. Each name opens one part, one at a time.",
+     "screen": "read.jpg",
+     "marks": [
+      {
+       "n": 1,
+       "x": 8.21,
+       "y": 50.42,
+       "w": 83.58,
+       "h": 12.51,
+       "side": "l",
+       "text": "The message of the card."
+      },
+      {
+       "n": 2,
+       "x": 7,
+       "y": 67.92,
+       "w": 86,
+       "h": 9.45,
+       "side": "r",
+       "text": "A name opens its part. Below it: I Ching, Gene Keys, Human Design, Body, Relations and The artwork."
       },
       {
        "n": 3,
@@ -290,15 +330,15 @@
     },
     {
      "id": "artwork",
-     "v": 2,
+     "v": 3,
      "title": "Meet the artwork",
-     "line": "At the end of the reading you learn that the card is a real object you can live with.",
+     "line": "The seventh name opens the artwork: the card is a real object you can live with.",
      "screen": "artwork.jpg",
      "marks": [
       {
        "n": 1,
        "x": 6.15,
-       "y": 54.92,
+       "y": 54.95,
        "w": 87.69,
        "h": 8.9,
        "side": "l",
@@ -307,7 +347,7 @@
       {
        "n": 2,
        "x": 6.15,
-       "y": 64.77,
+       "y": 64.79,
        "w": 87.69,
        "h": 8.9,
        "side": "r",
@@ -316,7 +356,7 @@
       {
        "n": 3,
        "x": 6.15,
-       "y": 74.61,
+       "y": 74.64,
        "w": 87.69,
        "h": 15.86,
        "side": "l",
@@ -550,9 +590,9 @@
     },
     {
      "id": "read",
-     "v": 1,
+     "v": 2,
      "title": "Recognise the piece",
-     "line": "The picture matches what they are standing in front of. The reading follows below it.",
+     "line": "The picture matches what they are standing in front of. Its message and seven names to open follow below it.",
      "screen": "scan-read.jpg",
      "marks": [
       {
@@ -665,7 +705,7 @@
    "name": "Draw a card",
    "kind": "feature",
    "col": 0,
-   "for": "Tap three coins six times, or let Auto throw do it, and find your card.",
+   "for": "Three coins, six throws. Each throw makes one line, and six lines find your card. Tap each throw, or let Auto throw do all six.",
    "people": [
     "newcomer",
     "knower"
@@ -681,7 +721,7 @@
    "name": "The card reading",
    "kind": "page",
    "col": 0,
-   "for": "One of the 64 cards: its message, its reading and its view from each tradition.",
+   "for": "One of the 64 cards: its artwork, its message, and seven names that each open one part of the reading.",
    "people": [
     "newcomer",
     "knower",

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, test, type Page, openPart } from './fixtures';
 
 const CARD = '/universal-language/22';
 const BASE = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:2222';
@@ -24,6 +24,7 @@ test('the live invocation follows the reading and renders constrained Markdown s
   }));
   await page.goto(`${BASE}${CARD}`);
   await dismissEntrance(page);
+  await openPart(page, 'ul');
   const reading = page.locator('section[data-chapter="ul"] [data-oracle-reading-prose]');
   const invocation = page.getByRole('article', { name: 'Invocation for Grace' });
   await expect(invocation).toBeVisible();
@@ -51,11 +52,13 @@ test('a previous card invocation never leaks into the next card while it loads',
   await page.route('**/api/oracle/invocations/23/live', async route => { await new Promise(resolve => setTimeout(resolve, 500)); await route.fulfill({ status: 204, body: '' }); });
   await page.goto(`${BASE}${CARD}`);
   await dismissEntrance(page);
+  await openPart(page, 'ul');
   await expect(page.getByText('Only for twenty two.')).toBeVisible();
   await page.evaluate(() => {
     window.history.pushState(window.history.state, '', '/universal-language/23');
     window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
   });
   await expect(page).toHaveURL(/\/universal-language\/23$/);
+  await openPart(page, 'ul');
   await expect(page.getByText('Only for twenty two.')).toHaveCount(0);
 });

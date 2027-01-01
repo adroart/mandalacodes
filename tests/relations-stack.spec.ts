@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, test, type Page, openPart } from './fixtures';
 import { LAUNCH_FLAGS } from '../launchFlags';
 
 /* The Relations panel's stack of kin (components/oracle/RelationsStack.tsx):
@@ -124,7 +124,7 @@ const stack = (page: Page) => page.locator('section[data-chapter="relations"] [d
 
 /** Swipe the reading to the Relations chapter. */
 async function showRelations(page: Page) {
-  await page.getByRole('button', { name: 'Relations', exact: true }).first().click();
+  await openPart(page, 'relations');
   // On a phone the chapters stack and this one is simply attached; on a
   // desktop they are a horizontal scroll-snap inside the right column, so
   // wait for the chapter to settle at its container's left edge.
@@ -282,7 +282,7 @@ test.describe('the Relations orbit, while the stack is off', () => {
   test('the template orbit still renders: six kin nodes and the pair teaching', async ({ page }) => {
     const errors = collectErrors(page);
     await openCard(page);
-    await page.getByRole('button', { name: 'Relations', exact: true }).first().click();
+    await openPart(page, 'relations');
     const panel = page.locator('section[data-chapter="relations"]');
     await expect(panel.locator('[data-relations-stack]')).toHaveCount(0);
     await expect(panel.locator('.ul-kin-wrap')).toBeAttached();

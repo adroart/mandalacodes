@@ -1,0 +1,49 @@
+/* The names that open. They take the reading's own palette (--l-*, --accent). */
+.card-fold-host { position:relative; z-index:3; background:var(--l-bg); }
+.card-fold-host:has([data-open=true]) { position:sticky; top:0; }
+.card-fold { max-width:720px; margin:0 auto; padding:0 clamp(var(--space-5),7vw,2.875rem); font:inherit; }
+.card-fold > button { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); width:100%; min-height:calc(var(--space-7) + var(--space-5)); padding:var(--space-3) 0; border:0; border-top:1px solid var(--l-rule); border-radius:0; background:transparent; color:var(--l-1); text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.card-fold-host:has([data-open=true]) .card-fold > button { border-bottom:1px solid var(--l-rule); }
+.card-fold > button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.card-fold__words { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.card-fold__name { font-family:var(--font-display); font-size:var(--text-2xl); line-height:var(--text-card-title--line-height); font-weight:400; }
+.card-fold__hint { font-family:var(--font-reading); font-size:var(--text-base); line-height:var(--text-base--line-height); color:var(--l-2); overflow-wrap:anywhere; }
+.card-fold > button:hover .card-fold__name { color:var(--accent); }
+.card-fold__mark { position:relative; flex-shrink:0; width:var(--space-4); height:var(--space-4); color:var(--accent); }
+.card-fold__mark::before,.card-fold__mark::after { content:""; position:absolute; top:7px; left:0; width:var(--space-4); height:.1rem; background:currentColor; transition:transform 320ms cubic-bezier(.16,1,.3,1); }
+.card-fold__mark::after { transform:rotate(90deg); }
+[data-open=true] .card-fold__mark::after { transform:none; }
+.card-reading section[data-chapter][data-fold=closed] { display:none !important; }
+/* The seven keynotes open the reading, in the card header's own hand. */
+.card-fold__keynotes span { white-space:nowrap; }
+.card-fold__keynotes { max-width:560px; margin:0 auto; padding:var(--space-5) clamp(var(--space-5),7vw,2.875rem) 0; font-family:var(--font-display); font-size:var(--text-xl); line-height:var(--text-lg--line-height); text-align:center; text-wrap:balance; color:var(--l-2); }
+
+/* The page around them: no second row of names, and the artwork and message on one phone screen. */
+/* The row of six names across the top gives way to the names themselves; its thin reading line stays. */
+.card-reading:has(.card-folds-end) [data-jumpbar] { height:.125rem !important; min-height:0 !important; border:0 !important; background:transparent !important; pointer-events:none; }
+.card-reading:has(.card-folds-end) [data-jumpbar] [data-nav],
+.card-reading--mobile:has(.card-folds-end) [data-pills] { display:none !important; }
+.card-reading--desktop:has(.card-folds-end) [data-scroll] { top:0 !important; }
+.card-reading:has(.card-folds-end) .card-reading__designed-header [data-sec="ul"] > div > :nth-child(n + 2) { display:none !important; }
+.card-reading:has(.card-folds-end) [data-scroll] { overflow-anchor:none; }
+.card-reading:has(.card-folds-end) .card-reading__designed-header { margin-bottom:var(--space-4); }
+/* One ground from the message to the foot, and no room held for chapters that are closed. */
+.card-reading:has(.card-folds-end) .eb-reading:has(.ul-stage),
+.card-reading:has(.card-folds-end) .eb-reading:is(.ul-chart-row,.artwork-path,.card-systems) { background:var(--l-bg) !important; }
+.card-reading:has(.card-folds-end) .eb-reading.artwork-path,
+.card-reading:has(.card-folds-end) .eb-reading:has(.ul-stage) { padding-bottom:0 !important; }
+.card-reading:has(.card-folds-end) .eb-reading:has(.ul-stage),
+.card-reading:has(.card-folds-end) .eb-reading:has(.ul-stage) > div { min-height:0 !important; }
+.card-reading:has(.card-folds-end) .eb-reading.ul-chart-row:not(.is-after) { padding-bottom:var(--space-6) !important; }
+.card-reading:has(.card-folds-end) .eb-reading:has(.ul-stage) > div:empty { margin:0 !important; }
+.card-reading:has(.card-folds-end) .ul-chart-row.is-after { padding:var(--space-6) var(--space-4) !important; }
+.card-folds-end { border-bottom:1px solid var(--l-rule); }
+/* The name just pressed is the heading, so the two parts that repeat it do not say it again. The
+   message sits straight under the card's name, and its label is kept for screen readers. */
+.card-reading:has(.card-folds-end) section[data-chapter="ul"] > div > :is(p:first-child,p:first-child + h2),
+.card-folds-end .artwork-path__eyebrow { display:none; }
+.card-reading:has(.card-folds-end) section[data-chapter] > div { padding-top:var(--space-6) !important; }
+.card-reading:has(.card-folds-end) .ul-intro h2 { position:absolute; width:.0625rem; height:.0625rem; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.card-reading--mobile:has(.card-folds-end) [data-scroll] > div:has([data-artparallax]) { width:min(66%,38svh) !important; margin:0 auto; padding:var(--space-4) 0 0 !important; }
+@media (prefers-reduced-motion:reduce) { .card-fold__mark::before,.card-fold__mark::after { transition:none; } }
+@media print { .card-reading section[data-chapter][data-fold=closed] { display:block !important; } }

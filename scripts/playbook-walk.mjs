@@ -84,8 +84,9 @@ await shoot('throw', [dialog.getByRole('tablist'), coins, auto]);
 await page.evaluate((queue) => { const real = Math.random; let i = 0; Math.random = () => (i < queue.length ? queue[i++] : real()); }, THROW);
 await auto.click();
 const skip = dialog.getByRole('button', { name: 'Skip to card', exact: true });
-await settle(5200);
-await shoot('watch', [dialog.locator('.oracle-draw-build'), skip]);
+// The third line has just been made where the coins lay, on its way to its place.
+await settle(8500);
+await shoot('watch', [dialog.locator('.oracle-draw-made'), dialog.locator('.oracle-draw-build'), skip]);
 
 await skip.click();
 const open = dialog.getByRole('button', { name: 'Open card 48', exact: true });
@@ -102,20 +103,20 @@ await shoot('open', [entrance.getByText(/tap to begin/i)]);
 await entrance.click();
 await settle(3500);
 const throwPath = page.getByRole('navigation', { name: 'Your throw' });
-const artwork = page.locator('#artwork-path-heading');
-// How many phone screens lie between the top of the card and its artwork.
-const screensDown = Math.round((await artwork.boundingBox()).y / 844);
-const nudge = (top) => page.evaluate((by) => [...document.querySelectorAll('*')].filter((el) => el.scrollTop > 0).at(-1)?.scrollBy({ top: by, behavior: 'instant' }), top);
-await put(throwPath, 'start');
-await nudge(-130);
+const part = (id) => page.locator(`[data-fold-row="${id}"] > button`);
+await shoot('line', [page.locator('.line-first__words'), throwPath.getByRole('link', { name: /moving to/i }), page.getByRole('button', { name: 'Read your card' })]);
+
+await page.getByRole('button', { name: 'Read your card' }).click();
 await settle(1500);
 await shoot('read', [
-  throwPath.getByRole('link', { name: /moving to/i }),
-  page.locator('.card-reading [data-pills]:visible').first(),
+  page.locator('.ul-essence'),
+  part('ul'),
   page.locator('a[data-bar-tab="piece"]:visible').first(),
 ]);
-steps.read.screensDown = screensDown;
 
+await part('artwork').click();
+await settle(1500);
+const nudge = (top) => page.locator('.card-reading [data-scroll]').evaluate((el, by) => el.scrollBy({ top: by, behavior: 'instant' }), top);
 await put(page.locator('.artwork-path__steps'), 'end');
 await nudge(80);
 await settle(2000);
@@ -145,9 +146,7 @@ await shoot('scan-open', [scanEntrance.getByText(/tap to begin/i)]);
 await scanEntrance.click();
 await settle(3500);
 const pieceTab = page.locator('a[data-bar-tab="piece"]:visible').first();
-const downToArtwork = Math.round((await page.locator('#artwork-path-heading').boundingBox()).y / 844);
 await shoot('scan-read', [pieceTab]);
-steps['scan-read'].screensDown = downToArtwork;
 
 await pieceTab.click();
 const leaveWords = page.getByRole('link', { name: /Leave your words in this piece/ });

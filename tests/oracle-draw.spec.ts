@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, openPart } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -67,6 +67,13 @@ for (const moving of [false, true]) {
       await expect(entrance).toBeVisible();
       await entrance.click();
       await expect(page.getByRole('button', { name: 'Throw the coins', exact: true })).toHaveCount(0);
+      if (moving) {
+        // The lines that moved are read first, before the card itself (Adrian, 2027-01-01).
+        await expect(page.getByRole('heading', { name: 'All six lines moved' })).toBeInViewport();
+        await expect(page.locator('.line-first__words > div')).toHaveCount(6);
+        await expect(page.locator('.line-first__words > div > p').first()).not.toBeEmpty();
+      } else await expect(page.locator('.line-first')).toHaveCount(0);
+      await openPart(page, 'iching');
       await expect(page.getByText('Your throw', { exact: true })).toBeVisible();
       if (moving) await expect(page.getByText('The lines in motion', { exact: true })).toBeVisible();
       if (moving) {

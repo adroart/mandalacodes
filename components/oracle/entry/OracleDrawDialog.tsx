@@ -129,7 +129,7 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
       {introduction}
       <p className="oracle-draw-sr" role="status" aria-live="polite" aria-atomic="true">{status}</p>
       <div id="draw-method" role="tabpanel" aria-labelledby={`draw-tab-${mode}`} className="oracle-draw-body">
-        {mode === 'coins' && !cast && <CoinStage play={play} onThrow={throwCoins} onAuto={autoThrow} onSkip={skip} />}
+        {mode === 'coins' && !cast && <CoinStage typed={!!introduction} play={play} onThrow={throwCoins} onAuto={autoThrow} onSkip={skip} />}
         {mode === 'hand' && !handCast && <HandStage values={hand} onTap={onInteraction} onEnter={enterThrow} onUndo={() => setHand(values => values.slice(0, -1))} />}
         {shown && card && <DrawCastResult card={card} changed={changed || null} cast={shown} onOpen={onOpen} />}
         {mode === 'trigrams' && <TrigramRing lower={lower} upper={upper} step={step} picks={picks} card={card || null} onPick={pick} onEdit={setStep} onOpen={onOpen} />}
@@ -226,7 +226,7 @@ function usePlayer() {
 }
 type Player = ReturnType<typeof usePlayer>;
 
-function CoinStage({ play, onThrow, onAuto, onSkip }: { play: Player; onThrow: () => void; onAuto: () => void; onSkip: () => void }) {
+function CoinStage({ typed, play, onThrow, onAuto, onSkip }: { typed: boolean; play: Player; onThrow: () => void; onAuto: () => void; onSkip: () => void }) {
   const { coins, phase, ready, auto, swapped, leaving, paused } = play;
   const actions = useRef<HTMLDivElement>(null);
   const autoHadFocus = useRef(false);
@@ -251,7 +251,7 @@ function CoinStage({ play, onThrow, onAuto, onSkip }: { play: Player; onThrow: (
   return <section className={`oracle-draw-coins-stage oracle-draw-cast ${t ? '' : 'is-quiet'} ${leaving ? 'is-leaving' : ''} ${paused ? 'is-paused' : ''}`}>
     <div className="oracle-draw-say">
       <h3>{!t ? 'Hold your question' : t === 6 && phase === 4 ? 'Your six lines' : `Line ${t} of 6`}</h3>
-      <p>{!t ? 'Nothing to type. Keep it in mind.' : phase === 0 ? '\u00a0' : t === 6 && phase === 4 ? 'Your card is ready' : phase === 1 ? COINS_SAY[coinTotal(current!) - 6] : LINE_SAY[value!]}</p>
+      <p>{!t ? (typed ? 'Keep it in mind.' : 'Nothing to type. Keep it in mind.') : phase === 0 ? '\u00a0' : t === 6 && phase === 4 ? 'Your card is ready' : phase === 1 ? COINS_SAY[coinTotal(current!) - 6] : LINE_SAY[value!]}</p>
     </div>
     {/* The coins are the button: one tap throws all three. Their line is made in the same place. */}
     <div className="oracle-draw-table">

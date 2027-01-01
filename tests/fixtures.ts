@@ -19,7 +19,7 @@
  * Specs import `test` and `expect` from here, never from '@playwright/test'
  * directly; that is what makes the rule impossible to forget.
  */
-import { test as base } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 import { stubMeteredMedia } from './shared/media-stub';
 
 export * from '@playwright/test';
@@ -30,3 +30,15 @@ export const test = base.extend({
     await use(context);
   },
 });
+
+/** The card page shows seven names; each opens its own part and closes the one before
+    (Adrian, 2027-01-01). Ids: ul, iching, genekeys, humandesign, body, relations, artwork. */
+export const partName = (page: Page, id: string) => page.locator(`.card-reading [data-fold-row="${id}"] > button`);
+export async function openPart(page: Page, id: string) {
+  const name = partName(page, id);
+  // Arriving on another card closes every part, so a press that lands during the change is made again.
+  await expect(async () => {
+    if (await name.getAttribute('aria-expanded', { timeout: 2_000 }) !== 'true') await name.click({ timeout: 2_000 });
+    await expect(name).toHaveAttribute('aria-expanded', 'true', { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+}
