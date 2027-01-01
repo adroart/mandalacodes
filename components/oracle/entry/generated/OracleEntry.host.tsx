@@ -58,7 +58,8 @@ export interface EntryAdapter {
   tintFor: (card: EntryCard) => [string, string] | readonly [string, string];
   cardImg: (card: EntryCard, size: number) => string;
   cardForToday: () => EntryCard | undefined;
-  cardForYear: () => EntryCard | undefined;
+  /** The year's card in each tradition the site follows, each naming its own. */
+  cardsForYear: () => Array<{ system: string; year: number; card: EntryCard }>;
 }
 
 interface HostProps {
@@ -156,12 +157,12 @@ export class OracleEntryHost extends React.Component<HostProps, any> {
 
     const lines = (c: EntryCard) => (m ? m.hexLines(c.u, c.l) : [true, true, true, false, false, false]);
     const today = m ? m.cardForToday() : null;
-    const year = m ? m.cardForYear() : null;
+    const years = m ? m.cardsForYear() : [];
     const now = new Date();
     const heroLines = today ? lines(today) : [true, true, true, true, true, true];
 
-    // ── The energy band: today + this year shown together, slim ──
-    // Two compact chips, each a hexagram glyph + a tight TODAY/THIS YEAR · №.
+    // ── The energy band: today + the year in each tradition, slim ──
+    // Compact chips, each a hexagram glyph + a tight TODAY / I CHING YEAR · №.
     // Whole chip opens that card's reading. No slab, no serif, no sentence —
     // a ledger line that reads in one glance and barely costs vertical room.
     const energy = [
@@ -175,16 +176,16 @@ export class OracleEntryHost extends React.Component<HostProps, any> {
         aria: 'Open today’s card, ' + today.name,
         onOpen: () => this.openReading(today),
       },
-      year && {
-        key: 'year',
-        eyebrow: 'This year',
-        sub: String(now.getFullYear()),
-        lines: lines(year),
-        cardNum: String(year.n),
-        cardName: year.name,
-        aria: 'Open this year’s card, ' + year.name,
-        onOpen: () => this.openReading(year),
-      },
+      ...years.map(({ system, year, card }) => ({
+        key: 'year-' + system,
+        eyebrow: system + ' year',
+        sub: String(year),
+        lines: lines(card),
+        cardNum: String(card.n),
+        cardName: card.name,
+        aria: 'Open the ' + system + ' card for ' + year + ', ' + card.name,
+        onOpen: () => this.openReading(card),
+      })),
     ].filter(Boolean) as any[];
 
     // ── The three actions, as real buttons (the page's existing actions,

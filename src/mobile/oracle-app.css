@@ -40,12 +40,12 @@ body { overscroll-behavior-y: none; }
 .oracle-app-shell[data-app-page=deck] .oe-root > [data-theme] > header * { animation:none !important; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=railrow] { gap:10px !important; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=actionrow] > button { min-height:48px; padding:12px 20px !important; font-size:14px !important; letter-spacing:.12em !important; border-radius:8px !important; }
-.oracle-app-shell[data-app-page=deck] .oe-root [data-oe=energyband] { flex-direction:row; gap:10px !important; }
-.oracle-app-shell[data-app-page=deck] .oe-root [data-oe=energyband] > button { flex:1 1 0 !important; gap:10px !important; padding:12px 10px !important; border-radius:8px !important; }
+.oracle-app-shell[data-app-page=deck] .oe-root [data-oe=energyband] { gap:8px !important; }
+.oracle-app-shell[data-app-page=deck] .oe-root [data-oe=energyband] > button { gap:12px !important; padding:10px 12px !important; border-radius:8px !important; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=energyband] > button::after { display:none; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=energyband] > button > span:first-child { width:24px !important; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=energyband] > button > span:last-child { min-width:0; }
-.oracle-app-shell[data-app-page=deck] .oe-root [data-oe=energyband] span[style*="15px"] { white-space:normal !important; font-size:17px !important; line-height:1.15 !important; min-height:40px; display:flex; align-items:center; }
+.oracle-app-shell[data-app-page=deck] .oe-root [data-oe=energyband] span[style*="15px"] { white-space:normal !important; font-size:17px !important; line-height:1.15 !important; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=birthbtn] { min-height:48px; padding:12px; border-radius:8px; font-size:13px; letter-spacing:.1em; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=birthsub] { margin-top:7px; font-size:14px; line-height:1.4; }
 .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=ichgrid] { animation:none !important; }
@@ -91,7 +91,6 @@ body { overscroll-behavior-y: none; }
 .oracle-app-shell .oracle-entry-overlay [role=dialog] .text-sm { font-size:16px; }
 @media(max-width:359px) {
   .oracle-app-nav a { padding-inline:8px; font-size:14px; }
-  .oracle-app-shell[data-app-page=deck] .oe-root [data-oe=energyband] > button { flex-direction:column; align-items:flex-start; gap:6px !important; }
 }
 @media(orientation:landscape) and (max-height:500px) {
   .oracle-app-shell[data-app-page=deck] .oe-root > [data-theme] > header { padding-top:16px !important; }

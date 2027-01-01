@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Artwork } from '../../data/mockData';
 import { artDesignHref } from '../../lib/atlas/artSite';
-import { todaysEnergy, yearsEnergy } from '../../lib/astrology/today';
+import { ichingYear, todaysEnergy, yearsEnergy } from '../../lib/astrology/today';
 import { JOURNAL_KEY } from '../../src/mobile/journal/store';
 import { ulCardArtFloatsFree } from '../../utils/universalLanguage';
 import { ARTWORK_PATH_COPY as COPY, artworkFacts } from './artworkPathCopy';
@@ -104,13 +104,15 @@ export function CardMoments({ cardNumber, currentEntryId }: { cardNumber: number
     if (earlier.length) setDrawn(Math.max(...earlier));
   }, [cardNumber, currentEntryId]);
   const today = todaysEnergy().gate === cardNumber;
-  const year = yearsEnergy().gate === cardNumber;
-  if (!today && !year && drawn === null) return null;
+  const signYear = ichingYear().sign === cardNumber;
+  const designYear = yearsEnergy().gate === cardNumber;
+  if (!today && !signYear && !designYear && drawn === null) return null;
   const when = drawn === null ? '' : new Date(drawn).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   return (
     <p className="card-moments">
       {today && <span>Today&rsquo;s card</span>}
-      {year && <span>This year&rsquo;s card</span>}
+      {signYear && <span>This year&rsquo;s I Ching card</span>}
+      {designYear && <span>This year&rsquo;s Human Design card</span>}
       {drawn !== null && (import.meta.env.VITE_ORACLE_APP === 'true'
         ? <Link to="/journal">You drew this on {when}</Link>
         : <span>You drew this on {when}</span>)}

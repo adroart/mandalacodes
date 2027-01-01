@@ -100,7 +100,7 @@
    "steps": [
     {
      "id": "arrive",
-     "v": 1,
+     "v": 2,
      "title": "Arrive",
      "line": "The first page greets you with three short verses, and one gold button.",
      "screen": "arrive.jpg",
@@ -646,7 +646,7 @@
    "name": "The deck",
    "kind": "page",
    "col": 0,
-   "for": "The first page: the verses, the 64 signs, today’s card and this year’s card.",
+   "for": "The first page: the verses, the 64 signs, today’s card, and the year’s card in the I Ching and in Human Design.",
    "people": [
     "newcomer",
     "knower"
