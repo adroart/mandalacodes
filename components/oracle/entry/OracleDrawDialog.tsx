@@ -46,7 +46,7 @@ interface Props {
    and say what landed, or you choose the two halves yourself. */
 const METHODS = ['coins', 'hand', 'trigrams'] as const;
 type Method = typeof METHODS[number];
-const METHOD_LABEL: Record<Method, string> = { coins: 'Throw for me', hand: 'My own coins', trigrams: 'Pick trigrams' };
+const METHOD_LABEL: Record<Method, string> = { coins: 'Throw here', hand: 'My own coins', trigrams: 'Pick trigrams' };
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -285,7 +285,11 @@ function CoinStage({ typed, play, onThrow, onAuto, onSkip }: { typed: boolean; p
       {running ? <>
         <button type="button" className={`oracle-draw-secondary ${paused ? 'is-on' : ''}`} aria-pressed={paused} onClick={play.togglePause}>{paused ? 'Resume' : 'Pause'}</button>
         <button type="button" className="oracle-draw-secondary is-quiet" onClick={onSkip}>Skip to card</button>
-      </> : <button type="button" className="oracle-draw-primary" aria-disabled={auto || t === 6} onFocus={() => { autoHadFocus.current = true; }} onBlur={() => { autoHadFocus.current = false; }} onKeyDown={once} onClick={onAuto}>Auto throw</button>}
+      </> : <>
+        {/* Throwing it yourself is the way in (Adrian, 2027-01-01). Auto throw is there to pick. */}
+        <button type="button" className="oracle-draw-primary is-throw" aria-disabled={!ready} onKeyDown={once} onClick={onThrow}>Throw</button>
+        <button type="button" className="oracle-draw-secondary is-quiet" aria-disabled={auto || t === 6} onFocus={() => { autoHadFocus.current = true; }} onBlur={() => { autoHadFocus.current = false; }} onKeyDown={once} onClick={onAuto}>Auto throw</button>
+      </>}
     </div>
   </section>;
 }

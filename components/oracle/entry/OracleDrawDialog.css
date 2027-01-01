@@ -132,6 +132,8 @@
 .oracle-draw-primary:not(:disabled):hover { background:var(--accentDeep); border-color:var(--accentDeep); }
 .oracle-draw-secondary { border:1px solid var(--accent); background:transparent; color:var(--accent) !important; }
 .oracle-draw-primary[aria-disabled=true],.oracle-draw-secondary[aria-disabled=true] { opacity:.38; cursor:default; }
+/* It rests while the coins are in the air, without blinking at every throw. */
+.oracle-draw-primary.is-throw[aria-disabled=true] { opacity:1; }
 .oracle-draw-secondary.is-on { background:var(--accent); color:var(--onAccent) !important; }
 .oracle-draw-secondary.is-quiet { border-color:var(--line2); color:var(--ink2) !important; }
 

@@ -49,8 +49,8 @@ for (const moving of [false, true]) {
   test(`coin cast ${moving ? 'keeps changing lines when opened' : 'explains a cast with no changing lines'}`, async ({ page }) => {
     await page.evaluate((moves) => { let toss = 0; Math.random = () => moves ? 0 : (++toss % 3 === 0 ? 0.9 : 0.1); }, moving);
     const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-    await expect(dialog.getByRole('tab').first()).toHaveText('Throw for me');
-    await expect(dialog.getByRole('tab', { name: 'Throw for me' })).toHaveAttribute('aria-selected', 'true');
+    await expect(dialog.getByRole('tab').first()).toHaveText('Throw here');
+    await expect(dialog.getByRole('tab', { name: 'Throw here' })).toHaveAttribute('aria-selected', 'true');
     await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
     await expect(dialog.getByRole('figure', { name: 'Your throw' }).getByRole('button', { name: `Open card ${moving ? 2 : 1}`, exact: true })).toBeVisible();
     await expect(dialog.getByRole('figure', { name: 'Changes to' })).toHaveCount(moving ? 1 : 0);
@@ -98,7 +98,7 @@ test('Auto throw plays once and is replaced by the result', async ({ page }) => 
   await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible();
   await expect(coins).toHaveCount(0);
   await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
-  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
+  await dialog.getByRole('tab', { name: 'Throw here' }).click();
   await expect(coins).toHaveCount(0);
 });
 
@@ -225,14 +225,14 @@ test('dialog keeps the same size across both methods and the cast result', async
   await dialog.getByRole('button', { name: 'Fire', exact: true }).click();
   await dialog.getByRole('button', { name: 'Fire', exact: true }).click();
   expect(await dialog.boundingBox()).toEqual(original);
-  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
+  await dialog.getByRole('tab', { name: 'Throw here' }).click();
   expect(await dialog.boundingBox()).toEqual(original);
   await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
   await expect(dialog.getByRole('figure', { name: 'Your throw' })).toBeVisible();
   expect(await dialog.boundingBox()).toEqual(original);
   await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
   expect(await dialog.boundingBox()).toEqual(original);
-  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
+  await dialog.getByRole('tab', { name: 'Throw here' }).click();
   expect(await dialog.boundingBox()).toEqual(original);
   await page.screenshot({ path: `test-results/oracle-draw-steady-${test.info().project.name}.png` });
 });
@@ -303,10 +303,10 @@ test('own coins: six throws build the card from the bottom and open it with its 
 
 test('own coins: the three ways sit side by side and keep their own place', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  await expect(dialog.getByRole('tab')).toHaveText(['Throw for me', 'My own coins', 'Pick trigrams']);
+  await expect(dialog.getByRole('tab')).toHaveText(['Throw here', 'My own coins', 'Pick trigrams']);
   await dialog.getByRole('tab', { name: 'My own coins' }).click();
   await dialog.getByRole('button', { name: /^Coin 1:/ }).click();
-  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
+  await dialog.getByRole('tab', { name: 'Throw here' }).click();
   await expect(dialog.getByRole('button', { name: 'Throw the coins' })).toBeVisible();
 });
 
@@ -335,6 +335,22 @@ test('tapping the coins: six taps throw six lines, and a double tap throws one',
   await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible();
 });
 
+test('throwing it yourself is the main button, Auto throw is the quieter one beside it, and each press is one line', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const dialog = page.getByRole('dialog', { name: 'Draw a card' });
+  const own = dialog.getByRole('button', { name: 'Throw', exact: true });
+  await expect(own).toHaveClass(/oracle-draw-primary/);
+  await expect(dialog.getByRole('button', { name: 'Auto throw', exact: true })).toHaveClass(/oracle-draw-secondary/);
+  await expect(own).toBeInViewport({ ratio: 1 });
+  await own.dblclick();
+  await expect(dialog.locator('.oracle-draw-build-row .is-placed')).toHaveCount(1);
+  await expect(own).toHaveAttribute('aria-disabled', 'false');
+  await page.waitForTimeout(400);
+  await expect(dialog.locator('.oracle-draw-build-row .is-placed')).toHaveCount(1);
+  await own.click();
+  await expect(dialog.locator('.oracle-draw-build-row .is-placed')).toHaveCount(2);
+});
+
 test('tapping the coins: Auto throw keeps the lines already thrown and adds the rest', async ({ page }) => {
   // Two taps of three heads (9, 9), then Auto throw lands three tails each time (6, 6, 6, 6).
   await page.evaluate(() => { Math.random = () => 0.9; });
@@ -346,7 +362,7 @@ test('tapping the coins: Auto throw keeps the lines already thrown and adds the 
   await expect(coins).toHaveAccessibleDescription('Tap the coins for throw 3 of 6');
   // The tabs keep their own place, so looking at another way loses nothing.
   await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
-  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
+  await dialog.getByRole('tab', { name: 'Throw here' }).click();
   expect(await totals(dialog)).toEqual(['', '', '', '', '9', '9']);
   await page.evaluate(() => { Math.random = () => 0.1; });
   await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
