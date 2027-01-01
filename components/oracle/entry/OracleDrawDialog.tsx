@@ -286,9 +286,10 @@ function CoinStage({ typed, play, onThrow, onAuto, onSkip }: { typed: boolean; p
         <button type="button" className={`oracle-draw-secondary ${paused ? 'is-on' : ''}`} aria-pressed={paused} onClick={play.togglePause}>{paused ? 'Resume' : 'Pause'}</button>
         <button type="button" className="oracle-draw-secondary is-quiet" onClick={onSkip}>Skip to card</button>
       </> : <>
-        {/* Throwing it yourself is the way in (Adrian, 2027-01-01). Auto throw is there to pick. */}
+        {/* Throwing it yourself is the way in (Adrian, 2027-01-01). Auto throw is there to pick,
+            and once a line is made it finishes the ones that are left. */}
         <button type="button" className="oracle-draw-primary is-throw" aria-disabled={!ready} onKeyDown={once} onClick={onThrow}>Throw</button>
-        <button type="button" className="oracle-draw-secondary is-quiet" aria-disabled={auto || t === 6} onFocus={() => { autoHadFocus.current = true; }} onBlur={() => { autoHadFocus.current = false; }} onKeyDown={once} onClick={onAuto}>Auto throw</button>
+        <button type="button" className="oracle-draw-secondary is-quiet" aria-disabled={auto || t === 6} onFocus={() => { autoHadFocus.current = true; }} onBlur={() => { autoHadFocus.current = false; }} onKeyDown={once} onClick={onAuto}>{t ? 'Auto finish' : 'Auto throw'}</button>
       </>}
     </div>
   </section>;

@@ -351,6 +351,32 @@ test('throwing it yourself is the main button, Auto throw is the quieter one bes
   await expect(dialog.locator('.oracle-draw-build-row .is-placed')).toHaveCount(2);
 });
 
+test('throw a few, then Auto finish: the thrown lines stay and each line left opens in turn, even from mid-air', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => { Math.random = () => 0.9; });
+  const dialog = page.getByRole('dialog', { name: 'Draw a card' });
+  const own = dialog.getByRole('button', { name: 'Throw', exact: true });
+  await own.click();
+  await expect(own).toHaveAttribute('aria-disabled', 'false');
+  // The second throw is still in the air when Auto finish is pressed. It lands and is kept.
+  await own.click();
+  await page.evaluate(() => {
+    Math.random = () => 0.1;
+    const seen: string[] = []; (window as unknown as { seen: string[] }).seen = seen;
+    const look = () => {
+      const made = document.querySelector('.oracle-draw-made');
+      const step = `${document.querySelectorAll('.oracle-draw-build .is-placed').length}${made ? ' opening' : ''}`;
+      if (document.querySelector('.oracle-draw-build') && seen[seen.length - 1] !== step) seen.push(step);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await dialog.getByRole('button', { name: 'Auto finish', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Open card 19', exact: true })).toBeVisible({ timeout: 25_000 });
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(
+    ['1', ...[1, 2, 3, 4, 5].flatMap(held => [`${held} opening`, `${held + 1}`])]);
+});
+
 test('tapping the coins: Auto throw keeps the lines already thrown and adds the rest', async ({ page }) => {
   // Two taps of three heads (9, 9), then Auto throw lands three tails each time (6, 6, 6, 6).
   await page.evaluate(() => { Math.random = () => 0.9; });
@@ -365,7 +391,7 @@ test('tapping the coins: Auto throw keeps the lines already thrown and adds the 
   await dialog.getByRole('tab', { name: 'Throw here' }).click();
   expect(await totals(dialog)).toEqual(['', '', '', '', '9', '9']);
   await page.evaluate(() => { Math.random = () => 0.1; });
-  await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Auto finish', exact: true }).click();
   expect(await totals(dialog)).toEqual(['6', '6', '6', '6', '9', '9']);
   // Lines 1 and 2 solid, the rest broken: Lake below Earth is 19, and every line turns, giving 33.
   await expect(dialog.getByRole('button', { name: 'Open card 19', exact: true })).toBeVisible();
@@ -383,7 +409,7 @@ test('tapping the coins works from the keyboard, and focus follows Auto throw', 
   await expect(dialog.getByRole('status')).toContainText('Throw 2 of 6.');
   await page.keyboard.press('Space');
   await expect(placed(dialog)).toHaveCount(2);
-  await dialog.getByRole('button', { name: 'Auto throw', exact: true }).focus();
+  await dialog.getByRole('button', { name: 'Auto finish', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(dialog.getByRole('button', { name: 'Pause', exact: true })).toBeFocused();
   await dialog.getByRole('button', { name: 'Skip to card', exact: true }).click();
