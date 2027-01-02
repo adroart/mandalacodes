@@ -39,7 +39,11 @@ export default function LineFirst({ cardNumber, cast, lines }: Props) {
         <div className="line-first__glyph" aria-hidden="true">
           {[5, 4, 3, 2, 1, 0].map(i => <span key={i} data-yin={!cast.lines[i].yang} data-moving={cast.lines[i].moving} />)}
         </div>
-        <h2 id="line-first-heading">{moving.length === 6 ? 'All six lines moved' : `Line${moving.length > 1 ? 's' : ''} ${list(moving)} moved`}</h2>
+        <h2 id="line-first-heading">{moving.length === 6 ? 'All six lines are changing' : moving.length > 1 ? `Lines ${list(moving)} are changing` : `Line ${moving[0]} is changing`}</h2>
+        {/* What the six lines are, for someone who has never met them (Adrian, 2027-01-02). */}
+        <p className="line-first__why">Your six throws made this hexagram, from the bottom up. {moving.length === 1
+          ? `Line ${moving[0]} came up all ${cast.lines[moving[0] - 1].yang ? 'heads' : 'tails'}, so it is changing, and its message comes first.`
+          : 'The gold lines came up all heads or all tails, so they are changing, and their messages come first.'}</p>
         {/* Each line: its name, what it says to you now, then one short sentence from the I Ching. Nothing
             sits to the left of the text (Adrian, 2027-01-01). The whole old line and what it means will open
             from that sentence once those words are written. */}

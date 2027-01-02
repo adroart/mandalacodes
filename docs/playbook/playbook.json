@@ -123,15 +123,15 @@
     },
     {
      "id": "throw",
-     "v": 6,
+     "v": 7,
      "title": "Hold your question, then throw",
-     "line": "A quiet screen with three coins. The two other ways to find a card wait at the foot.",
+     "line": "A quiet screen with three coins, and why there are six throws: three coins make one line, six lines make a hexagram. The two other ways to find a card wait at the foot.",
      "screen": "throw.jpg",
      "marks": [
       {
        "n": 1,
        "x": 13.08,
-       "y": 30.42,
+       "y": 37.16,
        "w": 73.85,
        "h": 16,
        "side": "l",
@@ -163,7 +163,7 @@
     },
     {
      "id": "watch",
-     "v": 5,
+     "v": 6,
      "title": "Watch your card being built",
      "line": "The coins land, and the line they made appears glowing under them, with words under it: solid or broken, changing or not changing. Then it goes down into the hexagram, while the coins and words stay to be read. Then again, six times.",
      "screen": "watch.jpg",
@@ -171,9 +171,9 @@
       {
        "n": 1,
        "x": 5.13,
-       "y": 40.03,
+       "y": 38.91,
        "w": 89.74,
-       "h": 25.59,
+       "h": 18.36,
        "side": "l",
        "text": "The hexagram, built from the bottom up. The newest line is on its way to its place."
       },
@@ -194,15 +194,15 @@
     },
     {
      "id": "result",
-     "v": 1,
+     "v": 2,
      "title": "See which card you drew",
-     "line": "A gold line is moving, so this throw gives two cards: where you are, and where you are moving to.",
+     "line": "A gold line is changing, so this throw gives two cards: where you are, and where you are moving to.",
      "screen": "result.jpg",
      "marks": [
       {
        "n": 1,
        "x": 6.15,
-       "y": 80.09,
+       "y": 76.33,
        "w": 37.69,
        "h": 5.69,
        "side": "l",
@@ -211,7 +211,7 @@
       {
        "n": 2,
        "x": 56.15,
-       "y": 80.09,
+       "y": 76.33,
        "w": 37.69,
        "h": 5.69,
        "side": "r",
@@ -248,24 +248,24 @@
     },
     {
      "id": "line",
-     "v": 1,
-     "title": "Read the line that moved",
+     "v": 2,
+     "title": "Read the line that is changing",
      "line": "After a throw with a moving line, that line speaks first, before the card itself.",
      "screen": "line.jpg",
      "marks": [
       {
        "n": 1,
        "x": 7,
-       "y": 35.28,
+       "y": 44.21,
        "w": 86,
        "h": 26.54,
        "side": "l",
-       "text": "What this line says, then one short sentence from the I Ching."
+       "text": "What the six lines are and why this one is gold. Then what it says, and one short sentence from the I Ching."
       },
       {
        "n": 2,
        "x": 50.26,
-       "y": 69.29,
+       "y": 78.22,
        "w": 42.49,
        "h": 13.55,
        "side": "r",
@@ -274,7 +274,7 @@
       {
        "n": 3,
        "x": 27.08,
-       "y": 85.8,
+       "y": 94.73,
        "w": 45.84,
        "h": 5.21,
        "side": "l",

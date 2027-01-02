@@ -129,7 +129,7 @@ export default function OracleDrawDialog({ theme, onClose, onOpen, introduction,
       {introduction}
       <p className="oracle-draw-sr" role="status" aria-live="polite" aria-atomic="true">{status}</p>
       <div id="draw-method" role="tabpanel" aria-labelledby={`draw-tab-${mode}`} className="oracle-draw-body">
-        {mode === 'coins' && !cast && <CoinStage typed={!!introduction} play={play} onThrow={throwCoins} onAuto={autoThrow} onSkip={skip} />}
+        {mode === 'coins' && !cast && <CoinStage play={play} onThrow={throwCoins} onAuto={autoThrow} onSkip={skip} />}
         {mode === 'hand' && !handCast && <HandStage values={hand} onTap={onInteraction} onEnter={enterThrow} onUndo={() => setHand(values => values.slice(0, -1))} />}
         {shown && card && <DrawCastResult card={card} changed={changed || null} cast={shown} onOpen={onOpen} />}
         {mode === 'trigrams' && <TrigramRing lower={lower} upper={upper} step={step} picks={picks} card={card || null} onPick={pick} onEdit={setStep} onOpen={onOpen} />}
@@ -226,7 +226,7 @@ function usePlayer() {
 }
 type Player = ReturnType<typeof usePlayer>;
 
-function CoinStage({ typed, play, onThrow, onAuto, onSkip }: { typed: boolean; play: Player; onThrow: () => void; onAuto: () => void; onSkip: () => void }) {
+function CoinStage({ play, onThrow, onAuto, onSkip }: { play: Player; onThrow: () => void; onAuto: () => void; onSkip: () => void }) {
   const { coins, phase, ready, auto, swapped, leaving, paused } = play;
   const actions = useRef<HTMLDivElement>(null);
   const autoHadFocus = useRef(false);
@@ -251,7 +251,8 @@ function CoinStage({ typed, play, onThrow, onAuto, onSkip }: { typed: boolean; p
   return <section className={`oracle-draw-coins-stage oracle-draw-cast ${t ? '' : 'is-quiet'} ${leaving ? 'is-leaving' : ''} ${paused ? 'is-paused' : ''}`}>
     <div className="oracle-draw-say">
       <h3>{!t ? 'Hold your question' : `Line ${t} of 6`}</h3>
-      <p>{t ? '\u00a0' : typed ? 'Keep it in mind.' : 'Nothing to type. Keep it in mind.'}</p>
+      {/* Why six throws, before the first one (Adrian, 2027-01-02: "People don't understand these lines"). */}
+      {!t && <p>Three coins make one line. Six lines make a hexagram, one of the 64 symbols of the I{'\u00a0'}Ching. Yours opens your card.</p>}
     </div>
     {/* The coins are the button: one tap throws all three. Their line appears under them, and under it the
         words for what it is. Coins and words stay while the line goes down behind the words. */}
@@ -353,8 +354,8 @@ function DrawCastResult({ card, changed, cast, onOpen }: { card: OracleCard; cha
       <h3>{changed ? 'Your card is changing' : 'Your card is steady'}</h3>
       {changed && <LineTurn yang={!!cast.lines[moving[0] - 1]?.yang} />}
       <p>{changed
-        ? `The gold ${count === 1 ? 'line is' : 'lines are'} moving. ${count === 1 ? 'It shows' : 'They show'} where you are now, and where you’re moving to.`
-        : 'No lines are moving. This one card is your answer.'}</p>
+        ? `The gold ${count === 1 ? 'line is' : 'lines are'} changing. ${count === 1 ? 'It shows' : 'They show'} where you are now, and where you’re moving to.`
+        : 'No lines are changing. This one card is your answer.'}</p>
     </header>
     <div className="oracle-draw-pair">
       <CastFigure card={card} cast={cast} step={changed ? 1 : 0} label="Your throw" onOpen={() => onOpen(card.number, cast)} />

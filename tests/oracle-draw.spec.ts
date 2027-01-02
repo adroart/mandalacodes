@@ -69,7 +69,7 @@ for (const moving of [false, true]) {
       await expect(page.getByRole('button', { name: 'Throw the coins', exact: true })).toHaveCount(0);
       if (moving) {
         // The lines that moved are read first, before the card itself (Adrian, 2027-01-01).
-        await expect(page.getByRole('heading', { name: 'All six lines moved' })).toBeInViewport();
+        await expect(page.getByRole('heading', { name: 'All six lines are changing' })).toBeInViewport();
         await expect(page.locator('.line-first__words > div')).toHaveCount(6);
         await expect(page.locator('.line-first__words > div > p').first()).not.toBeEmpty();
       } else await expect(page.locator('.line-first')).toHaveCount(0);
@@ -296,7 +296,7 @@ test('own coins: six throws build the card from the bottom and open it with its 
   for (const heads of [2, 3, 1, 1, 2, 1]) await enter(heads);
   await expect(dialog.getByRole('figure', { name: 'Your throw' }).getByRole('button', { name: 'Open card 50', exact: true })).toBeVisible();
   await expect(dialog.getByRole('figure', { name: 'Changes to' }).getByRole('button', { name: 'Open card 56', exact: true })).toBeVisible();
-  await expect(dialog.getByText('The gold line is moving.', { exact: false })).toBeVisible();
+  await expect(dialog.getByText('The gold line is changing.', { exact: false })).toBeVisible();
   await dialog.getByRole('button', { name: 'Open card 50' }).click();
   await expect(page).toHaveURL(/\/universal-language\/50$/);
 });
@@ -451,6 +451,7 @@ test('Auto throw shows the coins, then their line, then the hexagram with it, si
   await page.evaluate(() => { Math.random = () => 0.9; });
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
   await expect(dialog.getByRole('heading', { name: 'Hold your question' })).toBeVisible();
+  await expect(dialog.getByText('Six lines make a hexagram', { exact: false })).toBeVisible();
   await dialog.evaluate(element => {
     const seen: string[] = [];
     (window as any).seen = seen;
@@ -470,4 +471,17 @@ test('Auto throw shows the coins, then their line, then the hexagram with it, si
   await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
   await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible({ timeout: 30_000 });
   expect(await page.evaluate(() => (window as any).seen)).toEqual(['hexagram 0', ...[1, 2, 3, 4, 5, 6].flatMap(line => ['coins', 'line', `hexagram ${line}`])]);
+});
+
+test('the hexagram has the square, heavy shape of a printed I Ching', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const dialog = page.getByRole('dialog', { name: 'Draw a card' });
+  await dialog.getByRole('button', { name: 'Throw', exact: true }).click();
+  const bars = await dialog.locator('.oracle-draw-build .oracle-draw-bar').evaluateAll(all => all.map(bar => { const box = bar.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, width: box.width, height: box.height }; }));
+  expect(bars).toHaveLength(6);
+  const ratio = (bars[5].bottom - bars[0].top) / bars[0].width;
+  expect(ratio).toBeGreaterThan(0.95);
+  expect(ratio).toBeLessThan(1.1);
+  // Each line is thicker than the space to the next one.
+  expect(bars[0].height).toBeGreaterThan(bars[1].top - bars[0].bottom);
 });

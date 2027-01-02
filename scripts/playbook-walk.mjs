@@ -104,6 +104,8 @@ await entrance.click();
 await settle(3500);
 const throwPath = page.getByRole('navigation', { name: 'Your throw' });
 const part = (id) => page.locator(`[data-fold-row="${id}"] > button`);
+await page.getByRole('button', { name: 'Read your card' }).scrollIntoViewIfNeeded();
+await settle(400);
 await shoot('line', [page.locator('.line-first__words'), throwPath.getByRole('link', { name: /moving to/i }), page.getByRole('button', { name: 'Read your card' })]);
 
 await page.getByRole('button', { name: 'Read your card' }).click();

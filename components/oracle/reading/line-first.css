@@ -1,12 +1,13 @@
 /* The moved line, given a screen of its own at the top of the reading. */
 .line-first-host { width:100%; background:var(--l-bg); }
-.line-first { display:flex; flex-direction:column; align-items:center; box-sizing:border-box; max-width:640px; margin:0 auto; padding:var(--space-7) clamp(var(--space-5),7vw,2.875rem) var(--space-6); text-align:center; color:var(--l-1);
+.line-first { display:flex; flex-direction:column; align-items:center; box-sizing:border-box; max-width:640px; margin:0 auto; padding:var(--space-6) clamp(var(--space-5),7vw,2.875rem) var(--space-6); text-align:center; color:var(--l-1);
   --d-rule:var(--l-rule); --d-1:var(--l-1); --d-2:var(--l-2); --d-3:var(--l-2); --d-soft:var(--l-soft); }
-.line-first__glyph { display:flex; flex-direction:column; gap:.55rem; width:6.5rem; }
-.line-first__glyph span { position:relative; height:.55rem; border-radius:1px; background:currentColor; opacity:.55; }
+.line-first__glyph { display:flex; flex-direction:column; --glyph:7rem; gap:calc(var(--glyph) * .078); width:var(--glyph); }
+.line-first__glyph span { position:relative; height:calc(var(--glyph) * .105); background:currentColor; opacity:.88; }
 .line-first__glyph span[data-yin=true] { background:linear-gradient(90deg,currentColor 42%,transparent 42% 58%,currentColor 58%); }
 .line-first__glyph span[data-moving=true] { color:var(--accent); opacity:1; filter:drop-shadow(0 0 .5rem color-mix(in srgb,var(--accent) 55%,transparent)); }
-.line-first h2 { margin:var(--space-6) 0 0; font-family:var(--font-display); font-size:var(--text-page-title); line-height:var(--text-page-title--line-height); font-weight:400; text-wrap:balance; }
+.line-first h2 { margin:var(--space-5) 0 0; font-family:var(--font-display); font-size:var(--text-page-title); line-height:var(--text-page-title--line-height); font-weight:400; text-wrap:balance; }
+.line-first__why { max-width:38ch; margin:var(--space-3) 0 0; font-family:var(--font-reading); font-size:var(--text-base); line-height:var(--text-body--line-height); color:var(--l-2); text-wrap:balance; }
 .line-first__words { display:flex; flex-direction:column; gap:var(--space-6); width:100%; margin-top:var(--space-4); }
 .line-first__words h3 { margin:0 0 var(--space-2); font-family:var(--font-display); font-size:var(--text-2xl); font-weight:400; color:var(--accent); }
 .line-first__words p { margin:0; font-family:var(--font-reading); font-size:var(--text-lg); line-height:var(--text-body--line-height); text-wrap:pretty; }
