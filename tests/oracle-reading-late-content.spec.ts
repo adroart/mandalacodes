@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, openPart, partName, test, type Page } from './fixtures';
 
 async function openDelayedReading(page: Page) {
   const errors: string[] = [];
@@ -30,13 +30,13 @@ test.beforeEach(async ({ context }) => {
 
 test('a chosen system stays selected when its delayed manuscript arrives', async ({ page }, testInfo) => {
   const { release, errors } = await openDelayedReading(page);
-  const nav = page.locator('.card-reading [data-nav="genekeys"]');
+  const nav = partName(page, 'genekeys');
   await expect(nav).toBeVisible();
   await expect(nav).toBeEnabled();
   await nav.click();
   release();
   await expect(page.locator('[data-gk="shadow"] > div > p').first()).not.toBeEmpty();
-  await expect(nav).toHaveAttribute('aria-current', 'true');
+  await expect(nav).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('[data-chapter="genekeys"]')).toBeInViewport();
   await expect(nav).toBeFocused();
   await assertHealthy(page, errors);
@@ -45,30 +45,29 @@ test('a chosen system stays selected when its delayed manuscript arrives', async
 
 test('the latest tab wins and manual scrolling releases its layout anchor', async ({ page }, testInfo) => {
   const { release, errors } = await openDelayedReading(page);
-  await page.locator('.card-reading [data-nav="genekeys"]').click();
-  const body = page.locator('.card-reading [data-nav="body"]');
+  await openPart(page, 'genekeys');
+  const body = partName(page, 'body');
   await body.click();
   release();
   await expect(page.locator('[data-gk="shadow"] > div > p').first()).not.toBeEmpty();
-  await expect(body).toHaveAttribute('aria-current', 'true');
+  await expect(body).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('[data-chapter="body"]')).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath('latest-system.png') });
 
+  // Scrolling away is the reader's own: a later change of size must not drag them back.
   const scroll = page.locator('.card-reading [data-scroll]');
   const bounds = await scroll.boundingBox();
   if (!bounds) throw new Error('The reader scroll area is missing');
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.wheel(0, -100000);
-  const ul = page.locator('.card-reading [data-nav="ul"]');
-  await expect(ul).toHaveAttribute('aria-current', 'true');
-  // A later content-size change must not drag a freely scrolling reader back.
+  await expect.poll(() => scroll.evaluate(element => element.scrollTop)).toBe(0);
   await page.locator('.card-reading__designed-header').evaluate(async element => {
     (element as HTMLElement).style.minHeight = `${element.getBoundingClientRect().height + 400}px`;
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
   });
-  await expect(ul).toHaveAttribute('aria-current', 'true');
-  await expect(body).toHaveAttribute('aria-current', 'false');
+  expect(await scroll.evaluate(element => element.scrollTop)).toBe(0);
+  await expect(partName(page, 'genekeys')).toHaveAttribute('aria-expanded', 'false');
   await assertHealthy(page, errors);
   await page.screenshot({ path: testInfo.outputPath('manual-scroll.png') });
 });
@@ -82,9 +81,9 @@ test('a mounted reader observes the new card after browser navigation', async ({
   await page.route('**/oracle/cards/23.md?*', async route => { await held; await route.continue(); });
   await page.goto('/universal-language/22');
   await expect(page.locator('[data-gk="shadow"] > div > p').first()).not.toBeEmpty();
-  const geneKeys = page.locator('.card-reading [data-nav="genekeys"]');
+  const geneKeys = partName(page, 'genekeys');
   await geneKeys.click();
-  await expect(geneKeys).toHaveAttribute('aria-current', 'true');
+  await expect(geneKeys).toHaveAttribute('aria-expanded', 'true');
   // Exercise the browser-history route on the mounted shell, not a page reload
   // or a test-only React remount. Keep the exact DOM node as custody evidence.
   await page.locator('.card-reading').evaluate(element => {
@@ -95,16 +94,16 @@ test('a mounted reader observes the new card after browser navigation', async ({
   await expect(page).toHaveURL(/\/universal-language\/23$/);
   await expect(page.locator('.card-reading__designed-header')).toContainText('Universal Language 23');
   expect(await page.locator('.card-reading').evaluate(element => element === (window as any).__readerBeforeNavigation)).toBe(true);
-  const body = page.locator('.card-reading [data-nav="body"]');
+  const body = partName(page, 'body');
   await body.click();
-  await expect(body).toHaveAttribute('aria-current', 'true');
+  await expect(body).toHaveAttribute('aria-expanded', 'true');
   // Model a response arriving after the 500ms navigation animation and the
   // initial 1400ms settling timer, so observing the new chapters is necessary.
   await page.waitForTimeout(1600);
   const previousText = await page.locator('[data-gk="shadow"] > div > p').first().textContent();
   release();
   await expect(page.locator('[data-gk="shadow"] > div > p').first()).not.toHaveText(previousText ?? '');
-  await expect(body).toHaveAttribute('aria-current', 'true');
+  await expect(body).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('[data-chapter="body"]')).toBeInViewport();
   await assertHealthy(page, errors);
   await page.screenshot({ path: testInfo.outputPath('new-card-system.png') });

@@ -4,7 +4,7 @@
    frame came apart on an iPhone — a bar in its own colour cutting across the
    bottom of the page, a bar floating above the bottom edge, and a lens rail
    that vanished under the site bar after a QR arrival. */
-import { expect, test, type Page } from './fixtures';
+import { expect, test, type Page, openPart } from './fixtures';
 
 const CARD = '/universal-language/22';
 const PHONE = { width: 390, height: 844 };
@@ -147,14 +147,15 @@ test('a QR arrival restores the top without waiting for a scroll', async ({ page
   expect(chrome.railTop).toBeCloseTo(chrome.barBottom, 0);
 });
 
-test('the lens rail stays pinned under the site bar at any scroll depth', async ({ page }) => {
+test('the open part keeps its name pinned under the site bar at any scroll depth', async ({ page }) => {
   await openReading(page);
+  await openPart(page, 'iching');
   await page.evaluate(() => { document.querySelector('[data-scroll]')!.scrollTop = 2_400; });
   await page.waitForTimeout(400);
 
   const chrome = await page.evaluate(() => {
     const bar = document.querySelector('.site-bar-root')!.getBoundingClientRect();
-    const rail = document.querySelector('[data-jumpbar]')!.getBoundingClientRect();
+    const rail = document.querySelector('[data-fold-row="iching"]')!.getBoundingClientRect();
     const scroller = document.querySelector('[data-scroll]')!;
     return {
       barBottom: bar.bottom,

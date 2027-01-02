@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test, openPart } from './fixtures';
 
 /**
  * Every piece of text a reader can see on a card page is at least 12px and
@@ -71,8 +71,24 @@ for (const dark of [true, false]) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/universal-language/2');
       await expect(page.locator('.card-reading').first()).toBeAttached();
-      for (let i = 0; i < 24; i++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(60); }
       expect(await shortfalls(page)).toEqual([]);
+      for (const part of ['ul', 'iching', 'genekeys', 'humandesign', 'body', 'relations', 'artwork']) {
+        await openPart(page, part);
+        for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(60); }
+        expect(await shortfalls(page), part).toEqual([]);
+      }
+      // Under the mouse too: a pale hover colour once disappeared on light paper.
+      await page.locator('.card-systems a').nth(1).hover();
+      expect(await shortfalls(page), 'hover').toEqual([]);
     });
   }
 }
+
+test('the words shown while the artwork loads can be read in light mode', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('dark-mode', 'false'));
+  await page.route(/\/media\//, () => { /* never answered: the picture is still on its way */ });
+  await page.goto('/universal-language/2', { waitUntil: 'commit' });
+  await expect(page.locator('.card-artwork__code')).toBeVisible();
+  expect(await shortfalls(page)).toEqual([]);
+});

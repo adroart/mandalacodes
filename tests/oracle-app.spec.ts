@@ -195,7 +195,7 @@ for (const size of [{width:375,height:667},{width:430,height:932},{width:932,hei
       await nav.getByRole('button',{name:'Draw a card'}).click();
       const dialog = page.getByRole('dialog',{name:'Draw a card'});
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByRole('tab',{name:'Throw for me'})).toHaveCSS('opacity','1');
+      await expect(dialog.getByRole('tab',{name:'Throw here'})).toHaveCSS('opacity','1');
       await expect(dialog.getByRole('tablist')).toHaveCSS('opacity','1');
       const box = await dialog.boundingBox();
       expect(box!.x).toBeGreaterThanOrEqual(0); expect(box!.y).toBeGreaterThanOrEqual(0);

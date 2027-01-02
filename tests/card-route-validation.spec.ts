@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, openPart } from './fixtures';
 
 test('numeric card routes reject suffixes and retain canonical and legacy valid arrivals', async ({ page }, info) => {
   const errors: string[] = [];
@@ -17,6 +17,7 @@ test('numeric card routes reject suffixes and retain canonical and legacy valid 
 
   for (const path of ['/universal-language/1', '/universal-language/064', '/oracle/universal-language/33']) {
     await page.goto(path);
+    await openPart(page, 'ul');
     await expect(page.locator('[data-oracle-reading-prose]').first()).toBeVisible();
     await expect(page.getByText('This card has not yet arrived.', { exact: true })).toHaveCount(0);
     await expect(page.locator('body')).not.toContainText('Something went wrong');

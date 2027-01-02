@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, test, type Page, openPart } from './fixtures';
 
 /* "You carry this channel": the one line under "What completes it" on the
  * card's Human Design panel, and the "Your channels" block on /profile.
@@ -119,26 +119,7 @@ async function openCard(page: Page, path = CARD) {
 
 /** Open the Human Design chapter and bring its status line into view. */
 async function showChannelLine(page: Page) {
-  await page.getByRole('button', { name: 'Human Design', exact: true }).first().click();
-  // The current frame animates chapter jumps for 500ms, even under reduced
-  // motion. Wait for the chapter to reach the rail before scrolling farther
-  // down; otherwise the still-running jump can undo the status-line scroll.
-  const panel = page.locator('section[data-chapter="humandesign"]');
-  await expect.poll(() => panel.evaluate((element) => {
-    // Going back swaps the reader out mid-read; a detached panel means "not
-    // settled yet", so report that and let the poll read the new one.
-    const reader = element.closest('.card-reading');
-    if (!reader) return Number.POSITIVE_INFINITY;
-    const scroller = reader.querySelector('[data-scroll]')!;
-    const rail = reader.querySelector('[data-jumpbar]')!;
-    // Desktop's rail sits outside the scroller; chapters land 12px below
-    // the scroller's top. Mobile's sticky rail lives inside it and needs its
-    // height plus the 8px breathing room. Match each reader's actual anchor.
-    const inset = reader.classList.contains('card-reading--desktop')
-      ? 12
-      : rail.getBoundingClientRect().height + 8;
-    return Math.abs(element.getBoundingClientRect().top - scroller.getBoundingClientRect().top - inset);
-  })).toBeLessThan(2);
+  await openPart(page, 'humandesign');
   const line = page.locator('[data-channel-status]').first();
   await expect(line).toBeVisible();
   // A browser Back can restore the document's previous scroll position after
@@ -248,6 +229,7 @@ test.describe('the channel line on the card page', () => {
 
     await page.locator('[data-channel-partner-link="60"]').click();
     await expect(page).toHaveURL(/\/universal-language\/60$/);
+    await openPart(page, 'humandesign');
     await expect(page.locator('[data-channel-partner-link="3"]')).toHaveText('Read gate 3 →');
     await page.goBack();
     await expect(page).toHaveURL(/\/universal-language\/3$/);
@@ -264,7 +246,7 @@ test.describe('the channel line on the card page', () => {
     }));
     await openCard(page);
 
-    await page.getByRole('button', { name: 'Human Design', exact: true }).first().click();
+    await openPart(page, 'humandesign');
     const prompt = page.locator('[data-channel-status="signed-out"]').first();
     await prompt.getByRole('button').click();
 

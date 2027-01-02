@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test, openPart } from './fixtures';
 
 const CARD = '/universal-language/22';
 const BASE = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:2222';
@@ -16,6 +16,7 @@ async function openReading(page: import('@playwright/test').Page) {
 
 test('uses the Teajia reading type roles and measure', async ({ page }) => {
   await openReading(page);
+  await openPart(page, 'ul');
   const reading = page.locator('[data-reading-prose] p').first();
   await expect(reading).toBeVisible();
   await expect(reading).toHaveCSS('text-align', 'start');
@@ -43,10 +44,12 @@ async function relationsOn(page: import('@playwright/test').Page): Promise<boole
   return (await page.locator('.eb-reading[data-relations]').first().getAttribute('data-relations')) !== 'off';
 }
 
-test('renders the six systems as one continuous vertical reading', async ({ page }) => {
+test('keeps the six systems in one vertical order, all closed until asked for', async ({ page }) => {
   await openReading(page);
   const flow = page.locator('[data-oracle-flow]');
   await expect(flow).toBeVisible();
+  await expect(page.locator('[data-fold-row] > button')).toHaveText([/^The Reading/, /^I Ching/, /^Gene Keys/, /^Human Design/, /^Body/, /^Relations/, /^The artwork/]);
+  await expect(page.locator('section[data-chapter]:visible')).toHaveCount(0);
   const layout = await flow.evaluate((element) => {
     const chapters = Array.from(element.querySelectorAll<HTMLElement>('section[data-chapter]'));
     return {
@@ -70,20 +73,18 @@ test('renders the six systems as one continuous vertical reading', async ({ page
 for (const palette of [
   {
     mode: 'light',
-    reader: 'rgb(238, 235, 229)',
+    reader: 'rgb(243, 239, 231)',
     main: 'rgb(243, 239, 231)',
     recess: 'rgb(239, 235, 228)',
     shell: 'rgb(243, 239, 231)',
-    rail: 'rgb(234, 228, 215)',
     title: 'rgb(39, 34, 25)',
   },
   {
     mode: 'dark',
-    reader: 'rgb(16, 13, 9)',
+    reader: 'rgb(20, 16, 11)',
     main: 'rgb(20, 16, 11)',
     recess: 'rgb(17, 14, 10)',
     shell: 'rgb(20, 16, 11)',
-    rail: 'rgb(25, 21, 16)',
     title: 'rgb(237, 228, 212)',
   },
 ] as const) {
@@ -98,18 +99,16 @@ for (const palette of [
     const mainChapter = page.locator('section[data-chapter="ul"]');
     const recessedChapter = page.locator('section[data-chapter="iching"]');
     const shell = page.locator('.card-reading > section > div');
-    const rail = page.locator('.card-reading [data-jumpbar]');
     const title = page.locator('.card-reading__designed-header h1');
     await expect(reader).toHaveCSS('background-color', palette.reader);
     await expect(mainChapter).toHaveCSS('background-color', palette.main);
     await expect(recessedChapter).toHaveCSS('background-color', palette.recess);
     await expect(shell).toHaveCSS('background-color', palette.shell);
-    await expect(rail).toHaveCSS('background-color', palette.rail);
     await expect(title).toHaveCSS('color', palette.title);
   });
 }
 
-test('keeps the artwork clear of the mobile system rail on the same surface', async ({ page }) => {
+test('keeps the artwork clear of the reading line on the same surface', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openReading(page);
 
@@ -170,7 +169,7 @@ test('offers keeping the code as the quieter second line', async ({ page }) => {
   await openReading(page);
   const save = page.locator('.ul-chart-row .stc__btn');
   await expect(save).toHaveText('Save this code');
-  const sizes = await page.locator('.ul-chart-row').evaluate((row) => ({
+  const sizes = await page.locator('.ul-chart-row.is-after').evaluate((row) => ({
     question: parseFloat(getComputedStyle(row.querySelector('.ypc__title')!).fontSize),
     save: parseFloat(getComputedStyle(row.querySelector('.stc__btn')!).fontSize),
   }));
@@ -237,7 +236,7 @@ test('does not ask signed-in readers whether the code is in their chart', async 
   await expect(page.getByText("Your Life's Work · Line 3")).toBeVisible();
 });
 
-test('shows one sticky system rail with visual document progress', async ({ page }) => {
+test('shows one sticky reading line with visual document progress', async ({ page }) => {
   await openReading(page);
   const nav = page.locator('.card-reading--mobile [data-jumpbar]');
   const progress = page.locator('.card-reading--mobile [data-progressfill-h]');
@@ -249,13 +248,10 @@ test('shows one sticky system rail with visual document progress', async ({ page
   await expect(progress).toHaveAttribute('aria-valuemin', '0');
   await expect(progress).toHaveAttribute('aria-valuemax', '100');
   await expect(progress).toHaveAttribute('aria-valuenow', '0');
-  const systems = nav.locator('[data-nav]');
-  await expect(systems).toHaveCount(6);
-  await nav.locator('[data-nav="genekeys"]').click();
+  await openPart(page, 'genekeys');
   await expect(page.locator('section[data-chapter="genekeys"]')).toBeInViewport();
   await expect(progress).toBeVisible();
-  expect(Number(await progress.getAttribute('aria-valuenow'))).toBeGreaterThan(0);
-  await expect(page.getByRole('navigation', { name: 'Reading by system' })).toBeVisible();
+  await expect.poll(async () => Number(await progress.getAttribute('aria-valuenow'))).toBeGreaterThan(0);
 });
 
 test('keeps the iPhone reading marker locked to touch scroll without catch-up', async ({ page }) => {
@@ -294,51 +290,40 @@ test('keeps the iPhone reading marker locked to touch scroll without catch-up', 
   expect(marker.cometTransition).toBe('0s');
 });
 
-test('matches the system rail typography to the primary navigation', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await openReading(page);
-  const rail = page.locator('.card-reading [data-jumpbar]');
-  const ul = rail.locator('[data-nav="ul"]');
-  const primaryNavLink = page.locator('.card-reading--desktop header nav').getByRole('link', { name: 'Deck' });
-
-  await expect(rail).toBeVisible();
-  const desktop = await ul.evaluate((element) => {
-    const styles = getComputedStyle(element);
-    return {
-      width: element.getBoundingClientRect().width,
-      height: element.getBoundingClientRect().height,
-      fontFamily: styles.fontFamily,
-      fontSize: parseFloat(styles.fontSize),
-    };
-  });
-  const primary = await primaryNavLink.evaluate((element) => {
-    const styles = getComputedStyle(element);
-    return { fontFamily: styles.fontFamily, fontSize: parseFloat(styles.fontSize) };
-  });
-  expect(desktop.height).toBeGreaterThanOrEqual(44);
-  expect(desktop.fontFamily).toContain('Iowan');
-  expect(desktop.fontSize).toBeLessThanOrEqual(primary.fontSize);
-  const desktopButtonCenters = await rail.locator('[data-nav]').evaluateAll((buttons) => {
-    const rects = buttons.map((button) => button.getBoundingClientRect());
-    return rects.map((rect) => rect.left + rect.width / 2);
-  });
-  expect(desktopButtonCenters.slice(1).every((center, index) => center > desktopButtonCenters[index])).toBe(true);
-  const desktopButtonPadding = await ul.evaluate((element) => parseFloat(getComputedStyle(element).paddingInlineStart));
-  expect(desktopButtonPadding).toBeGreaterThanOrEqual(9);
-
+test('the seven names are easy to press and fit the narrowest phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
-  await expect(rail).toBeVisible();
-  expect(await page.locator('html').evaluate((element) => element.scrollWidth)).toBe(320);
-  const mobile = await ul.evaluate((element) => element.getBoundingClientRect().width);
-  expect(mobile).toBeLessThan(desktop.width);
-  const labelsFit = await rail.getByRole('button').evaluateAll((buttons) => buttons.every((button) => button.scrollWidth <= button.clientWidth));
-  expect(labelsFit).toBe(true);
-  const mobileRail = await rail.evaluate((element) => ({ clientWidth: element.clientWidth, scrollWidth: element.scrollWidth }));
-  expect(mobileRail.scrollWidth).toBeLessThanOrEqual(mobileRail.clientWidth);
+  await openReading(page);
+  const names = page.locator('[data-fold-row] > button');
+  await expect(names).toHaveCount(7);
+  for (const box of await names.evaluateAll(buttons => buttons.map(button => ({ height: button.getBoundingClientRect().height, spill: button.scrollWidth - button.clientWidth })))) {
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.spill).toBeLessThanOrEqual(0);
+  }
+  expect(await page.locator('.card-reading [data-scroll]').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('one part is open at a time, its name stays at the top, and a second press closes it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openReading(page);
+  const scroller = page.locator('.card-reading [data-scroll]');
+  const fromTop = (id: string) => page.locator(`[data-fold-row="${id}"]`).evaluate(row => Math.round(row.getBoundingClientRect().top - row.closest('[data-scroll]')!.getBoundingClientRect().top));
+  await openPart(page, 'iching');
+  await openPart(page, 'genekeys');
+  await expect(page.locator('section[data-chapter]:visible')).toHaveCount(1);
+  expect(Math.abs(await fromTop('genekeys'))).toBeLessThanOrEqual(3);
+  // It opens at its beginning: the first words sit right under the name, not scrolled past it.
+  const gap = await page.locator('[data-fold-row="genekeys"]').evaluate(row => Math.round(document.querySelector('section[data-chapter="genekeys"]')!.getBoundingClientRect().top - row.getBoundingClientRect().bottom));
+  expect(Math.abs(gap)).toBeLessThanOrEqual(3);
+  await scroller.evaluate(element => element.scrollBy(0, 600));
+  expect(Math.abs(await fromTop('genekeys'))).toBeLessThanOrEqual(3);
+  await page.locator('[data-fold-row="genekeys"] > button').click();
+  await expect(page.locator('section[data-chapter]:visible')).toHaveCount(0);
+  await expect(page.locator('[data-fold-row="genekeys"]')).toBeInViewport();
 });
 
 test('iOS Oracle surface uses exact warm-dark chapter colors and inset I Ching editorial panels', async ({ page }) => {
   await openReading(page);
+  await openPart(page, 'iching');
   const chapters = page.locator('section[data-chapter]');
   const backgrounds = await chapters.evaluateAll((elements) => Object.fromEntries(
     elements.map((element) => [element.getAttribute('data-chapter'), getComputedStyle(element).backgroundColor]),
@@ -484,6 +469,7 @@ test('keeps the reading action bar fixed at the bottom', async ({ page }) => {
 test('uses the full padded reading measure on phones', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openReading(page);
+  await openPart(page, 'ul');
 
   const prose = page.locator('section[data-chapter="ul"] > div > div[style*="flex-direction: column"] > p').first();
   const geometry = await prose.evaluate((element) => {
@@ -514,6 +500,7 @@ test('keeps the desktop title on one line and prose panels narrow', async ({ pag
   });
   expect(titleLines).toBeLessThan(1.2);
 
+  await openPart(page, 'ul');
   const chapterWidth = await page.locator('section[data-chapter="ul"] > div').first()
     .evaluate((element) => element.getBoundingClientRect().width);
   expect(chapterWidth).toBeLessThanOrEqual(680);
@@ -528,6 +515,7 @@ test('keeps the desktop title on one line and prose panels narrow', async ({ pag
   ];
 
   for (const { chapter, selector } of proseSelectors) {
+    await openPart(page, chapter);
     const paragraphs = page.locator(selector);
     expect(await paragraphs.count(), `${chapter} should contain long-form prose`).toBeGreaterThan(0);
     const geometry = await paragraphs.first().evaluate((element) => ({
@@ -538,6 +526,7 @@ test('keeps the desktop title on one line and prose panels narrow', async ({ pag
   }
 
   if (withRelations) {
+    await openPart(page, 'relations');
     const relations = page.locator('section[data-chapter="relations"] > div > p').first();
     await expect(relations).toBeVisible();
     const style = await relations.evaluate((element) => ({
@@ -625,8 +614,9 @@ test('arms invocation blocks that arrive after the reading observer', async ({ p
 
 test('keeps below-fold sections armed until they approach the viewport', async ({ page }) => {
   await openReading(page);
-  await expect(page.locator('section[data-chapter="ul"]')).toBeVisible();
-  const blocks = page.locator('section[data-chapter="ul"] [data-oracle-reveal]');
+  await openPart(page, 'iching');
+  await expect(page.locator('section[data-chapter="iching"]')).toBeVisible();
+  const blocks = page.locator('section[data-chapter="iching"] [data-oracle-reveal]');
   const count = await blocks.count();
   expect(count).toBeGreaterThan(2);
   const belowFold = blocks.nth(count - 1);

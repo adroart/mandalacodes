@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test, openPart } from './fixtures';
 
 test('card reading has one coin-casting ritual inside the I Ching panel', async ({ page }) => {
   const base = process.env.TEST_BASE_URL ?? process.env.PLAYWRIGHT_BASE_URL ?? '';
@@ -6,6 +6,7 @@ test('card reading has one coin-casting ritual inside the I Ching panel', async 
 
   const entrance = page.getByRole('dialog', { name: 'Card entrance. Tap to begin.' });
   if (await entrance.isVisible()) await entrance.click();
+  await openPart(page, 'iching');
 
   await expect(page.getByRole('button', { name: 'Cast the coins', exact: true })).toHaveCount(2);
   await expect(
@@ -22,6 +23,7 @@ test('the coins are the primary fast cast control', async ({ page }) => {
 
   const entrance = page.getByRole('dialog', { name: 'Card entrance. Tap to begin.' });
   if (await entrance.isVisible()) await entrance.click();
+  await openPart(page, 'iching');
 
   const castControls = page.getByRole('button', { name: 'Cast the coins', exact: true });
   await expect(castControls).toHaveCount(2);
@@ -105,6 +107,7 @@ test('the coin control casts from the keyboard without motion', async ({ page })
 
   const entrance = page.getByRole('dialog', { name: 'Card entrance. Tap to begin.' });
   if (await entrance.isVisible()) await entrance.click();
+  await openPart(page, 'iching');
 
   const coinControl = page.getByRole('button', { name: 'Cast the coins', exact: true }).first();
   await coinControl.focus();
@@ -123,6 +126,7 @@ test('the resulting hexagram opens its reading directly', async ({ page }) => {
 
   const entrance = page.getByRole('dialog', { name: 'Card entrance. Tap to begin.' });
   if (await entrance.isVisible()) await entrance.click();
+  await openPart(page, 'iching');
 
   await page.getByRole('button', { name: 'Cast the coins', exact: true }).first().click();
   await expect(page.getByText(/With all moving lines turned over together/)).toBeVisible();

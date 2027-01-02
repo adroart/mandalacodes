@@ -40,7 +40,7 @@ test('a picked pair survives closing, light mode and moving between the method t
   // Method tabs support keyboard navigation without resetting either reading.
   await dialog.getByRole('tab', { name: 'Pick trigrams' }).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(dialog.getByRole('tab', { name: 'Throw for me' })).toBeFocused();
+  await expect(dialog.getByRole('tab', { name: 'Throw here' })).toBeFocused();
   await page.keyboard.press('ArrowLeft');
   await expect(dialog.getByText('Hexagram 63', { exact: true })).toBeVisible();
 });

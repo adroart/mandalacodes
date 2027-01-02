@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, openPart } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -49,8 +49,8 @@ for (const moving of [false, true]) {
   test(`coin cast ${moving ? 'keeps changing lines when opened' : 'explains a cast with no changing lines'}`, async ({ page }) => {
     await page.evaluate((moves) => { let toss = 0; Math.random = () => moves ? 0 : (++toss % 3 === 0 ? 0.9 : 0.1); }, moving);
     const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-    await expect(dialog.getByRole('tab').first()).toHaveText('Throw for me');
-    await expect(dialog.getByRole('tab', { name: 'Throw for me' })).toHaveAttribute('aria-selected', 'true');
+    await expect(dialog.getByRole('tab').first()).toHaveText('Throw here');
+    await expect(dialog.getByRole('tab', { name: 'Throw here' })).toHaveAttribute('aria-selected', 'true');
     await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
     await expect(dialog.getByRole('figure', { name: 'Your throw' }).getByRole('button', { name: `Open card ${moving ? 2 : 1}`, exact: true })).toBeVisible();
     await expect(dialog.getByRole('figure', { name: 'Changes to' })).toHaveCount(moving ? 1 : 0);
@@ -67,6 +67,13 @@ for (const moving of [false, true]) {
       await expect(entrance).toBeVisible();
       await entrance.click();
       await expect(page.getByRole('button', { name: 'Throw the coins', exact: true })).toHaveCount(0);
+      if (moving) {
+        // The lines that moved are read first, before the card itself (Adrian, 2027-01-01).
+        await expect(page.getByRole('heading', { name: 'All six lines are changing' })).toBeInViewport();
+        await expect(page.locator('.line-first__words > div')).toHaveCount(6);
+        await expect(page.locator('.line-first__words > div > p').first()).not.toBeEmpty();
+      } else await expect(page.locator('.line-first')).toHaveCount(0);
+      await openPart(page, 'iching');
       await expect(page.getByText('Your throw', { exact: true })).toBeVisible();
       if (moving) await expect(page.getByText('The lines in motion', { exact: true })).toBeVisible();
       if (moving) {
@@ -91,7 +98,7 @@ test('Auto throw plays once and is replaced by the result', async ({ page }) => 
   await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible();
   await expect(coins).toHaveCount(0);
   await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
-  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
+  await dialog.getByRole('tab', { name: 'Throw here' }).click();
   await expect(coins).toHaveCount(0);
 });
 
@@ -161,9 +168,9 @@ test('trigram selection keeps its frame and joins both halves with uniform spaci
   expect(after).toEqual(before);
   expect(middle).toEqual(before);
   expect(glyphAfter).toEqual(glyphBefore);
-  const tabs = await dialog.getByRole('tablist').boundingBox();
+  const close = await dialog.getByRole('button', { name: 'Close draw a card' }).boundingBox();
   const lowerStep = await dialog.getByRole('button', { name: /1.*Bottom half.*Fire/ }).boundingBox();
-  expect(lowerStep!.y).toBeGreaterThanOrEqual(tabs!.y + tabs!.height);
+  expect(lowerStep!.y).toBeGreaterThanOrEqual(close!.y + close!.height);
   const rows = await dialog.locator('.oracle-draw-selection > svg > g').evaluateAll(groups => groups.map(group => (group as SVGGraphicsElement).getBBox().y));
   expect(rows).toEqual([0, 14, 28, 42, 56, 70]);
   await expect(dialog.getByText('Hexagram 30', { exact: true })).toBeVisible();
@@ -200,7 +207,7 @@ test('each displayed hexagram opens its own card from one header', async ({ page
   await page.evaluate(() => { Math.random = () => 0; });
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
   await expect(dialog.locator('header')).toHaveCount(1);
-  await expect(dialog.locator('header').getByRole('tablist')).toBeVisible();
+  await expect(dialog.getByRole('tablist')).toBeVisible();
   await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
   await expect(dialog.getByRole('figure', { name: 'Your throw' }).getByRole('button', { name: 'Open card 2', exact: true })).toBeVisible();
   await expect(dialog.locator('.oracle-draw-footer')).toHaveCount(0);
@@ -218,14 +225,14 @@ test('dialog keeps the same size across both methods and the cast result', async
   await dialog.getByRole('button', { name: 'Fire', exact: true }).click();
   await dialog.getByRole('button', { name: 'Fire', exact: true }).click();
   expect(await dialog.boundingBox()).toEqual(original);
-  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
+  await dialog.getByRole('tab', { name: 'Throw here' }).click();
   expect(await dialog.boundingBox()).toEqual(original);
   await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
   await expect(dialog.getByRole('figure', { name: 'Your throw' })).toBeVisible();
   expect(await dialog.boundingBox()).toEqual(original);
   await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
   expect(await dialog.boundingBox()).toEqual(original);
-  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
+  await dialog.getByRole('tab', { name: 'Throw here' }).click();
   expect(await dialog.boundingBox()).toEqual(original);
   await page.screenshot({ path: `test-results/oracle-draw-steady-${test.info().project.name}.png` });
 });
@@ -247,7 +254,7 @@ test('the dialog never fades with the page behind it, so the site menu cannot sh
 });
 
 // Both pages ask for viewport-fit=cover, so on an iPhone the full-screen dialog runs under
-// the status bar. Until 2026-10-31 nothing stepped it in: the method tabs and the close
+// the status bar. Until 2026-10-31 nothing stepped it in: the method tabs (then at the top) and the close
 // button sat under the clock, half hidden and hard to tap. Chromium can emulate the insets.
 test('on a notched phone the tabs and close button clear the status bar', async ({ page, browserName }) => {
   test.skip(page.viewportSize()!.width > 600 || browserName !== 'chromium', 'Phone safe area, emulated through Chromium');
@@ -255,11 +262,10 @@ test('on a notched phone the tabs and close button clear the status bar', async 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom, left: 0, right: 0 } });
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  for (const control of [dialog.getByRole('tab', { name: 'Throw for me' }), dialog.getByRole('tab', { name: 'Pick trigrams' }), dialog.getByRole('button', { name: 'Close draw a card' })]) {
-    expect((await control.boundingBox())!.y).toBeGreaterThanOrEqual(top);
-  }
-  const body = await dialog.locator('.oracle-draw-body').boundingBox();
-  expect(body!.y + body!.height).toBeLessThanOrEqual(page.viewportSize()!.height - bottom + 1);
+  expect((await dialog.getByRole('button', { name: 'Close draw a card' }).boundingBox())!.y).toBeGreaterThanOrEqual(top);
+  // The ways to draw sit at the foot, so it is the home indicator they must clear.
+  const ways = await dialog.getByRole('tablist').boundingBox();
+  expect(ways!.y + ways!.height).toBeLessThanOrEqual(page.viewportSize()!.height - bottom + 1);
   await page.screenshot({ path: `test-results/oracle-draw-safe-area-${test.info().project.name}.png` });
 });
 
@@ -290,24 +296,24 @@ test('own coins: six throws build the card from the bottom and open it with its 
   for (const heads of [2, 3, 1, 1, 2, 1]) await enter(heads);
   await expect(dialog.getByRole('figure', { name: 'Your throw' }).getByRole('button', { name: 'Open card 50', exact: true })).toBeVisible();
   await expect(dialog.getByRole('figure', { name: 'Changes to' }).getByRole('button', { name: 'Open card 56', exact: true })).toBeVisible();
-  await expect(dialog.getByText('The gold line is moving.', { exact: false })).toBeVisible();
+  await expect(dialog.getByText('The gold line is changing.', { exact: false })).toBeVisible();
   await dialog.getByRole('button', { name: 'Open card 50' }).click();
   await expect(page).toHaveURL(/\/universal-language\/50$/);
 });
 
 test('own coins: the three ways sit side by side and keep their own place', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Draw a card' });
-  await expect(dialog.getByRole('tab')).toHaveText(['Throw for me', 'My own coins', 'Pick trigrams']);
+  await expect(dialog.getByRole('tab')).toHaveText(['Throw here', 'My own coins', 'Pick trigrams']);
   await dialog.getByRole('tab', { name: 'My own coins' }).click();
   await dialog.getByRole('button', { name: /^Coin 1:/ }).click();
-  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
+  await dialog.getByRole('tab', { name: 'Throw here' }).click();
   await expect(dialog.getByRole('button', { name: 'Throw the coins' })).toBeVisible();
 });
 
 /* The coins are tapped, one tap for each of the six throws, and Auto throw below finishes the card
    (Adrian, 2026-12-31). It keeps the lines already thrown. */
 const placed = (dialog: Locator) => dialog.locator('.oracle-draw-build .oracle-draw-bar.is-placed');
-const totals = (dialog: Locator) => dialog.locator('.oracle-draw-build-total').allTextContents();
+const totals = (dialog: Locator) => dialog.locator('.oracle-draw-build-row').evaluateAll(rows => rows.map(row => row.getAttribute('data-value') ?? ''));
 
 test('tapping the coins: six taps throw six lines, and a double tap throws one', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -326,7 +332,49 @@ test('tapping the coins: six taps throw six lines, and a double tap throws one',
   }
   await expect(dialog.getByRole('button', { name: /^Open card \d+$/ })).toHaveCount(0);
   await coins.click();
-  await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible({ timeout: 12_000 });
+});
+
+test('throwing it yourself is the main button, Auto throw is the quieter one beside it, and each press is one line', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const dialog = page.getByRole('dialog', { name: 'Draw a card' });
+  const own = dialog.getByRole('button', { name: 'Throw', exact: true });
+  await expect(own).toHaveClass(/oracle-draw-primary/);
+  await expect(dialog.getByRole('button', { name: 'Auto throw', exact: true })).toHaveClass(/oracle-draw-secondary/);
+  await expect(own).toBeInViewport({ ratio: 1 });
+  await own.dblclick();
+  await expect(dialog.locator('.oracle-draw-build-row .is-placed')).toHaveCount(1);
+  await expect(own).toHaveAttribute('aria-disabled', 'false');
+  await page.waitForTimeout(400);
+  await expect(dialog.locator('.oracle-draw-build-row .is-placed')).toHaveCount(1);
+  await own.click();
+  await expect(dialog.locator('.oracle-draw-build-row .is-placed')).toHaveCount(2);
+});
+
+test('throw a few, then Auto finish: the thrown lines stay and each line left opens in turn, even from mid-air', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => { Math.random = () => 0.9; });
+  const dialog = page.getByRole('dialog', { name: 'Draw a card' });
+  const own = dialog.getByRole('button', { name: 'Throw', exact: true });
+  await own.click();
+  await expect(own).toHaveAttribute('aria-disabled', 'false');
+  // The second throw is still in the air when Auto finish is pressed. It lands and is kept.
+  await own.click();
+  await page.evaluate(() => {
+    Math.random = () => 0.1;
+    const seen: string[] = []; (window as unknown as { seen: string[] }).seen = seen;
+    const look = () => {
+      const made = document.querySelector('.oracle-draw-made');
+      const step = `${document.querySelectorAll('.oracle-draw-build .is-placed').length}${made ? ' opening' : ''}`;
+      if (document.querySelector('.oracle-draw-build') && seen[seen.length - 1] !== step) seen.push(step);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await dialog.getByRole('button', { name: 'Auto finish', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Open card 19', exact: true })).toBeVisible({ timeout: 25_000 });
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(
+    ['1', ...[1, 2, 3, 4, 5].flatMap(held => [`${held} opening`, `${held + 1}`])]);
 });
 
 test('tapping the coins: Auto throw keeps the lines already thrown and adds the rest', async ({ page }) => {
@@ -340,10 +388,10 @@ test('tapping the coins: Auto throw keeps the lines already thrown and adds the 
   await expect(coins).toHaveAccessibleDescription('Tap the coins for throw 3 of 6');
   // The tabs keep their own place, so looking at another way loses nothing.
   await dialog.getByRole('tab', { name: 'Pick trigrams' }).click();
-  await dialog.getByRole('tab', { name: 'Throw for me' }).click();
+  await dialog.getByRole('tab', { name: 'Throw here' }).click();
   expect(await totals(dialog)).toEqual(['', '', '', '', '9', '9']);
   await page.evaluate(() => { Math.random = () => 0.1; });
-  await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Auto finish', exact: true }).click();
   expect(await totals(dialog)).toEqual(['6', '6', '6', '6', '9', '9']);
   // Lines 1 and 2 solid, the rest broken: Lake below Earth is 19, and every line turns, giving 33.
   await expect(dialog.getByRole('button', { name: 'Open card 19', exact: true })).toBeVisible();
@@ -361,7 +409,7 @@ test('tapping the coins works from the keyboard, and focus follows Auto throw', 
   await expect(dialog.getByRole('status')).toContainText('Throw 2 of 6.');
   await page.keyboard.press('Space');
   await expect(placed(dialog)).toHaveCount(2);
-  await dialog.getByRole('button', { name: 'Auto throw', exact: true }).focus();
+  await dialog.getByRole('button', { name: 'Auto finish', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(dialog.getByRole('button', { name: 'Pause', exact: true })).toBeFocused();
   await dialog.getByRole('button', { name: 'Skip to card', exact: true }).click();
@@ -375,4 +423,65 @@ test('the coins, all six lines and Auto throw fit on the screen without scrollin
   await expect(dialog.getByRole('button', { name: 'Auto throw', exact: true })).toBeInViewport({ ratio: 1 });
   const size = await dialog.locator('.oracle-draw-coins-stage').evaluate(el => ({ scroll: el.scrollHeight, client: el.clientHeight }));
   expect(size.scroll).toBeLessThanOrEqual(size.client + 1);
+});
+
+/* Adrian, 2027-01-01: the three coins are thrown, then the line they make is seen, then the hexagram
+   with that line in it, and then again, six times, from one press of Auto throw. */
+test('a new line has its own colour until it lands, then takes the hexagram\'s', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => { Math.random = () => 0.9; });
+  const dialog = page.getByRole('dialog', { name: 'Draw a card' });
+  await dialog.getByRole('button', { name: 'Throw', exact: true }).click();
+  const colour = (selector: string) => dialog.locator(selector).first().evaluate(element => getComputedStyle(element).color);
+  await expect(dialog.locator('.oracle-draw-made')).toBeVisible();
+  const made = await colour('.oracle-draw-made');
+  // In this order down the screen: the coins, the line they made, the words for it, the hexagram.
+  const tops = await dialog.evaluate(element => ['.oracle-draw-coin', '.oracle-draw-new', '.oracle-draw-caption', '.oracle-draw-build'].map(part => element.querySelector(part)!.getBoundingClientRect().top));
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  expect(made).not.toBe(await colour('.oracle-draw-caption'));
+  await expect(dialog.locator('.oracle-draw-made')).toHaveCount(0);
+  // Three heads is a changing line: it settles into the same gold as the words that say so.
+  await expect.poll(() => colour('.oracle-draw-build .is-placed')).not.toBe(made);
+  await page.waitForTimeout(800);
+  expect(await colour('.oracle-draw-build .is-placed')).toBe(await dialog.locator('.oracle-draw-coin.is-heads').first().evaluate(element => getComputedStyle(element).backgroundColor));
+});
+
+test('Auto throw shows the coins, then their line, then the hexagram with it, six times', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => { Math.random = () => 0.9; });
+  const dialog = page.getByRole('dialog', { name: 'Draw a card' });
+  await expect(dialog.getByRole('heading', { name: 'Hold your question' })).toBeVisible();
+  await expect(dialog.getByText('Six lines make a hexagram', { exact: false })).toBeVisible();
+  await dialog.evaluate(element => {
+    const seen: string[] = [];
+    (window as any).seen = seen;
+    const look = () => {
+      const faces = [...element.querySelectorAll('.oracle-draw-coin-face')].filter(face => face.textContent).length;
+      const words = element.querySelector('.oracle-draw-caption')?.textContent?.trim();
+      // The coins and the words are still there to read while the line appears and goes down.
+      const readable = faces === 3 && words === 'A solid line, changing';
+      const placed = element.querySelectorAll('.oracle-draw-build .is-placed').length;
+      const thrown = Number(element.querySelector('.oracle-draw-say h3')?.textContent?.match(/Line (\d)/)?.[1] ?? 0);
+      const step = element.querySelector('.oracle-draw-made') ? 'line' : placed < thrown && faces === 3 ? 'coins' : `hexagram ${placed}`;
+      const now = (step === 'line' || (thrown && placed === thrown)) && !readable ? `${step}, words gone` : step;
+      if (element.querySelector('.oracle-draw-build') && seen[seen.length - 1] !== now) seen.push(now);
+    };
+    new MutationObserver(look).observe(element, { subtree: true, childList: true, characterData: true, attributes: true });
+  });
+  await dialog.getByRole('button', { name: 'Auto throw', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible({ timeout: 30_000 });
+  expect(await page.evaluate(() => (window as any).seen)).toEqual(['hexagram 0', ...[1, 2, 3, 4, 5, 6].flatMap(line => ['coins', 'line', `hexagram ${line}`])]);
+});
+
+test('the hexagram has the square, heavy shape of a printed I Ching', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const dialog = page.getByRole('dialog', { name: 'Draw a card' });
+  await dialog.getByRole('button', { name: 'Throw', exact: true }).click();
+  const bars = await dialog.locator('.oracle-draw-build .oracle-draw-bar').evaluateAll(all => all.map(bar => { const box = bar.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, width: box.width, height: box.height }; }));
+  expect(bars).toHaveLength(6);
+  const ratio = (bars[5].bottom - bars[0].top) / bars[0].width;
+  expect(ratio).toBeGreaterThan(0.95);
+  expect(ratio).toBeLessThan(1.1);
+  // Each line is thicker than the space to the next one.
+  expect(bars[0].height).toBeGreaterThan(bars[1].top - bars[0].bottom);
 });

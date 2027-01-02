@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, openPart, test, type Page } from './fixtures';
 
 /* A plaque's QR code lands a visitor straight on a card page, never the deck
  * index (docs/offline-oracle.md, todo/plans/launch-readiness.md site item 3).
@@ -80,6 +80,7 @@ test.describe('offline reading, arriving straight on a card (QR path)', () => {
     await openCard(page, '/universal-language/34');
 
     await expect(page.getByRole('heading', { name: 'Sublime Power', level: 1 })).toBeVisible();
+    await openPart(page, 'ul');
     await expect(page.getByText('You can work hard all day with nothing in you pulling against the work.', { exact: false })).toBeVisible();
     await expect(page.getByText('needs a connection', { exact: false })).toHaveCount(0);
     await assertNeverBlankOrCrashed(page);

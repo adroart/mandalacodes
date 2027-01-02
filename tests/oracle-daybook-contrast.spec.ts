@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, test, openPart } from './fixtures';
 
 // Check rendered ink against its actual inherited surface, so a leftover
 // Nightfall panel cannot pass just because the text token looks correct.
@@ -34,15 +34,16 @@ test('Daybook reading controls and secondary copy remain legible on their surfac
     '.card-reading--desktop aside > div > div > span',
     '.eb-reading .ul-gk-spectrum-nav button p',
     '.eb-reading .ul-iching-rows button span',
-    '.card-reading [data-nav]',
+    '.card-fold__name',
+    '.card-fold__hint',
   ].join(',')).filter({ visible: true });
-  const samples = await contrast(targets);
+  await openPart(page, 'iching');
+  const samples = [...await contrast(targets)];
+  await openPart(page, 'genekeys');
+  samples.push(...await contrast(targets));
   expect(samples.length).toBeGreaterThan(5);
   expect(samples.filter(sample => sample.text && sample.ratio < 4.5)).toEqual([]);
 
-  const geneKeysNav = page.locator('.card-reading [data-nav]').filter({ hasText: 'Gene Keys' });
-  await geneKeysNav.click();
-  await expect(geneKeysNav).toHaveAttribute('aria-current', 'true');
   await page.getByRole('button', { name: 'About the Gene Keys', exact: true }).click();
   const close = page.getByRole('button', { name: 'Close', exact: true });
   await expect(close).toBeVisible();

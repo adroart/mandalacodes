@@ -5,6 +5,9 @@ import { INDEX_BY_NUMBER as CARD_BY_NUMBER } from '../data/oracleIndex';
 import { HexagramSVG, hexagramLineBooleans } from './oracle/HexagramGlyph';
 import { astrologyGlyph, hebrewLetterGlyph, tarotNumeral } from '../utils/relationsDiagram';
 import { getSynthesis, type CardSynthesis } from '../data/synthesisData';
+import CardFolds from './oracle/reading/CardFolds';
+import LineFirst from './oracle/reading/LineFirst';
+import { artworkFacts } from './oracle/artworkPathCopy';
 import ThrowPath from './oracle/reading/ThrowPath';
 import { getParsedCard, mapIching, type MdIchingLine } from '../data/cardMarkdown';
 import { HEXAGRAM_CHINESE } from '../data/hexagramChinese';
@@ -35,7 +38,9 @@ import { consumeCardEntranceRequest, requestsCardEntrance } from '../lib/oracle/
 import WorkingCardReading from './oracle/authoring/WorkingCardReading';
 import WorkingCardIntro from './oracle/authoring/WorkingCardIntro';
 
-const ReadingWorkingLayer = import.meta.env.VITE_ORACLE_APP === 'true' ? WorkingCardReading : ({ children }: { cardNumber: number; children: React.ReactNode }) => <>{children}</>;
+const IN_APP = import.meta.env.VITE_ORACLE_APP === 'true';
+
+const ReadingWorkingLayer = IN_APP ? WorkingCardReading : ({ children }: { cardNumber: number; children: React.ReactNode }) => <>{children}</>;
 
 /* Earth's Breath card reading. The visible component is GENERATED from the
    imported design file (components/oracle/eb/generated/*) by the dc-import
@@ -272,6 +277,31 @@ const UniversalLanguageCard: React.FC = () => {
 
   const piece = ulPieceForCard(card.number);
   const palette = isDarkMode ? 'nightfall' : 'daybook';
+  const cast = location.state?.oracleCast as CastResult | undefined;
+  // The line that moved belongs to the card that was thrown, not the one it changes to.
+  const movedCast = cast?.primaryNumber === card.number && cast.movingPositions.length ? cast : undefined;
+  // Whether this code is in your chart, what it is to you today, and keeping it. On the website these
+  // wait under the seven names; in the phone app they stay beside the message.
+  const cardActs = (
+    <>
+        <YourPositionCallout gate={card.number} />
+        <CardMoments cardNumber={card.number} currentEntryId={typeof location.state?.journalEntryId === 'string' ? location.state.journalEntryId : undefined} />
+        <SaveToCollectionButton
+          item={cardCollectionItem(card.number)}
+          label="Save this code"
+        />
+    </>
+  );
+  const artworkPath = <ArtworkPath cardNumber={card.number} cardName={card.card_name} piece={piece ?? null} imageUrl={ulCardImageUrl(card.number, 700)} palette={palette} currentEntryId={typeof location.state?.journalEntryId === 'string' ? location.state.journalEntryId : undefined} />;
+  const pairName = synthesis?.relations?.pair && CARD_BY_NUMBER.get(synthesis.relations.pair.number)?.card_name;
+  const folds = [
+    { id: 'ul', name: 'The Reading', hint: keywords[0] ?? '' },
+    { id: 'iching', name: 'I Ching', hint: card.iching.hexagram_name },
+    { id: 'genekeys', name: 'Gene Keys', hint: `${card.gene_keys.shadow}, ${card.gene_keys.gift}, ${card.gene_keys.siddhi}` },
+    { id: 'humandesign', name: 'Human Design', hint: `Gate ${card.human_design.gate}, ${card.human_design.keyword}` },
+    { id: 'body', name: 'Body', hint: synthesis?.reference?.body_physiology ?? '' },
+    { id: 'relations', name: 'Relations', hint: pairName ? `Paired with ${pairName}` : '' },
+  ];
   return (
     <>
       <CardReadingShell cardNumber={card.number} reading={
@@ -293,21 +323,16 @@ const UniversalLanguageCard: React.FC = () => {
           no chart yet asks the question, a chart with this code in it names
           the placement, a chart without it says nothing. */}
       <div className="eb-reading ul-chart-row" data-palette={palette}>
-        <ThrowPath cardNumber={card.number} cast={location.state?.oracleCast as CastResult | undefined} />
+        {movedCast && !IN_APP ? <LineFirst cardNumber={card.number} cast={movedCast} lines={ichingLines.length ? data.moving : []} /> : <ThrowPath cardNumber={card.number} cast={cast} />}
         {synthesis?.summary ? (
           <section className="ul-intro" aria-labelledby="ul-intro-heading">
             <h2 id="ul-intro-heading">Message at a glance</h2>
-            {import.meta.env.VITE_ORACLE_APP === 'true'
+            {IN_APP
               ? <WorkingCardIntro cardNumber={card.number} original={synthesis.summary}/>
               : <p className="ul-essence">{synthesis.summary}</p>}
           </section>
         ) : null}
-        <YourPositionCallout gate={card.number} />
-        <CardMoments cardNumber={card.number} currentEntryId={typeof location.state?.journalEntryId === 'string' ? location.state.journalEntryId : undefined} />
-        <SaveToCollectionButton
-          item={cardCollectionItem(card.number)}
-          label="Save this code"
-        />
+        {IN_APP && cardActs}
         <style>{chartRowStyles}</style>
       </div>
       <ReadingWorkingLayer key={card.number} cardNumber={card.number}>
@@ -334,7 +359,11 @@ const UniversalLanguageCard: React.FC = () => {
         hdChannelSlot={<ChannelStatusLine gate={card.human_design.gate} />}
       />
       </ReadingWorkingLayer>
-      <ArtworkPath cardNumber={card.number} cardName={card.card_name} piece={piece ?? null} imageUrl={ulCardImageUrl(card.number, 700)} palette={palette} currentEntryId={typeof location.state?.journalEntryId === 'string' ? location.state.journalEntryId : undefined} />
+      {/* The phone app keeps its open chapters: its editors work on them in place. */}
+      {IN_APP ? artworkPath : <>
+        <CardFolds key={card.number} chapters={folds} keynotes={keywords} artwork={piece ? artworkPath : null} artworkHint={piece ? artworkFacts(piece).replace(' · ', ', ') : ''} />
+        <div className="eb-reading ul-chart-row is-after" data-palette={palette}>{cardActs}</div>
+      </>}
       <CardInSystems cardNumber={card.number} palette={palette} />
       <RelatedArticles cardNum={card.number} palette={palette} />
       </>
