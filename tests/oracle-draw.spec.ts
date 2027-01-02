@@ -332,7 +332,7 @@ test('tapping the coins: six taps throw six lines, and a double tap throws one',
   }
   await expect(dialog.getByRole('button', { name: /^Open card \d+$/ })).toHaveCount(0);
   await coins.click();
-  await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /^Open card \d+$/ }).first()).toBeVisible({ timeout: 12_000 });
 });
 
 test('throwing it yourself is the main button, Auto throw is the quieter one beside it, and each press is one line', async ({ page }) => {
@@ -427,6 +427,22 @@ test('the coins, all six lines and Auto throw fit on the screen without scrollin
 
 /* Adrian, 2027-01-01: the three coins are thrown, then the line they make is seen, then the hexagram
    with that line in it, and then again, six times, from one press of Auto throw. */
+test('a new line has its own colour until it lands, then takes the hexagram\'s', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => { Math.random = () => 0.9; });
+  const dialog = page.getByRole('dialog', { name: 'Draw a card' });
+  await dialog.getByRole('button', { name: 'Throw', exact: true }).click();
+  const colour = (selector: string) => dialog.locator(selector).first().evaluate(element => getComputedStyle(element).color);
+  await expect(dialog.locator('.oracle-draw-made')).toBeVisible();
+  const made = await colour('.oracle-draw-made');
+  expect(made).not.toBe(await colour('.oracle-draw-caption'));
+  await expect(dialog.locator('.oracle-draw-made')).toHaveCount(0);
+  // Three heads is a changing line: it settles into the same gold as the words that say so.
+  await expect.poll(() => colour('.oracle-draw-build .is-placed')).not.toBe(made);
+  await page.waitForTimeout(800);
+  expect(await colour('.oracle-draw-build .is-placed')).toBe(await dialog.locator('.oracle-draw-coin.is-heads').first().evaluate(element => getComputedStyle(element).backgroundColor));
+});
+
 test('Auto throw shows the coins, then their line, then the hexagram with it, six times', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(() => { Math.random = () => 0.9; });

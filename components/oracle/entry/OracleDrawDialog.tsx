@@ -27,7 +27,7 @@ const LINE_SAY: Record<CoinValue, string> = { 6: 'A broken line, changing', 7: '
 // little quicker than Auto throw, yet a fast double tap always falls inside the throw it started.
 const PACE = {
   auto: { at: [700, 1250, 2050, 2800], end: 4100, hold: 600 },
-  tap: { at: [700, 1150, 1850, 2600], end: 2700, hold: 1900 },
+  tap: { at: [700, 1150, 1850, 2600], end: 2700, hold: 1500 },
   // Reduced motion: the line is simply there. The pause only keeps one tap from counting twice.
   still: { at: [] as number[], end: 500, hold: 900 },
 };
@@ -278,7 +278,7 @@ function CoinStage({ typed, play, onThrow, onAuto, onSkip }: { typed: boolean; p
         const made = coins[index] ? coinTotal(coins[index]) : null;
         const placed = made !== null && (index < t - 1 || phase >= 4);
         return <div key={index} ref={index === t - 1 ? slot : undefined} className="oracle-draw-build-row" role="img" aria-label={`Line ${index + 1}${placed ? `: ${LINE_SENTENCE[made]}` : ''}`} data-value={placed ? made : undefined}>
-          <span className={`oracle-draw-bar ${placed ? 'is-placed' : ''} ${placed && (made === 6 || made === 9) ? 'is-moving' : ''} ${placed && (made === 6 || made === 8) ? 'is-yin' : ''}`} aria-hidden="true"><span /><span /></span>
+          <span className={`oracle-draw-bar ${placed ? 'is-placed' : ''} ${placed && (made === 6 || made === 9) ? 'is-moving' : ''} ${placed && (made === 6 || made === 8) ? 'is-yin' : ''} ${placed && index === t - 1 ? 'is-landing' : ''}`} aria-hidden="true"><span /><span /></span>
         </div>;
       })}
     </div>
