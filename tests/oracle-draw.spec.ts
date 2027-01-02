@@ -435,6 +435,9 @@ test('a new line has its own colour until it lands, then takes the hexagram\'s',
   const colour = (selector: string) => dialog.locator(selector).first().evaluate(element => getComputedStyle(element).color);
   await expect(dialog.locator('.oracle-draw-made')).toBeVisible();
   const made = await colour('.oracle-draw-made');
+  // In this order down the screen: the coins, the line they made, the words for it, the hexagram.
+  const tops = await dialog.evaluate(element => ['.oracle-draw-coin', '.oracle-draw-new', '.oracle-draw-caption', '.oracle-draw-build'].map(part => element.querySelector(part)!.getBoundingClientRect().top));
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
   expect(made).not.toBe(await colour('.oracle-draw-caption'));
   await expect(dialog.locator('.oracle-draw-made')).toHaveCount(0);
   // Three heads is a changing line: it settles into the same gold as the words that say so.

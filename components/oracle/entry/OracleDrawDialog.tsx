@@ -20,14 +20,14 @@ const plainTrigram = (name: string) => name.replace(/\s*\(.*\)\s*$/, '').trim();
 const LINE_SENTENCE: Record<CoinValue, string> = { 6: 'a changing yin line', 7: 'a yang line', 8: 'a yin line', 9: 'a changing yang line' };
 // What a person reads under the coins when a throw lands.
 const LINE_SAY: Record<CoinValue, string> = { 6: 'A broken line, changing', 7: 'A solid line, not changing', 8: 'A broken line, not changing', 9: 'A solid line, changing' };
-// One throw, in the order Adrian asked for (2027-01-01): the coins land and words say what they
-// made, the line appears under the words, it goes down into the hexagram, and it rests there. The coins
+// One throw, in the order Adrian asked for (2027-01-01): the coins land, the line they made
+// appears under them with words under it saying what it is, it goes down into the hexagram, and it rests there. The coins
 // and the words stay until the next throw, so there is time to read them while the line moves.
 // `at` is when each of those four begins; `end` is when the next throw may begin. A tapped throw is a
 // little quicker than Auto throw, yet a fast double tap always falls inside the throw it started.
 const PACE = {
-  auto: { at: [700, 1250, 2050, 2800], end: 4100, hold: 600 },
-  tap: { at: [700, 1150, 1850, 2600], end: 2700, hold: 1500 },
+  auto: { at: [700, 1150, 2250, 3000], end: 4500, hold: 600 },
+  tap: { at: [700, 1050, 2000, 2750], end: 2850, hold: 1500 },
   // Reduced motion: the line is simply there. The pause only keeps one tap from counting twice.
   still: { at: [] as number[], end: 500, hold: 900 },
 };
@@ -233,7 +233,7 @@ function CoinStage({ typed, play, onThrow, onAuto, onSkip }: { typed: boolean; p
   const t = coins.length;
   const current = t ? coins[t - 1] : null;
   const value = current ? coinTotal(current) : null;
-  // The line made under the words, and the place in the hexagram it goes down into.
+  // The line made under the coins, and the place in the hexagram it goes down into.
   const made = useRef<HTMLSpanElement>(null);
   const slot = useRef<HTMLDivElement>(null);
   const showLine = !!current && (phase === 2 || phase === 3);
@@ -253,8 +253,8 @@ function CoinStage({ typed, play, onThrow, onAuto, onSkip }: { typed: boolean; p
       <h3>{!t ? 'Hold your question' : `Line ${t} of 6`}</h3>
       <p>{t ? '\u00a0' : typed ? 'Keep it in mind.' : 'Nothing to type. Keep it in mind.'}</p>
     </div>
-    {/* The coins are the button: one tap throws all three. What they made is written under them, and their line
-        appears under the words. Coins and words stay while the line goes down. */}
+    {/* The coins are the button: one tap throws all three. Their line appears under them, and under it the
+        words for what it is. Coins and words stay while the line goes down behind the words. */}
     <div className="oracle-draw-table">
       <button type="button" className={`oracle-draw-throw ${ready ? 'is-ready' : ''}`} aria-label="Throw the coins" aria-describedby="oracle-draw-prompt" aria-disabled={!ready} onClick={onThrow} onKeyDown={once}>
         <span className="oracle-draw-coin-row" aria-hidden="true">
@@ -269,9 +269,13 @@ function CoinStage({ typed, play, onThrow, onAuto, onSkip }: { typed: boolean; p
           })}
         </span>
         <span id="oracle-draw-prompt" className={t ? 'oracle-draw-sr' : 'oracle-draw-prompt'}>{ready ? `Tap the coins for throw ${t + 1} of 6` : `Throw ${Math.max(t, 1)} of 6`}</span>
-        {t > 0 && <span className={`oracle-draw-prompt oracle-draw-caption ${value === 6 || value === 9 ? 'is-changing' : ''} ${phase ? 'is-said' : ''}`} aria-hidden="true">{phase ? LINE_SAY[value!] : '\u00a0'}</span>}
       </button>
-      {showLine && <span ref={made} className={`oracle-draw-made oracle-draw-bar is-placed ${value === 6 || value === 9 ? 'is-moving' : ''} ${value === 6 || value === 8 ? 'is-yin' : ''}`} aria-hidden="true"><span /><span /></span>}
+      {t > 0 && <>
+        <div className="oracle-draw-new" aria-hidden="true">
+          {showLine && <span ref={made} className={`oracle-draw-made oracle-draw-bar is-placed ${value === 6 || value === 8 ? 'is-yin' : ''}`}><span /><span /></span>}
+        </div>
+        <p className={`oracle-draw-caption ${value === 6 || value === 9 ? 'is-changing' : ''}`} aria-hidden="true">{phase >= 2 && <span>{LINE_SAY[value!]}</span>}</p>
+      </>}
     </div>
     <div className="oracle-draw-build" aria-label="Your six lines, line 1 at the bottom">
       {[5, 4, 3, 2, 1, 0].map(index => {

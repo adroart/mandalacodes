@@ -84,8 +84,8 @@ await shoot('throw', [dialog.getByRole('tablist'), coins, auto]);
 await page.evaluate((queue) => { const real = Math.random; let i = 0; Math.random = () => (i < queue.length ? queue[i++] : real()); }, THROW);
 await auto.click();
 const skip = dialog.getByRole('button', { name: 'Skip to card', exact: true });
-// The third line, just made under its words.
-await settle(10300);
+// The third line, just made under the coins.
+await settle(11100);
 await shoot('watch', [dialog.locator('.oracle-draw-made'), dialog.locator('.oracle-draw-build'), skip]);
 
 await skip.click();

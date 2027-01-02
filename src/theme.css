@@ -491,6 +491,9 @@
   --home-day-glow: rgba(196,170,124,0.16);
   /* The three Gene Keys families (Activation, Venus, Pearl), as on the
      profile chart, softened for the deck: day ink and night ink. */
+  /* The line three coins have just made, before it joins the hexagram. */
+  --new-line-day: #14100b;
+  --new-line-night: #ffffff;
   --seq-activation-day: #3f8f4e;
   --seq-venus-day: #b03a2e;
   --seq-pearl-day: #3f7fb5;
